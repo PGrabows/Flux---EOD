@@ -49,6 +49,10 @@ const bars = computed(() => getMonthlyBars(props.budget))
           >
             {{ formatThousands(bar.amount) }}
           </span>
+          <!--
+            Słupek bieżącego miesiąca ma kolor --eod-primary-muted; w Dark jest on jaśniejszy od
+            --eod-primary, więc odróżnia się od pozostałych słupków i od tła panelu bez obrysu.
+          -->
           <span
             :class="[
               'w-7 shrink-0 rounded-md',
@@ -61,7 +65,7 @@ const bars = computed(() => getMonthlyBars(props.budget))
           <span
             :class="[
               'text-[11px] leading-[14px]',
-              bar.isCurrent ? 'font-semibold text-eod-primary' : 'text-eod-muted-foreground',
+              bar.isCurrent ? 'font-semibold text-eod-primary-text' : 'text-eod-muted-foreground',
             ]"
             aria-hidden="true"
           >

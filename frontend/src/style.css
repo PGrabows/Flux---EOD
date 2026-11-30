@@ -48,6 +48,7 @@
   --color-eod-foreground: var(--eod-foreground);
   --color-eod-muted-foreground: var(--eod-muted-foreground);
   --color-eod-primary: var(--eod-primary);
+  --color-eod-primary-text: var(--eod-primary-text);
   --color-eod-primary-foreground: var(--eod-primary-foreground);
   --color-eod-primary-soft: var(--eod-primary-soft);
   --color-eod-primary-soft-border: var(--eod-primary-soft-border);
@@ -55,6 +56,8 @@
   --color-eod-neutral: var(--eod-neutral);
   --color-eod-neutral-foreground: var(--eod-neutral-foreground);
   --color-eod-disabled: var(--eod-disabled);
+  --color-eod-disabled-foreground: var(--eod-disabled-foreground);
+  --color-eod-control-border: var(--eod-control-border);
   --color-eod-status-in-approval: var(--eod-status-in-approval);
   --color-eod-status-in-approval-foreground: var(--eod-status-in-approval-foreground);
   --color-eod-status-draft: var(--eod-status-draft);
@@ -127,6 +130,8 @@
   --eod-foreground: #172033;
   --eod-muted-foreground: #657085;
   --eod-primary: #1d4ed8;
+  /* Akcent jako kolor tekstu/linków/ikon (w Light = --eod-primary; w Dark jaśniejszy). */
+  --eod-primary-text: #1d4ed8;
   --eod-primary-foreground: #ffffff;
   --eod-primary-soft: #e8f0fe;
   --eod-primary-soft-border: #bfdbfe;
@@ -134,6 +139,9 @@
   --eod-neutral: #f1f5f9;
   --eod-neutral-foreground: #475569;
   --eod-disabled: #cbd5e1;
+  /* Tekst/ikony wyłączone oraz obrys kontrolek (checkbox) – w Light = --eod-disabled. */
+  --eod-disabled-foreground: #cbd5e1;
+  --eod-control-border: #cbd5e1;
   --eod-status-in-approval: #fef3c7;
   --eod-status-in-approval-foreground: #b45309;
   --eod-status-draft: #f1f5f9;
@@ -182,19 +190,61 @@
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  /* Wypełnienie (logo) jak --eod-primary; tekst/ikony aktywne w sidebarze używają --eod-primary-text. */
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  /* Tymczasowo: wariant Dark sidebara poza zakresem – do dopracowania wg Figmy. */
-  --sidebar-muted-foreground: var(--muted-foreground);
+  --sidebar-ring: #3b82f6;
+  --sidebar-muted-foreground: #a1a1a1;
+  /* Natywne kontrolki (scrollbary, pola daty, autofill) w wariancie ciemnym. */
+  color-scheme: dark;
   /*
-   * Paleta EOD (--eod-*, w tym tokeny budżetów) nie ma jeszcze wariantu Dark – panele treści
-   * zostają jasne, więc tokeny dziedziczą wartości z :root. Do uzupełnienia razem z całą
-   * paletą EOD, gdy powstanie projekt Dark w Figmie.
+   * Fluxis EOD Dark – paleta treści wyprowadzona z ciemnego sidebara (neutralne oklch):
+   * strona = --background (0.145), panele = --sidebar/--card (0.205), hover/pola = --sidebar-accent
+   * (0.269), obramowania = biel 10%. Hexy odpowiadają tym stopniom szarości.
+   * Statusy i miękkie tła akcentu są półprzezroczyste, by działały na każdej powierzchni;
+   * teksty statusów to jasne odcienie (300) dla kontrastu ≥ 4.5:1 na ciemnym tle.
+   * Role tokenów akcentu i stanów:
+   * - --eod-primary: wyłącznie wypełnienia (przyciski, słupki, checkbox) – blue-600, biel 5.17:1;
+   * - --eod-primary-text: tekst, linki i ikony w kolorze akcentu – blue-400 (≥ 4.5:1 na page,
+   *   surface, #262626 i --eod-primary-soft);
+   * - --eod-primary-muted: drugi kolor danych (bieżący miesiąc, zaangażowane) – blue-300,
+   *   odróżnialny od toru (--eod-disabled) i od --eod-primary;
+   * - --eod-control-border: obrys niezaznaczonych kontrolek (checkbox) – ≥ 3:1 na surface;
+   * - --eod-disabled: tory pasków i tła wyłączone; --eod-disabled-foreground: tekst/ikony wyłączone.
    */
+  --eod-page: #0a0a0a;
+  --eod-surface: #171717;
+  --eod-border: oklch(1 0 0 / 10%);
+  --eod-foreground: #fafafa;
+  --eod-muted-foreground: #a1a1a1;
+  --eod-primary: #2563eb;
+  --eod-primary-text: #60a5fa;
+  --eod-primary-foreground: #ffffff;
+  --eod-primary-soft: rgb(37 99 235 / 16%);
+  --eod-primary-soft-border: rgb(37 99 235 / 40%);
+  --eod-input: #262626;
+  --eod-neutral: #262626;
+  --eod-neutral-foreground: #d4d4d4;
+  --eod-disabled: #404040;
+  --eod-disabled-foreground: #737373;
+  --eod-control-border: #737373;
+  --eod-status-in-approval: rgb(245 158 11 / 16%);
+  --eod-status-in-approval-foreground: #fcd34d;
+  --eod-status-draft: #262626;
+  --eod-status-draft-foreground: #d4d4d4;
+  --eod-status-rejected: rgb(239 68 68 / 16%);
+  --eod-status-rejected-foreground: #fca5a5;
+  --eod-status-approved: rgb(34 197 94 / 16%);
+  --eod-status-approved-foreground: #86efac;
+  --eod-status-completed: rgb(14 165 233 / 16%);
+  --eod-status-completed-foreground: #7dd3fc;
+  --eod-primary-muted: #93c5fd;
+  --eod-info: rgb(59 130 246 / 12%);
+  --eod-info-foreground: #93c5fd;
+  --eod-chart-danger: #ef4444;
 }
 
 @layer base {

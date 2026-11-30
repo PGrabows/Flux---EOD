@@ -24,7 +24,7 @@ const titleId = useId()
       >
         <Avatar class="size-8 shrink-0" aria-hidden="true">
           <AvatarFallback
-            class="bg-eod-primary-soft text-[11px] leading-[14px] font-semibold text-eod-primary"
+            class="bg-eod-primary-soft text-[11px] leading-[14px] font-semibold text-eod-primary-text"
           >
             {{ getInitials(person.name) }}
           </AvatarFallback>

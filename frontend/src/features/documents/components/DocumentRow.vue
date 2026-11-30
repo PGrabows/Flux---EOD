@@ -30,7 +30,7 @@ const modified = computed(() => formatDocumentDate(props.document.modifiedAt))
       ]"
       aria-hidden="true"
     >
-      <FileTextIcon class="size-5 text-eod-primary" />
+      <FileTextIcon class="size-5 text-eod-primary-text" />
     </div>
 
     <div :class="[DOCUMENT_LIST_COLUMNS.document, 'flex min-w-0 flex-col gap-1']">
@@ -87,7 +87,7 @@ const modified = computed(() => formatDocumentDate(props.document.modifiedAt))
       @click="emit('details', document.id)"
     >
       Szczegóły
-      <ArrowRightIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+      <ArrowRightIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
     </Button>
   </li>
 </template>

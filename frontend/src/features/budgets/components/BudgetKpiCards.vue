@@ -12,7 +12,7 @@ type KpiTone = 'default' | 'primary' | 'negative'
 /** Ujemna suma „pozostało” (przekroczone budżety) – ten sam czerwony co ujemne kwoty w tabeli. */
 const TONE_CLASSES: Record<KpiTone, string> = {
   default: 'text-eod-foreground',
-  primary: 'text-eod-primary',
+  primary: 'text-eod-primary-text',
   negative: 'text-eod-status-rejected-foreground',
 }
 

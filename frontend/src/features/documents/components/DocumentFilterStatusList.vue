@@ -39,10 +39,14 @@ function onUpdate(status: DocumentStatus, value: boolean | 'indeterminate') {
           :id="checkboxId(status)"
           :model-value="selected.includes(status)"
           :aria-describedby="countId(status)"
-          class="size-[18px] rounded-[5px] border-[1.5px] border-eod-disabled bg-eod-surface data-checked:border-eod-primary data-checked:bg-eod-primary data-checked:text-white"
+          class="size-[18px] rounded-[5px] border-[1.5px] border-eod-control-border bg-eod-surface data-checked:border-eod-primary data-checked:bg-eod-primary data-checked:text-eod-primary-foreground dark:bg-eod-surface dark:data-checked:border-eod-primary dark:data-checked:bg-eod-primary"
           @update:model-value="(value: boolean | 'indeterminate') => onUpdate(status, value)"
         >
-          <CheckIcon class="size-3! text-white" :stroke-width="3" aria-hidden="true" />
+          <CheckIcon
+            class="size-3! text-eod-primary-foreground"
+            :stroke-width="3"
+            aria-hidden="true"
+          />
         </Checkbox>
         <Label
           :for="checkboxId(status)"

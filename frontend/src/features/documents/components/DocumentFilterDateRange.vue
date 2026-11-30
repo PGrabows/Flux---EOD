@@ -65,7 +65,7 @@ const pickerIndicatorClass =
       <div v-for="field in fields" :key="field.key" class="relative min-w-0 flex-1">
         <!-- z-10: ikona nad polem (pole jest pozycjonowane względem wskaźnika pickera). -->
         <CalendarIcon
-          class="pointer-events-none absolute top-1/2 left-[13px] z-10 size-3.5 -translate-y-1/2 text-eod-primary"
+          class="pointer-events-none absolute top-1/2 left-[13px] z-10 size-3.5 -translate-y-1/2 text-eod-primary-text"
           aria-hidden="true"
         />
         <Input

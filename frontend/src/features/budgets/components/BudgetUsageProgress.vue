@@ -23,7 +23,7 @@ const width = computed(() => `${Math.min(Math.max(props.percent, 0), 100)}%`)
       aria-valuemax="100"
       :aria-valuetext="`${percent}% limitu`"
       :aria-label="label"
-      class="h-1.5 w-20 shrink-0 overflow-hidden rounded-[3px] bg-eod-border"
+      class="h-1.5 w-20 shrink-0 overflow-hidden rounded-[3px] bg-eod-border dark:bg-eod-disabled"
     >
       <div
         :class="['h-full rounded-[3px]', BUDGET_PROGRESS_FILL_CLASSES[status]]"

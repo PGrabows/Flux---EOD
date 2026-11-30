@@ -118,7 +118,7 @@ function onForgotPassword() {
 
 <template>
   <form
-    class="flex w-full flex-col gap-5 rounded-2xl border bg-card p-8 text-card-foreground shadow-[0_8px_24px_rgb(15_23_41/0.06)]"
+    class="flex w-full flex-col gap-5 rounded-2xl border bg-card p-8 text-card-foreground shadow-[0_8px_24px_rgb(15_23_41/0.06)] dark:shadow-none"
     novalidate
     :aria-busy="isPending"
     :data-state="isLocked ? 'locked' : credentialsRejected ? 'error' : 'default'"
@@ -221,7 +221,7 @@ function onForgotPassword() {
         <Button
           type="button"
           variant="link"
-          class="h-auto p-0 text-[13px] font-semibold"
+          class="h-auto p-0 text-[13px] font-semibold dark:text-eod-primary-text"
           @click="onForgotPassword"
         >
           Nie pamiętasz hasła?

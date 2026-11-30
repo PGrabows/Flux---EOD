@@ -8,7 +8,7 @@ defineProps<{ code: string }>()
 
 <template>
   <nav aria-label="Ścieżka nawigacji">
-    <ol class="flex items-center gap-1.5 text-xs leading-4 font-semibold text-eod-primary">
+    <ol class="flex items-center gap-1.5 text-xs leading-4 font-semibold text-eod-primary-text">
       <li>
         <RouterLink
           :to="{ name: 'budgets' }"

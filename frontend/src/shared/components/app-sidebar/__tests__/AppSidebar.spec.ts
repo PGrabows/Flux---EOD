@@ -34,6 +34,13 @@ function navLinks(w: ReturnType<typeof mount>) {
 }
 
 describe('AppSidebar', () => {
+  it('udostępnia przełącznik motywu w nagłówku', async () => {
+    const { wrapper } = await mountSidebar()
+    const toggle = wrapper.get('[data-slot="sidebar-header"] button[aria-label="Zmień motyw"]')
+
+    expect(toggle.classes()).toContain('text-sidebar-muted-foreground')
+  })
+
   it('renderuje linki nawigacji w kolejności z Figmy', async () => {
     const { wrapper } = await mountSidebar()
     const links = navLinks(wrapper)

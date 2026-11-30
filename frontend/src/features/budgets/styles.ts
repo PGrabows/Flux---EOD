@@ -7,7 +7,7 @@ export const BUDGET_CARD_TITLE_CLASS = 'text-sm leading-[18px] font-semibold tex
 
 /** Link tekstowy w kolorze akcentu („Zobacz wszystkie →”, okruszki). */
 export const BUDGET_LINK_CLASS =
-  'rounded-sm text-xs leading-4 font-semibold text-eod-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'
+  'rounded-sm text-xs leading-4 font-semibold text-eod-primary-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** Szerokości kolumn tabeli budżetów (Figma) – wspólne dla nagłówka i wierszy. */
 export const BUDGET_LIST_COLUMNS = {

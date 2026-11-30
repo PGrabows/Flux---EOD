@@ -66,7 +66,7 @@ const scopeNote = computed(() => getBudgetScopeNote(props.scope))
         :class="EOD_OUTLINE_BUTTON_CLASS"
         @click="emit('clear')"
       >
-        <XIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+        <XIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
         Wyczyść wyszukiwanie
       </Button>
     </div>
