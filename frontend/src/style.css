@@ -83,39 +83,44 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.488 0.243 264.376); /* brand: blue-700 #1D4ED8 */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.623 0.214 259.815);
+  /*
+   * Tokeny shadcn mapowane na paletę EOD (Figma) – prymitywy (menu, toasty, przyciski, karty)
+   * i widoki bez własnych klas EOD wyglądają tak samo jak widoki z Figmy, w obu trybach.
+   * W .dark wystarczy nadpisać --eod-*; aliasy rozwiązują się na tym samym elemencie (<html>).
+   */
+  --background: var(--eod-page);
+  --foreground: var(--eod-foreground);
+  --card: var(--eod-surface);
+  --card-foreground: var(--eod-foreground);
+  --popover: var(--eod-surface);
+  --popover-foreground: var(--eod-foreground);
+  --primary: var(--eod-primary);
+  --primary-foreground: var(--eod-primary-foreground);
+  --secondary: var(--eod-neutral);
+  --secondary-foreground: var(--eod-foreground);
+  --muted: var(--eod-neutral);
+  --muted-foreground: var(--eod-muted-foreground);
+  --accent: var(--eod-neutral);
+  --accent-foreground: var(--eod-foreground);
+  --destructive: var(--eod-chart-danger);
+  --border: var(--eod-border);
+  --input: var(--eod-border);
+  --ring: #3b82f6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  /* Sidebar – Fluxis EOD Light: hexy przeniesione 1:1 z Figmy (celowo nie oklch). */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #172033;
-  --sidebar-muted-foreground: #657085;
-  --sidebar-primary: #1d4ed8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8f0fe;
-  --sidebar-accent-foreground: #172033;
-  --sidebar-border: #e3e8ef;
+  /* Sidebar – aliasy palety EOD (Figma). W Dark nadpisane: --sidebar-accent, --sidebar-ring. */
+  --sidebar: var(--eod-surface);
+  --sidebar-foreground: var(--eod-foreground);
+  --sidebar-muted-foreground: var(--eod-muted-foreground);
+  --sidebar-primary: var(--eod-primary);
+  --sidebar-primary-foreground: var(--eod-primary-foreground);
+  --sidebar-accent: var(--eod-primary-soft);
+  --sidebar-accent-foreground: var(--eod-foreground);
+  --sidebar-border: var(--eod-border);
   --sidebar-ring: #1d4ed8;
   /* Promienie EOD (Figma): 12px – elementy nawigacji, 10px – logo, przyciski ikon. */
   --eod-radius-md: 12px;
@@ -165,39 +170,12 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.546 0.245 262.881); /* brand: blue-600 */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  /* Tokeny shadcn i sidebara dziedziczą Dark z aliasów --eod-*; tu tylko wyjątki. */
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.707 0.165 254.624);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  /* Wypełnienie (logo) jak --eod-primary; tekst/ikony aktywne w sidebarze używają --eod-primary-text. */
-  --sidebar-primary: #2563eb;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --ring: #60a5fa;
+  /* Aktywna/hover pozycja sidebara: neutralna szarość (wzorzec trybu ciemnego), nie niebieski. */
+  --sidebar-accent: var(--eod-neutral);
   --sidebar-ring: #3b82f6;
-  --sidebar-muted-foreground: #a1a1a1;
   /* Natywne kontrolki (scrollbary, pola daty, autofill) w wariancie ciemnym. */
   color-scheme: dark;
   /*

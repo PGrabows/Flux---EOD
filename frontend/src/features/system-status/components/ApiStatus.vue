@@ -18,7 +18,13 @@ async function check() {
   <div class="flex items-center gap-3 rounded-lg border p-4" aria-live="polite">
     <span
       class="size-2.5 rounded-full"
-      :class="isPending ? 'bg-muted-foreground' : isError ? 'bg-destructive' : 'bg-green-500'"
+      :class="
+        isPending
+          ? 'bg-muted-foreground'
+          : isError
+            ? 'bg-destructive'
+            : 'bg-eod-status-approved-foreground'
+      "
       aria-hidden="true"
     />
     <span class="text-sm" data-testid="api-status">

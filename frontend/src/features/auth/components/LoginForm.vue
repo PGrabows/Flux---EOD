@@ -221,7 +221,7 @@ function onForgotPassword() {
         <Button
           type="button"
           variant="link"
-          class="h-auto p-0 text-[13px] font-semibold dark:text-eod-primary-text"
+          class="h-auto p-0 text-[13px] font-semibold text-eod-primary-text"
           @click="onForgotPassword"
         >
           Nie pamiętasz hasła?

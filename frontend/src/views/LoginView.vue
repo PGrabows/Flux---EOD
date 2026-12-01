@@ -15,9 +15,7 @@ function onSuccess() {
 
 <template>
   <DemoBanner />
-  <div
-    class="flex min-h-screen flex-col items-center justify-center gap-6 bg-muted/60 px-4 py-10 dark:bg-eod-page"
-  >
+  <div class="flex min-h-screen flex-col items-center justify-center gap-6 bg-eod-page px-4 py-10">
     <div class="flex items-center gap-2.5">
       <span
         class="flex size-10 items-center justify-center rounded-[10px] bg-primary text-xl font-bold text-primary-foreground"
