@@ -34,6 +34,13 @@ function navLinks(w: ReturnType<typeof mount>) {
 }
 
 describe('AppSidebar', () => {
+  it('udostępnia przełącznik motywu w nagłówku', async () => {
+    const { wrapper } = await mountSidebar()
+    const toggle = wrapper.get('[data-slot="sidebar-header"] button[aria-label="Zmień motyw"]')
+
+    expect(toggle.classes()).toContain('text-sidebar-muted-foreground')
+  })
+
   it('renderuje linki nawigacji w kolejności z Figmy', async () => {
     const { wrapper } = await mountSidebar()
     const links = navLinks(wrapper)
@@ -41,6 +48,7 @@ describe('AppSidebar', () => {
     expect(links.map((a) => a.attributes('href'))).toEqual([
       '/dashboard',
       '/documents',
+      '/budgets',
       '/my-center',
       '/processes',
       '/erp-portal',
@@ -51,10 +59,17 @@ describe('AppSidebar', () => {
     expect(wrapper.get('nav').findAll('[data-slot="sidebar-separator"]')).toHaveLength(1)
   })
 
-  it('nie pokazuje pozycji „Budżety”', async () => {
-    const { wrapper } = await mountSidebar()
-    expect(wrapper.text()).not.toContain('Budżety')
-    expect(wrapper.find('a[href="/budgets"]').exists()).toBe(false)
+  it('pokazuje „Budżety” bez badge, aktywne także na stronie szczegółów budżetu', async () => {
+    const { wrapper } = await mountSidebar('/budgets/FIN-2026-01')
+    const link = wrapper.get('a[href="/budgets"]')
+
+    expect(link.text()).toContain('Budżety')
+    expect(link.find('[data-testid="nav-badge"]').exists()).toBe(false)
+    expect(
+      navLinks(wrapper)
+        .filter((a) => a.attributes('aria-current') === 'page')
+        .map((a) => a.attributes('href')),
+    ).toEqual(['/budgets'])
   })
 
   it('pokazuje liczniki przy pozycjach, a Portal ERP bez badge', async () => {

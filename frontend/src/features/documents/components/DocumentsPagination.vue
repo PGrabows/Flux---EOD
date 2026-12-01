@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const baseClass =
-  'size-7 rounded-(--eod-radius-xs) p-0 text-xs leading-4 font-medium text-eod-muted-foreground hover:bg-eod-neutral hover:text-eod-foreground disabled:opacity-100'
+  'size-7 rounded-(--eod-radius-xs) p-0 text-xs leading-4 font-medium text-eod-muted-foreground hover:bg-eod-neutral hover:text-eod-foreground disabled:opacity-100 dark:hover:bg-eod-neutral'
 </script>
 
 <template>
@@ -28,7 +28,7 @@ const baseClass =
       <li>
         <Button
           variant="ghost"
-          :class="[baseClass, 'disabled:text-eod-disabled']"
+          :class="[baseClass, 'disabled:text-eod-disabled-foreground']"
           aria-label="Poprzednia strona"
           :disabled="!canPrev"
           @click="emit('prev')"
@@ -50,7 +50,7 @@ const baseClass =
           :class="[
             baseClass,
             item === page &&
-              'bg-eod-primary-soft font-semibold text-eod-primary hover:bg-eod-primary-soft hover:text-eod-primary',
+              'bg-eod-primary-soft font-semibold text-eod-primary-text hover:bg-eod-primary-soft hover:text-eod-primary-text dark:hover:bg-eod-primary-soft',
           ]"
           :aria-label="`Strona ${item}`"
           :aria-current="item === page ? 'page' : undefined"
@@ -62,7 +62,7 @@ const baseClass =
       <li>
         <Button
           variant="ghost"
-          :class="[baseClass, 'disabled:text-eod-disabled']"
+          :class="[baseClass, 'disabled:text-eod-disabled-foreground']"
           aria-label="Następna strona"
           :disabled="!canNext"
           @click="emit('next')"

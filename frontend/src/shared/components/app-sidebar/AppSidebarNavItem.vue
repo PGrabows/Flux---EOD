@@ -43,14 +43,14 @@ const accessibleLabel = computed(() =>
       >
         <component
           :is="item.icon"
-          :class="isActive ? 'text-sidebar-primary' : undefined"
+          :class="isActive ? 'text-eod-primary-text' : undefined"
           aria-hidden="true"
         />
         <span class="flex-1 truncate group-data-[collapsible=icon]:hidden">{{ item.label }}</span>
         <span
           v-if="hasCount"
           data-testid="nav-badge"
-          class="inline-flex shrink-0 items-center justify-center rounded-full bg-sidebar-accent px-1.75 py-0.75 text-[11px] leading-none font-semibold text-sidebar-primary tabular-nums group-data-[collapsible=icon]:hidden"
+          class="inline-flex shrink-0 items-center justify-center rounded-full bg-sidebar-accent px-1.75 py-0.75 text-[11px] leading-none font-semibold text-eod-primary-text tabular-nums dark:bg-eod-primary-soft group-data-[collapsible=icon]:hidden"
           aria-hidden="true"
         >
           {{ count }}

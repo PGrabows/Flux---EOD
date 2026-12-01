@@ -84,7 +84,7 @@ function onSubmit() {
   <Sheet :open="open" @update:open="onOpenChange">
     <SheetTrigger as-child>
       <Button variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS">
-        <ListFilterIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+        <ListFilterIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
         Filtry
         <template v-if="activeCount > 0">
           <span
@@ -106,13 +106,13 @@ function onSubmit() {
     -->
     <DialogPortal>
       <SheetOverlay
-        class="bg-black/40 duration-200 supports-backdrop-filter:backdrop-blur-none"
+        class="bg-black/40 duration-200 dark:bg-black/60 supports-backdrop-filter:backdrop-blur-none"
         data-testid="filters-overlay"
       />
       <DialogContent
         data-slot="sheet-content"
         data-side="right"
-        class="fixed inset-y-0 right-0 z-50 flex h-full w-[420px] max-w-full flex-col gap-4 bg-eod-surface p-5 text-eod-foreground shadow-[-8px_0_14px_rgba(0,0,0,0.14)] outline-none duration-200 ease-in-out data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right"
+        class="fixed inset-y-0 right-0 z-50 flex h-full w-[420px] max-w-full flex-col gap-4 bg-eod-surface p-5 text-eod-foreground shadow-[-8px_0_14px_rgba(0,0,0,0.14)] outline-none duration-200 ease-in-out data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right dark:border-l dark:border-eod-border dark:shadow-[-8px_0_24px_rgba(0,0,0,0.5)]"
       >
         <div class="flex items-start gap-3">
           <div class="flex min-w-0 flex-col gap-0.5">
@@ -126,10 +126,10 @@ function onSubmit() {
             <Button
               variant="outline"
               size="icon"
-              class="size-8 rounded-(--eod-radius-xs) border-eod-border bg-eod-surface hover:bg-eod-input"
+              class="size-8 rounded-(--eod-radius-xs) border-eod-border bg-eod-surface hover:bg-eod-input dark:border-eod-border dark:bg-eod-surface dark:hover:bg-eod-input"
               aria-label="Zamknij filtry"
             >
-              <XIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+              <XIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
             </Button>
           </SheetClose>
         </div>

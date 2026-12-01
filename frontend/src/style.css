@@ -48,6 +48,7 @@
   --color-eod-foreground: var(--eod-foreground);
   --color-eod-muted-foreground: var(--eod-muted-foreground);
   --color-eod-primary: var(--eod-primary);
+  --color-eod-primary-text: var(--eod-primary-text);
   --color-eod-primary-foreground: var(--eod-primary-foreground);
   --color-eod-primary-soft: var(--eod-primary-soft);
   --color-eod-primary-soft-border: var(--eod-primary-soft-border);
@@ -55,6 +56,8 @@
   --color-eod-neutral: var(--eod-neutral);
   --color-eod-neutral-foreground: var(--eod-neutral-foreground);
   --color-eod-disabled: var(--eod-disabled);
+  --color-eod-disabled-foreground: var(--eod-disabled-foreground);
+  --color-eod-control-border: var(--eod-control-border);
   --color-eod-status-in-approval: var(--eod-status-in-approval);
   --color-eod-status-in-approval-foreground: var(--eod-status-in-approval-foreground);
   --color-eod-status-draft: var(--eod-status-draft);
@@ -65,6 +68,11 @@
   --color-eod-status-approved-foreground: var(--eod-status-approved-foreground);
   --color-eod-status-completed: var(--eod-status-completed);
   --color-eod-status-completed-foreground: var(--eod-status-completed-foreground);
+  --color-eod-primary-muted: var(--eod-primary-muted);
+  --color-eod-info: var(--eod-info);
+  --color-eod-info-foreground: var(--eod-info-foreground);
+  --color-eod-chart-warning: var(--eod-chart-warning);
+  --color-eod-chart-danger: var(--eod-chart-danger);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -75,39 +83,44 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.488 0.243 264.376); /* brand: blue-700 #1D4ED8 */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.623 0.214 259.815);
+  /*
+   * Tokeny shadcn mapowane na paletę EOD (Figma) – prymitywy (menu, toasty, przyciski, karty)
+   * i widoki bez własnych klas EOD wyglądają tak samo jak widoki z Figmy, w obu trybach.
+   * W .dark wystarczy nadpisać --eod-*; aliasy rozwiązują się na tym samym elemencie (<html>).
+   */
+  --background: var(--eod-page);
+  --foreground: var(--eod-foreground);
+  --card: var(--eod-surface);
+  --card-foreground: var(--eod-foreground);
+  --popover: var(--eod-surface);
+  --popover-foreground: var(--eod-foreground);
+  --primary: var(--eod-primary);
+  --primary-foreground: var(--eod-primary-foreground);
+  --secondary: var(--eod-neutral);
+  --secondary-foreground: var(--eod-foreground);
+  --muted: var(--eod-neutral);
+  --muted-foreground: var(--eod-muted-foreground);
+  --accent: var(--eod-neutral);
+  --accent-foreground: var(--eod-foreground);
+  --destructive: var(--eod-chart-danger);
+  --border: var(--eod-border);
+  --input: var(--eod-border);
+  --ring: #3b82f6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  /* Sidebar – Fluxis EOD Light: hexy przeniesione 1:1 z Figmy (celowo nie oklch). */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #172033;
-  --sidebar-muted-foreground: #657085;
-  --sidebar-primary: #1d4ed8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8f0fe;
-  --sidebar-accent-foreground: #172033;
-  --sidebar-border: #e3e8ef;
+  /* Sidebar – aliasy palety EOD (Figma). W Dark nadpisane: --sidebar-accent, --sidebar-ring. */
+  --sidebar: var(--eod-surface);
+  --sidebar-foreground: var(--eod-foreground);
+  --sidebar-muted-foreground: var(--eod-muted-foreground);
+  --sidebar-primary: var(--eod-primary);
+  --sidebar-primary-foreground: var(--eod-primary-foreground);
+  --sidebar-accent: var(--eod-primary-soft);
+  --sidebar-accent-foreground: var(--eod-foreground);
+  --sidebar-border: var(--eod-border);
   --sidebar-ring: #1d4ed8;
   /* Promienie EOD (Figma): 12px – elementy nawigacji, 10px – logo, przyciski ikon. */
   --eod-radius-md: 12px;
@@ -122,6 +135,8 @@
   --eod-foreground: #172033;
   --eod-muted-foreground: #657085;
   --eod-primary: #1d4ed8;
+  /* Akcent jako kolor tekstu/linków/ikon (w Light = --eod-primary; w Dark jaśniejszy). */
+  --eod-primary-text: #1d4ed8;
   --eod-primary-foreground: #ffffff;
   --eod-primary-soft: #e8f0fe;
   --eod-primary-soft-border: #bfdbfe;
@@ -129,6 +144,9 @@
   --eod-neutral: #f1f5f9;
   --eod-neutral-foreground: #475569;
   --eod-disabled: #cbd5e1;
+  /* Tekst/ikony wyłączone oraz obrys kontrolek (checkbox) – w Light = --eod-disabled. */
+  --eod-disabled-foreground: #cbd5e1;
+  --eod-control-border: #cbd5e1;
   --eod-status-in-approval: #fef3c7;
   --eod-status-in-approval-foreground: #b45309;
   --eod-status-draft: #f1f5f9;
@@ -139,42 +157,72 @@
   --eod-status-approved-foreground: #15803d;
   --eod-status-completed: #e0f2fe;
   --eod-status-completed-foreground: #0369a1;
+  /*
+   * Budżety (Figma): zaangażowane / bieżący miesiąc, notatka informacyjna oraz wypełnienia
+   * pasków wykorzystania (--eod-chart-*). Ujemne kwoty (tekst) używają istniejącego
+   * --eod-status-rejected-foreground; wypełnienia pasków mają jaśniejsze barwy z Figmy.
+   */
+  --eod-primary-muted: #93b4f5;
+  --eod-info: #eef4ff;
+  --eod-info-foreground: #1e40af;
+  --eod-chart-warning: #f59e0b;
+  --eod-chart-danger: #dc2626;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.546 0.245 262.881); /* brand: blue-600 */
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  /* Tokeny shadcn i sidebara dziedziczą Dark z aliasów --eod-*; tu tylko wyjątki. */
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.707 0.165 254.624);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  /* Tymczasowo: wariant Dark sidebara poza zakresem – do dopracowania wg Figmy. */
-  --sidebar-muted-foreground: var(--muted-foreground);
+  --ring: #60a5fa;
+  /* Aktywna/hover pozycja sidebara: neutralna szarość (wzorzec trybu ciemnego), nie niebieski. */
+  --sidebar-accent: var(--eod-neutral);
+  --sidebar-ring: #3b82f6;
+  /* Natywne kontrolki (scrollbary, pola daty, autofill) w wariancie ciemnym. */
+  color-scheme: dark;
+  /*
+   * Fluxis EOD Dark – paleta treści wyprowadzona z ciemnego sidebara (neutralne oklch):
+   * strona = --background (0.145), panele = --sidebar/--card (0.205), hover/pola = --sidebar-accent
+   * (0.269), obramowania = biel 10%. Hexy odpowiadają tym stopniom szarości.
+   * Statusy i miękkie tła akcentu są półprzezroczyste, by działały na każdej powierzchni;
+   * teksty statusów to jasne odcienie (300) dla kontrastu ≥ 4.5:1 na ciemnym tle.
+   * Role tokenów akcentu i stanów:
+   * - --eod-primary: wyłącznie wypełnienia (przyciski, słupki, checkbox) – blue-600, biel 5.17:1;
+   * - --eod-primary-text: tekst, linki i ikony w kolorze akcentu – blue-400 (≥ 4.5:1 na page,
+   *   surface, #262626 i --eod-primary-soft);
+   * - --eod-primary-muted: drugi kolor danych (bieżący miesiąc, zaangażowane) – blue-300,
+   *   odróżnialny od toru (--eod-disabled) i od --eod-primary;
+   * - --eod-control-border: obrys niezaznaczonych kontrolek (checkbox) – ≥ 3:1 na surface;
+   * - --eod-disabled: tory pasków i tła wyłączone; --eod-disabled-foreground: tekst/ikony wyłączone.
+   */
+  --eod-page: #0a0a0a;
+  --eod-surface: #171717;
+  --eod-border: oklch(1 0 0 / 10%);
+  --eod-foreground: #fafafa;
+  --eod-muted-foreground: #a1a1a1;
+  --eod-primary: #2563eb;
+  --eod-primary-text: #60a5fa;
+  --eod-primary-foreground: #ffffff;
+  --eod-primary-soft: rgb(37 99 235 / 16%);
+  --eod-primary-soft-border: rgb(37 99 235 / 40%);
+  --eod-input: #262626;
+  --eod-neutral: #262626;
+  --eod-neutral-foreground: #d4d4d4;
+  --eod-disabled: #404040;
+  --eod-disabled-foreground: #737373;
+  --eod-control-border: #737373;
+  --eod-status-in-approval: rgb(245 158 11 / 16%);
+  --eod-status-in-approval-foreground: #fcd34d;
+  --eod-status-draft: #262626;
+  --eod-status-draft-foreground: #d4d4d4;
+  --eod-status-rejected: rgb(239 68 68 / 16%);
+  --eod-status-rejected-foreground: #fca5a5;
+  --eod-status-approved: rgb(34 197 94 / 16%);
+  --eod-status-approved-foreground: #86efac;
+  --eod-status-completed: rgb(14 165 233 / 16%);
+  --eod-status-completed-foreground: #7dd3fc;
+  --eod-primary-muted: #93c5fd;
+  --eod-info: rgb(59 130 246 / 12%);
+  --eod-info-foreground: #93c5fd;
+  --eod-chart-danger: #ef4444;
 }
 
 @layer base {

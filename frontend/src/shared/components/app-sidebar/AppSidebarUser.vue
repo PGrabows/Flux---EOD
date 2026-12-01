@@ -34,7 +34,7 @@ const userLabel = computed(() => `${props.user.displayName}, ${props.user.roleLa
       :class="isCollapsed ? 'order-2' : undefined"
     >
       <AvatarFallback
-        class="bg-sidebar-accent text-xs font-semibold text-sidebar-primary"
+        class="bg-sidebar-accent text-xs font-semibold text-eod-primary-text dark:bg-eod-primary-soft"
         aria-hidden="true"
       >
         {{ initials }}
@@ -52,7 +52,7 @@ const userLabel = computed(() => `${props.user.displayName}, ${props.user.roleLa
           as-child
           variant="ghost"
           size="icon"
-          class="size-9 rounded-(--eod-radius-sm) text-sidebar-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          class="size-9 rounded-(--eod-radius-sm) text-sidebar-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent"
           :class="isCollapsed ? 'order-1' : undefined"
         >
           <RouterLink :to="{ name: 'settings' }" aria-label="Ustawienia">

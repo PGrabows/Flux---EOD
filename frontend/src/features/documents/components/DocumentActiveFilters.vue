@@ -25,7 +25,7 @@ const emit = defineEmits<{
       <li
         v-for="filter in filters"
         :key="filter.id"
-        class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-eod-primary-soft-border bg-eod-primary-soft py-[5px] pr-2 pl-3 text-xs leading-[14px] font-semibold text-eod-primary"
+        class="inline-flex max-w-full items-center gap-1.5 rounded-full border border-eod-primary-soft-border bg-eod-primary-soft py-[5px] pr-2 pl-3 text-xs leading-[14px] font-semibold text-eod-primary-text"
         data-testid="active-filter-chip"
       >
         <span class="truncate" :title="filter.label">{{ filter.label }}</span>
@@ -42,7 +42,7 @@ const emit = defineEmits<{
     <div class="flex-1" />
     <Button
       variant="link"
-      class="h-auto p-0 text-xs leading-4 font-semibold text-eod-primary"
+      class="h-auto p-0 text-xs leading-4 font-semibold text-eod-primary-text"
       @click="emit('clear')"
     >
       Wyczyść filtry

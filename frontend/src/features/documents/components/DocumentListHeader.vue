@@ -31,7 +31,7 @@ const sortLabel = computed(() =>
     <span :class="DOCUMENT_LIST_COLUMNS.modifiedAt">
       <button
         type="button"
-        class="inline-flex items-center gap-1 rounded-sm text-eod-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        class="inline-flex items-center gap-1 rounded-sm text-eod-primary-text outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         :aria-label="sortLabel"
         @click="emit('toggle-sort')"
       >
