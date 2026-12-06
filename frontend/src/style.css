@@ -73,6 +73,9 @@
   --color-eod-info-foreground: var(--eod-info-foreground);
   --color-eod-chart-warning: var(--eod-chart-warning);
   --color-eod-chart-danger: var(--eod-chart-danger);
+  --color-eod-primary-soft-strong: var(--eod-primary-soft-strong);
+  --color-eod-violet: var(--eod-violet);
+  --color-eod-violet-foreground: var(--eod-violet-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -167,6 +170,14 @@
   --eod-info-foreground: #1e40af;
   --eod-chart-warning: #f59e0b;
   --eod-chart-danger: #dc2626;
+  /*
+   * Moje centrum (Figma): licznik w aktywnym chipie filtra (mocniejsze tło akcentu niż
+   * --eod-primary-soft) oraz fioletowa plakietka typu „Dekretacja” (brak odpowiednika
+   * wśród statusów). Pozostałe typy spraw używają istniejących tokenów statusów i akcentu.
+   */
+  --eod-primary-soft-strong: #d6e3fc;
+  --eod-violet: #ede9fe;
+  --eod-violet-foreground: #6d28d9;
 }
 
 .dark {
@@ -223,6 +234,9 @@
   --eod-info: rgb(59 130 246 / 12%);
   --eod-info-foreground: #93c5fd;
   --eod-chart-danger: #ef4444;
+  --eod-primary-soft-strong: rgb(37 99 235 / 28%);
+  --eod-violet: rgb(139 92 246 / 16%);
+  --eod-violet-foreground: #c4b5fd;
 }
 
 @layer base {

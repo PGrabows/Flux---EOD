@@ -62,7 +62,12 @@ export const routes: RouteRecordRaw[] = [
             },
           ]
         : []),
-      placeholderRoute('my-center', 'my-center', 'Moje centrum'),
+      {
+        path: 'my-center',
+        name: 'my-center' satisfies AppRouteName,
+        component: () => import('@/views/MyCenterView.vue'),
+        meta: { title: 'Moje centrum' },
+      },
       placeholderRoute('processes', 'processes', 'Procesy'),
       placeholderRoute('erp-portal', 'erp-portal', 'Portal ERP'),
       placeholderRoute('settings', 'settings', 'Ustawienia'),
