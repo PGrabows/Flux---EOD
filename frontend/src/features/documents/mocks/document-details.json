@@ -1,0 +1,3222 @@
+[
+  {
+    "id": "doc-00184",
+    "registeredDateTime": "2026-10-20T09:00:00",
+    "description": "Umowa z kontrahentem Nexora Sp. z o.o.. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Nexora Sp. z o.o.",
+        "nip": "5213456789",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 48000,
+      "currency": "PLN",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-20T09:00:00",
+        "completedAt": "2026-10-20T09:00:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-10-20T09:00:00",
+        "completedAt": "2026-10-24T11:46:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-24T11:46:00",
+        "completedAt": "2026-10-28T14:32:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "current",
+        "startedAt": "2026-10-28T14:32:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zarząd",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00184.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186368,
+        "uploadedBy": "Anna Kowalska",
+        "uploadedAt": "2026-10-20T09:00:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 65536,
+        "uploadedBy": "Anna Kowalska",
+        "uploadedAt": "2026-10-20T09:00:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Krzysztof Malinowski",
+        "createdAt": "2026-10-24T11:46:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-4",
+        "at": "2026-10-28T14:32:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-28T14:32:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-24T11:46:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-20T09:00:00",
+        "actor": "Anna Kowalska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00183",
+    "registeredDateTime": "2026-10-27T09:15:00",
+    "description": "Faktura za licencje oprogramowania oraz wsparcie techniczne na IV kwartał 2026. Dotyczy zamówienia PO-2026-0312. Płatność przelewem w terminie 14 dni od daty wystawienia.",
+    "archiveNumber": "ARCH/2026/FK/00457",
+    "parties": [
+      {
+        "name": "Nexora Sp. z o.o.",
+        "nip": "5213456789",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 18450,
+      "vatRate": 23,
+      "vatAmount": 4243.5,
+      "grossAmount": 22693.5,
+      "currency": "PLN",
+      "paymentDueDate": "2026-11-10",
+      "purchaseOrder": {
+        "code": "PO-2026-0312",
+        "amount": 24000,
+        "remaining": 1306.5
+      },
+      "budget": {
+        "code": "FIN-2026-01",
+        "name": "Oprogramowanie i licencje",
+        "remainingAfterPosting": 38056.5
+      }
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Piotr Nowak",
+        "state": "completed",
+        "startedAt": "2026-10-27T09:15:00",
+        "completedAt": "2026-10-27T09:15:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Michał Zawadzki",
+        "state": "completed",
+        "startedAt": "2026-10-27T09:15:00",
+        "completedAt": "2026-10-27T11:40:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-27T11:40:00",
+        "completedAt": "2026-10-28T08:52:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Marta Wiśniewska",
+        "state": "current",
+        "startedAt": "2026-10-28T08:52:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Dział IT",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "FV_10_2026_0457.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 253952,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-10-27T09:15:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zamowienie_PO-2026-0312.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 135168,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-10-27T09:15:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Protokol_odbioru.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 98304,
+        "uploadedBy": "Michał Zawadzki",
+        "uploadedAt": "2026-10-27T12:10:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Marta Wiśniewska",
+        "createdAt": "2026-10-28T10:05:00",
+        "body": "Proszę o potwierdzenie zgodności kwoty z zamówieniem PO-2026-0312."
+      },
+      {
+        "id": "com-2",
+        "author": "Piotr Nowak",
+        "createdAt": "2026-10-28T10:30:00",
+        "body": "Kwota zgodna z PO, protokół odbioru dołączony w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-5",
+        "at": "2026-10-28T08:52:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do akceptacji dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-10-28T08:52:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano (HoD)",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-27T12:10:00",
+        "actor": "Michał Zawadzki",
+        "text": "Dodano załącznik Protokol_odbioru.pdf",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-27T11:40:00",
+        "actor": "Michał Zawadzki",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-27T09:15:00",
+        "actor": "Piotr Nowak",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00179",
+    "registeredDateTime": "2026-10-15T09:14:00",
+    "description": "Wewnętrzny regulamin przygotowany przez dział HR. Po akceptacji zarządu zostanie opublikowany pracownikom.",
+    "archiveNumber": null,
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Marta Wiśniewska",
+        "state": "completed",
+        "startedAt": "2026-10-15T09:14:00",
+        "completedAt": "2026-10-15T09:14:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Beata Górska",
+        "state": "current",
+        "startedAt": "2026-10-15T09:14:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja zarządu",
+        "kind": "approval",
+        "assignee": "Katarzyna Dąbrowska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Kadry i płace",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Beata Górska",
+        "createdAt": "2026-10-18T11:45:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Marta Wiśniewska",
+        "createdAt": "2026-10-21T14:16:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-10-24T16:48:00",
+        "actor": "Beata Górska",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-15T09:14:00",
+        "actor": "Marta Wiśniewska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00171",
+    "registeredDateTime": "2026-10-21T09:21:00",
+    "description": "Aneks do umowy z kontrahentem Biurowiec Horyzont S.A. – zmiana warunków opisana w załączniku.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Biurowiec Horyzont S.A.",
+        "nip": "7792345610",
+        "role": "lessor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "lessee"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 3500,
+      "currency": "EUR",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Kamil Zieliński",
+        "state": "completed",
+        "startedAt": "2026-10-21T09:21:00",
+        "completedAt": "2026-10-21T09:21:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Iwona Baran",
+        "state": "completed",
+        "startedAt": "2026-10-21T09:21:00",
+        "completedAt": "2026-10-21T22:12:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "rejected",
+        "startedAt": "2026-10-21T22:12:00",
+        "completedAt": "2026-10-22T11:03:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Administracja",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00171.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186479,
+        "uploadedBy": "Kamil Zieliński",
+        "uploadedAt": "2026-10-21T09:21:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 65647,
+        "uploadedBy": "Kamil Zieliński",
+        "uploadedAt": "2026-10-21T09:21:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Skan_podpisu.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1269871,
+        "uploadedBy": "Kamil Zieliński",
+        "uploadedAt": "2026-10-21T09:21:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-3",
+        "at": "2026-10-22T11:03:00",
+        "actor": "Anna Kowalska",
+        "text": "Odrzucono – Akceptacja HoD",
+        "note": "Kwota na dokumencie nie zgadza się z zamówieniem. Proszę o korektę."
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-21T22:12:00",
+        "actor": "Iwona Baran",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-21T09:21:00",
+        "actor": "Kamil Zieliński",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00166",
+    "registeredDateTime": "2026-10-18T09:28:00",
+    "description": "Protokół sporządzony przez dział Realizacja z udziałem kontrahenta Budmax Instalacje sp. z o.o..",
+    "archiveNumber": "ARCH/2026/PR/00166",
+    "parties": [
+      {
+        "name": "Budmax Instalacje sp. z o.o.",
+        "nip": "6342198753",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Ewa Szymańska",
+        "state": "completed",
+        "startedAt": "2026-10-18T09:28:00",
+        "completedAt": "2026-10-18T09:28:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Robert Wróbel",
+        "state": "completed",
+        "startedAt": "2026-10-18T09:28:00",
+        "completedAt": "2026-10-18T23:27:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-18T23:27:00",
+        "completedAt": "2026-10-19T13:27:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zakupy",
+        "state": "current",
+        "startedAt": "2026-10-19T13:27:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00166.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186516,
+        "uploadedBy": "Ewa Szymańska",
+        "uploadedAt": "2026-10-18T09:28:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Robert Wróbel",
+        "createdAt": "2026-10-18T23:27:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-4",
+        "at": "2026-10-19T13:27:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-19T13:27:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-18T23:27:00",
+        "actor": "Robert Wróbel",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-18T09:28:00",
+        "actor": "Ewa Szymańska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00162",
+    "registeredDateTime": "2026-10-12T09:35:00",
+    "description": "Faktura od kontrahenta Datavio sp. z o.o. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": "ARCH/2026/FK/00162",
+    "parties": [
+      {
+        "name": "Datavio sp. z o.o.",
+        "nip": "9512367480",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 6000.0,
+      "vatRate": 23,
+      "vatAmount": 1380.0,
+      "grossAmount": 7380,
+      "currency": "PLN",
+      "paymentDueDate": "2026-10-26",
+      "purchaseOrder": {
+        "code": "PO-2026-0301",
+        "amount": 30000,
+        "remaining": 4000
+      },
+      "budget": {
+        "code": "FIN-2026-02",
+        "name": "Usługi zewnętrzne i doradztwo",
+        "remainingAfterPosting": 12500
+      }
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Piotr Nowak",
+        "state": "completed",
+        "startedAt": "2026-10-12T09:35:00",
+        "completedAt": "2026-10-12T09:35:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-10-12T09:35:00",
+        "completedAt": "2026-10-13T09:51:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-13T09:51:00",
+        "completedAt": "2026-10-14T10:08:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-10-14T10:08:00",
+        "completedAt": "2026-10-15T10:25:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "completed",
+        "startedAt": "2026-10-15T10:25:00",
+        "completedAt": "2026-10-16T10:42:00"
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "current",
+        "startedAt": "2026-10-16T10:42:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00162.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186553,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-10-12T09:35:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 65721,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-10-12T09:35:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-8",
+        "at": "2026-10-16T10:42:00",
+        "actor": "Dział księgowości",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-7",
+        "at": "2026-10-16T10:42:00",
+        "actor": "Dział księgowości",
+        "text": "Zaakceptowano – Akceptacja księgowości",
+        "note": null
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-10-15T10:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Akceptacja księgowości”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-10-15T10:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-10-14T10:08:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-14T10:08:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-13T09:51:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-12T09:35:00",
+        "actor": "Piotr Nowak",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00158",
+    "registeredDateTime": "2026-10-09T09:42:00",
+    "description": "Umowa z kontrahentem Datavio sp. z o.o.. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Datavio sp. z o.o.",
+        "nip": "9512367480",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 25000,
+      "currency": "EUR",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-09T09:42:00",
+        "completedAt": "2026-10-09T09:42:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Damian Sikora",
+        "state": "current",
+        "startedAt": "2026-10-09T09:42:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "IT",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00158.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186590,
+        "uploadedBy": "Anna Kowalska",
+        "uploadedAt": "2026-10-09T09:42:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Damian Sikora",
+        "createdAt": "2026-10-11T03:34:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Anna Kowalska",
+        "createdAt": "2026-10-12T21:27:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-10-14T15:20:00",
+        "actor": "Damian Sikora",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-09T09:42:00",
+        "actor": "Anna Kowalska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00155",
+    "registeredDateTime": "2026-09-14T09:49:00",
+    "description": "Umowa z kontrahentem Studio Kreska Jan Wiatr. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": "ARCH/2026/UM/00155",
+    "parties": [
+      {
+        "name": "Studio Kreska Jan Wiatr",
+        "nip": "8431267905",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 9800,
+      "currency": "PLN",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-14T09:49:00",
+        "completedAt": "2026-09-14T09:49:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-14T09:49:00",
+        "completedAt": "2026-09-21T09:56:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-21T09:56:00",
+        "completedAt": "2026-09-28T10:04:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-28T10:04:00",
+        "completedAt": "2026-10-05T10:12:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zarząd",
+        "state": "completed",
+        "startedAt": "2026-10-05T10:12:00",
+        "completedAt": "2026-10-12T10:20:00"
+      }
+    ],
+    "attachments": [],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-7",
+        "at": "2026-10-12T10:20:00",
+        "actor": "Zarząd",
+        "text": "Zakończono realizację dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-10-05T10:12:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-10-05T10:12:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-09-28T10:04:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-28T10:04:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-21T09:56:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-14T09:49:00",
+        "actor": "Anna Kowalska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00151",
+    "registeredDateTime": "2026-10-08T09:06:00",
+    "description": "Protokół sporządzony przez dział Utrzymanie ruchu z udziałem kontrahenta Budmax Instalacje sp. z o.o..",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Budmax Instalacje sp. z o.o.",
+        "nip": "6342198753",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Tomasz Lewandowski",
+        "state": "completed",
+        "startedAt": "2026-10-08T09:06:00",
+        "completedAt": "2026-10-08T09:06:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Iwona Baran",
+        "state": "completed",
+        "startedAt": "2026-10-08T09:06:00",
+        "completedAt": "2026-10-10T08:55:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "current",
+        "startedAt": "2026-10-10T08:55:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Administracja",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00151.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186664,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-10-08T09:06:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 65832,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-10-08T09:06:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Skan_podpisu.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1270056,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-10-08T09:06:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Iwona Baran",
+        "createdAt": "2026-10-09T09:00:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-10-10T08:55:00",
+        "actor": "Iwona Baran",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-08T09:06:00",
+        "actor": "Tomasz Lewandowski",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00147",
+    "registeredDateTime": "2026-10-02T09:13:00",
+    "description": "Aneks do umowy z kontrahentem Serwis-Tech sp. z o.o. – zmiana warunków opisana w załączniku.",
+    "archiveNumber": "ARCH/2026/AN/00147",
+    "parties": [
+      {
+        "name": "Serwis-Tech sp. z o.o.",
+        "nip": "1132456798",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 1200,
+      "currency": "USD",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Kamil Zieliński",
+        "state": "completed",
+        "startedAt": "2026-10-02T09:13:00",
+        "completedAt": "2026-10-02T09:13:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Damian Sikora",
+        "state": "completed",
+        "startedAt": "2026-10-02T09:13:00",
+        "completedAt": "2026-10-04T02:12:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-10-04T02:12:00",
+        "completedAt": "2026-10-05T19:11:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-10-05T19:11:00",
+        "completedAt": "2026-10-07T12:10:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "IT",
+        "state": "current",
+        "startedAt": "2026-10-07T12:10:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00147.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186701,
+        "uploadedBy": "Kamil Zieliński",
+        "uploadedAt": "2026-10-02T09:13:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-6",
+        "at": "2026-10-07T12:10:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-10-07T12:10:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-10-05T19:11:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-05T19:11:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-10-04T02:12:00",
+        "actor": "Damian Sikora",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-10-02T09:13:00",
+        "actor": "Kamil Zieliński",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00142",
+    "registeredDateTime": "2026-09-28T09:20:00",
+    "description": "Wewnętrzny regulamin przygotowany przez dział HR. Po akceptacji zarządu zostanie opublikowany pracownikom.",
+    "archiveNumber": "ARCH/2026/RG/00142",
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Marta Wiśniewska",
+        "state": "completed",
+        "startedAt": "2026-09-28T09:20:00",
+        "completedAt": "2026-09-28T09:20:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Iwona Baran",
+        "state": "completed",
+        "startedAt": "2026-09-28T09:20:00",
+        "completedAt": "2026-09-30T01:23:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-30T01:23:00",
+        "completedAt": "2026-10-01T17:26:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja zarządu",
+        "kind": "approval",
+        "assignee": "Katarzyna Dąbrowska",
+        "state": "completed",
+        "startedAt": "2026-10-01T17:26:00",
+        "completedAt": "2026-10-03T09:30:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Administracja",
+        "state": "current",
+        "startedAt": "2026-10-03T09:30:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00142.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186738,
+        "uploadedBy": "Marta Wiśniewska",
+        "uploadedAt": "2026-09-28T09:20:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 65906,
+        "uploadedBy": "Marta Wiśniewska",
+        "uploadedAt": "2026-09-28T09:20:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Iwona Baran",
+        "createdAt": "2026-09-30T01:23:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Marta Wiśniewska",
+        "createdAt": "2026-10-01T17:26:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-6",
+        "at": "2026-10-03T09:30:00",
+        "actor": "Katarzyna Dąbrowska",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-10-03T09:30:00",
+        "actor": "Katarzyna Dąbrowska",
+        "text": "Zaakceptowano – Akceptacja zarządu",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-10-01T17:26:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja zarządu”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-10-01T17:26:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-30T01:23:00",
+        "actor": "Iwona Baran",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-28T09:20:00",
+        "actor": "Marta Wiśniewska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00138",
+    "registeredDateTime": "2026-09-24T09:27:00",
+    "description": "Faktura od kontrahenta Kvanto S.A. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Kvanto S.A.",
+        "nip": "5272981346",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 1748.37,
+      "vatRate": 23,
+      "vatAmount": 402.13,
+      "grossAmount": 2150.5,
+      "currency": "PLN",
+      "paymentDueDate": "2026-10-08",
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Joanna Wójcik",
+        "state": "completed",
+        "startedAt": "2026-09-24T09:27:00",
+        "completedAt": "2026-09-24T09:27:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-09-24T09:27:00",
+        "completedAt": "2026-09-25T16:36:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-25T16:36:00",
+        "completedAt": "2026-09-26T23:46:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-26T23:46:00",
+        "completedAt": "2026-09-28T06:55:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "rejected",
+        "startedAt": "2026-09-28T06:55:00",
+        "completedAt": "2026-09-29T14:05:00"
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00138.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186775,
+        "uploadedBy": "Joanna Wójcik",
+        "uploadedAt": "2026-09-24T09:27:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-7",
+        "at": "2026-09-29T14:05:00",
+        "actor": "Dział księgowości",
+        "text": "Odrzucono – Akceptacja księgowości",
+        "note": "Zapisy dokumentu wymagają ponownej weryfikacji przez dział prawny."
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-09-28T06:55:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Akceptacja księgowości”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-09-28T06:55:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-09-26T23:46:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-26T23:46:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-25T16:36:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-24T09:27:00",
+        "actor": "Joanna Wójcik",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00133",
+    "registeredDateTime": "2026-09-21T09:34:00",
+    "description": "Umowa z kontrahentem Lumetra sp. z o.o.. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Lumetra sp. z o.o.",
+        "nip": "6762451398",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-21T09:34:00",
+        "completedAt": "2026-09-21T09:34:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-21T09:34:00",
+        "completedAt": "2026-09-25T11:47:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "current",
+        "startedAt": "2026-09-25T11:47:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zarząd",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Krzysztof Malinowski",
+        "createdAt": "2026-09-23T10:40:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-09-25T11:47:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-21T09:34:00",
+        "actor": "Anna Kowalska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00127",
+    "registeredDateTime": "2026-09-19T09:41:00",
+    "description": "Protokół sporządzony przez dział Realizacja z udziałem kontrahenta Budmax Instalacje sp. z o.o..",
+    "archiveNumber": "ARCH/2026/PR/00127",
+    "parties": [
+      {
+        "name": "Budmax Instalacje sp. z o.o.",
+        "nip": "6342198753",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Ewa Szymańska",
+        "state": "completed",
+        "startedAt": "2026-09-19T09:41:00",
+        "completedAt": "2026-09-19T09:41:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Robert Wróbel",
+        "state": "completed",
+        "startedAt": "2026-09-19T09:41:00",
+        "completedAt": "2026-09-21T00:58:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-21T00:58:00",
+        "completedAt": "2026-09-22T16:15:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zakupy",
+        "state": "current",
+        "startedAt": "2026-09-22T16:15:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00127.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186849,
+        "uploadedBy": "Ewa Szymańska",
+        "uploadedAt": "2026-09-19T09:41:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66017,
+        "uploadedBy": "Ewa Szymańska",
+        "uploadedAt": "2026-09-19T09:41:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Skan_podpisu.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1270241,
+        "uploadedBy": "Ewa Szymańska",
+        "uploadedAt": "2026-09-19T09:41:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-4",
+        "at": "2026-09-22T16:15:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-22T16:15:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-21T00:58:00",
+        "actor": "Robert Wróbel",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-19T09:41:00",
+        "actor": "Ewa Szymańska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00124",
+    "registeredDateTime": "2026-09-16T09:48:00",
+    "description": "Faktura od kontrahenta Serwis-Tech sp. z o.o. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": "ARCH/2026/FK/00124",
+    "parties": [
+      {
+        "name": "Serwis-Tech sp. z o.o.",
+        "nip": "1132456798",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 4000.0,
+      "vatRate": 23,
+      "vatAmount": 920.0,
+      "grossAmount": 4920,
+      "currency": "PLN",
+      "paymentDueDate": "2026-09-30",
+      "purchaseOrder": null,
+      "budget": {
+        "code": "FIN-2026-04",
+        "name": "Wyposażenie biurowe",
+        "remainingAfterPosting": -1340
+      }
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Joanna Wójcik",
+        "state": "completed",
+        "startedAt": "2026-09-16T09:48:00",
+        "completedAt": "2026-09-16T09:48:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-09-16T09:48:00",
+        "completedAt": "2026-09-17T05:20:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-17T05:20:00",
+        "completedAt": "2026-09-18T00:52:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-18T00:52:00",
+        "completedAt": "2026-09-18T20:25:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "completed",
+        "startedAt": "2026-09-18T20:25:00",
+        "completedAt": "2026-09-19T15:57:00"
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "completed",
+        "startedAt": "2026-09-19T15:57:00",
+        "completedAt": "2026-09-20T11:30:00"
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00124.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186886,
+        "uploadedBy": "Joanna Wójcik",
+        "uploadedAt": "2026-09-16T09:48:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Agnieszka Pawlak",
+        "createdAt": "2026-09-17T18:22:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Joanna Wójcik",
+        "createdAt": "2026-09-19T02:56:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-9",
+        "at": "2026-09-20T11:30:00",
+        "actor": "Finanse",
+        "text": "Zakończono realizację dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-8",
+        "at": "2026-09-19T15:57:00",
+        "actor": "Dział księgowości",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-7",
+        "at": "2026-09-19T15:57:00",
+        "actor": "Dział księgowości",
+        "text": "Zaakceptowano – Akceptacja księgowości",
+        "note": null
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-09-18T20:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Akceptacja księgowości”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-09-18T20:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-09-18T00:52:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-18T00:52:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-17T05:20:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-16T09:48:00",
+        "actor": "Joanna Wójcik",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00121",
+    "registeredDateTime": "2026-09-14T09:05:00",
+    "description": "Faktura od kontrahenta Kvanto S.A. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": "ARCH/2026/FK/00121",
+    "parties": [
+      {
+        "name": "Kvanto S.A.",
+        "nip": "5272981346",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 12682.93,
+      "vatRate": 23,
+      "vatAmount": 2917.07,
+      "grossAmount": 15600,
+      "currency": "USD",
+      "paymentDueDate": "2026-09-28",
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Piotr Nowak",
+        "state": "completed",
+        "startedAt": "2026-09-14T09:05:00",
+        "completedAt": "2026-09-14T09:05:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-09-14T09:05:00",
+        "completedAt": "2026-09-15T09:18:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-15T09:18:00",
+        "completedAt": "2026-09-16T09:32:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-16T09:32:00",
+        "completedAt": "2026-09-17T09:46:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "completed",
+        "startedAt": "2026-09-17T09:46:00",
+        "completedAt": "2026-09-18T10:00:00"
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "current",
+        "startedAt": "2026-09-18T10:00:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00121.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186923,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-09-14T09:05:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66091,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-09-14T09:05:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-8",
+        "at": "2026-09-18T10:00:00",
+        "actor": "Dział księgowości",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-7",
+        "at": "2026-09-18T10:00:00",
+        "actor": "Dział księgowości",
+        "text": "Zaakceptowano – Akceptacja księgowości",
+        "note": null
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-09-17T09:46:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Akceptacja księgowości”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-09-17T09:46:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-09-16T09:32:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-16T09:32:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-15T09:18:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-14T09:05:00",
+        "actor": "Piotr Nowak",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00116",
+    "registeredDateTime": "2026-09-10T09:12:00",
+    "description": "Aneks do umowy z kontrahentem Kvanto S.A. – zmiana warunków opisana w załączniku.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Kvanto S.A.",
+        "nip": "5272981346",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 8200,
+      "currency": "EUR",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Michał Kamiński",
+        "state": "completed",
+        "startedAt": "2026-09-10T09:12:00",
+        "completedAt": "2026-09-10T09:12:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Robert Wróbel",
+        "state": "current",
+        "startedAt": "2026-09-10T09:12:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zakupy",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00116.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 186960,
+        "uploadedBy": "Michał Kamiński",
+        "uploadedAt": "2026-09-10T09:12:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Robert Wróbel",
+        "createdAt": "2026-09-12T23:22:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-09-15T13:33:00",
+        "actor": "Robert Wróbel",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-10T09:12:00",
+        "actor": "Michał Kamiński",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00109",
+    "registeredDateTime": "2026-09-05T09:19:00",
+    "description": "Wewnętrzny regulamin przygotowany przez dział HR. Po akceptacji zarządu zostanie opublikowany pracownikom.",
+    "archiveNumber": null,
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Marta Wiśniewska",
+        "state": "completed",
+        "startedAt": "2026-09-05T09:19:00",
+        "completedAt": "2026-09-05T09:19:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Beata Górska",
+        "state": "completed",
+        "startedAt": "2026-09-05T09:19:00",
+        "completedAt": "2026-09-08T09:15:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "rejected",
+        "startedAt": "2026-09-08T09:15:00",
+        "completedAt": "2026-09-11T09:12:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja zarządu",
+        "kind": "approval",
+        "assignee": "Katarzyna Dąbrowska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Kadry i płace",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-3",
+        "at": "2026-09-11T09:12:00",
+        "actor": "Anna Kowalska",
+        "text": "Odrzucono – Akceptacja HoD",
+        "note": "Zapisy dokumentu wymagają ponownej weryfikacji przez dział prawny."
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-08T09:15:00",
+        "actor": "Beata Górska",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-05T09:19:00",
+        "actor": "Marta Wiśniewska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00104",
+    "registeredDateTime": "2026-09-01T09:26:00",
+    "description": "Umowa z kontrahentem Kvanto S.A.. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": "ARCH/2026/UM/00104",
+    "parties": [
+      {
+        "name": "Kvanto S.A.",
+        "nip": "5272981346",
+        "role": "contractor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "client"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 64000,
+      "currency": "PLN",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Michał Kamiński",
+        "state": "completed",
+        "startedAt": "2026-09-01T09:26:00",
+        "completedAt": "2026-09-01T09:26:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Robert Wróbel",
+        "state": "completed",
+        "startedAt": "2026-09-01T09:26:00",
+        "completedAt": "2026-09-03T19:36:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-03T19:36:00",
+        "completedAt": "2026-09-06T05:47:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-06T05:47:00",
+        "completedAt": "2026-09-08T15:58:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zakupy",
+        "state": "current",
+        "startedAt": "2026-09-08T15:58:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00104.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187034,
+        "uploadedBy": "Michał Kamiński",
+        "uploadedAt": "2026-09-01T09:26:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66202,
+        "uploadedBy": "Michał Kamiński",
+        "uploadedAt": "2026-09-01T09:26:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Skan_podpisu.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1270426,
+        "uploadedBy": "Michał Kamiński",
+        "uploadedAt": "2026-09-01T09:26:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Robert Wróbel",
+        "createdAt": "2026-09-03T19:36:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Michał Kamiński",
+        "createdAt": "2026-09-06T05:47:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-6",
+        "at": "2026-09-08T15:58:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-09-08T15:58:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-09-06T05:47:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-06T05:47:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-03T19:36:00",
+        "actor": "Robert Wróbel",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-01T09:26:00",
+        "actor": "Michał Kamiński",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00098",
+    "registeredDateTime": "2026-09-03T09:33:00",
+    "description": "Protokół sporządzony przez dział Zarząd.",
+    "archiveNumber": "ARCH/2026/PR/00098",
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Katarzyna Dąbrowska",
+        "state": "completed",
+        "startedAt": "2026-09-03T09:33:00",
+        "completedAt": "2026-09-03T09:33:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-09-03T09:33:00",
+        "completedAt": "2026-09-04T01:26:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-09-04T01:26:00",
+        "completedAt": "2026-09-04T17:20:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Zarząd",
+        "state": "current",
+        "startedAt": "2026-09-04T17:20:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00098.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187071,
+        "uploadedBy": "Katarzyna Dąbrowska",
+        "uploadedAt": "2026-09-03T09:33:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-4",
+        "at": "2026-09-04T17:20:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-09-04T17:20:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-09-04T01:26:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-09-03T09:33:00",
+        "actor": "Katarzyna Dąbrowska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00094",
+    "registeredDateTime": "2026-08-28T09:40:00",
+    "description": "Protokół sporządzony przez dział Realizacja.",
+    "archiveNumber": "ARCH/2026/PR/00094",
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Tomasz Lewandowski",
+        "state": "completed",
+        "startedAt": "2026-08-28T09:40:00",
+        "completedAt": "2026-08-28T09:40:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Damian Sikora",
+        "state": "completed",
+        "startedAt": "2026-08-28T09:40:00",
+        "completedAt": "2026-08-29T17:41:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-08-29T17:41:00",
+        "completedAt": "2026-08-31T01:43:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "IT",
+        "state": "completed",
+        "startedAt": "2026-08-31T01:43:00",
+        "completedAt": "2026-09-01T09:45:00"
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00094.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187108,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-08-28T09:40:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66276,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-08-28T09:40:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Damian Sikora",
+        "createdAt": "2026-08-30T09:42:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-5",
+        "at": "2026-09-01T09:45:00",
+        "actor": "IT",
+        "text": "Zakończono realizację dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-08-31T01:43:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-08-31T01:43:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-08-29T17:41:00",
+        "actor": "Damian Sikora",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-08-28T09:40:00",
+        "actor": "Tomasz Lewandowski",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00091",
+    "registeredDateTime": "2026-08-27T09:47:00",
+    "description": "Faktura od kontrahenta Lumetra sp. z o.o. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": "ARCH/2026/FK/00091",
+    "parties": [
+      {
+        "name": "Lumetra sp. z o.o.",
+        "nip": "6762451398",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 2500.0,
+      "vatRate": 23,
+      "vatAmount": 575.0,
+      "grossAmount": 3075,
+      "currency": "PLN",
+      "paymentDueDate": "2026-09-10",
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Joanna Wójcik",
+        "state": "completed",
+        "startedAt": "2026-08-27T09:47:00",
+        "completedAt": "2026-08-27T09:47:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-08-27T09:47:00",
+        "completedAt": "2026-08-27T21:30:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-08-27T21:30:00",
+        "completedAt": "2026-08-28T09:13:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-08-28T09:13:00",
+        "completedAt": "2026-08-28T20:56:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "completed",
+        "startedAt": "2026-08-28T20:56:00",
+        "completedAt": "2026-08-29T08:40:00"
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "current",
+        "startedAt": "2026-08-29T08:40:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00091.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187145,
+        "uploadedBy": "Joanna Wójcik",
+        "uploadedAt": "2026-08-27T09:47:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-8",
+        "at": "2026-08-29T08:40:00",
+        "actor": "Dział księgowości",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-7",
+        "at": "2026-08-29T08:40:00",
+        "actor": "Dział księgowości",
+        "text": "Zaakceptowano – Akceptacja księgowości",
+        "note": null
+      },
+      {
+        "id": "hist-6",
+        "at": "2026-08-28T20:56:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Akceptacja księgowości”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-08-28T20:56:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-08-28T09:13:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-08-28T09:13:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-08-27T21:30:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-08-27T09:47:00",
+        "actor": "Joanna Wójcik",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00085",
+    "registeredDateTime": "2025-12-15T09:04:00",
+    "description": "Umowa z kontrahentem Biurowiec Horyzont S.A.. Wymaga akceptacji przełożonego i dyrektora przed podpisaniem.",
+    "archiveNumber": "ARCH/2025/UM/00085",
+    "parties": [
+      {
+        "name": "Biurowiec Horyzont S.A.",
+        "nip": "7792345610",
+        "role": "lessor"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "lessee"
+      }
+    ],
+    "finance": {
+      "netAmount": null,
+      "vatRate": null,
+      "vatAmount": null,
+      "grossAmount": 18500,
+      "currency": "EUR",
+      "paymentDueDate": null,
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Kamil Zieliński",
+        "state": "completed",
+        "startedAt": "2025-12-15T09:04:00",
+        "completedAt": "2025-12-15T09:04:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Iwona Baran",
+        "state": "completed",
+        "startedAt": "2025-12-15T09:04:00",
+        "completedAt": "2026-03-09T18:11:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "completed",
+        "startedAt": "2026-03-09T18:11:00",
+        "completedAt": "2026-06-02T03:18:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "completed",
+        "startedAt": "2026-06-02T03:18:00",
+        "completedAt": "2026-08-25T12:25:00"
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Administracja",
+        "state": "current",
+        "startedAt": "2026-08-25T12:25:00",
+        "completedAt": null
+      }
+    ],
+    "attachments": [],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Iwona Baran",
+        "createdAt": "2026-03-09T18:11:00",
+        "body": "Czy możemy przyspieszyć obieg? Termin jest bliski."
+      },
+      {
+        "id": "com-2",
+        "author": "Kamil Zieliński",
+        "createdAt": "2026-06-02T03:18:00",
+        "body": "Dołączyłem brakujące dokumenty w załącznikach."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-6",
+        "at": "2026-08-25T12:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Przekazano do etapu „Realizacja”",
+        "note": null
+      },
+      {
+        "id": "hist-5",
+        "at": "2026-08-25T12:25:00",
+        "actor": "Krzysztof Malinowski",
+        "text": "Zaakceptowano – Akceptacja dyrektora",
+        "note": null
+      },
+      {
+        "id": "hist-4",
+        "at": "2026-06-02T03:18:00",
+        "actor": "Anna Kowalska",
+        "text": "Przekazano do etapu „Akceptacja dyrektora”",
+        "note": null
+      },
+      {
+        "id": "hist-3",
+        "at": "2026-06-02T03:18:00",
+        "actor": "Anna Kowalska",
+        "text": "Zaakceptowano – Akceptacja HoD",
+        "note": null
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-03-09T18:11:00",
+        "actor": "Iwona Baran",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2025-12-15T09:04:00",
+        "actor": "Kamil Zieliński",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00079",
+    "registeredDateTime": "2026-08-18T09:11:00",
+    "description": "Aneks do umowy z kontrahentem  – zmiana warunków opisana w załączniku.",
+    "archiveNumber": null,
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Marta Wiśniewska",
+        "state": "completed",
+        "startedAt": "2026-08-18T09:11:00",
+        "completedAt": "2026-08-18T09:11:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Beata Górska",
+        "state": "completed",
+        "startedAt": "2026-08-18T09:11:00",
+        "completedAt": "2026-08-20T10:18:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "current",
+        "startedAt": "2026-08-20T10:18:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Kadry i płace",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00079.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187219,
+        "uploadedBy": "Marta Wiśniewska",
+        "uploadedAt": "2026-08-18T09:11:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66387,
+        "uploadedBy": "Marta Wiśniewska",
+        "uploadedAt": "2026-08-18T09:11:00"
+      },
+      {
+        "id": "att-3",
+        "fileName": "Skan_podpisu.jpg",
+        "mimeType": "image/jpeg",
+        "sizeBytes": 1270611,
+        "uploadedBy": "Marta Wiśniewska",
+        "uploadedAt": "2026-08-18T09:11:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-08-20T10:18:00",
+        "actor": "Beata Górska",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-08-18T09:11:00",
+        "actor": "Marta Wiśniewska",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00072",
+    "registeredDateTime": "2026-08-10T09:18:00",
+    "description": "Protokół sporządzony przez dział Utrzymanie ruchu.",
+    "archiveNumber": null,
+    "parties": [],
+    "finance": null,
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Tomasz Lewandowski",
+        "state": "completed",
+        "startedAt": "2026-08-10T09:18:00",
+        "completedAt": "2026-08-10T09:18:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Beata Górska",
+        "state": "current",
+        "startedAt": "2026-08-10T09:18:00",
+        "completedAt": null
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-4",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Kadry i płace",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00072.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187256,
+        "uploadedBy": "Tomasz Lewandowski",
+        "uploadedAt": "2026-08-10T09:18:00"
+      }
+    ],
+    "comments": [
+      {
+        "id": "com-1",
+        "author": "Beata Górska",
+        "createdAt": "2026-08-12T12:04:00",
+        "body": "Proszę o weryfikację danych kontrahenta przed akceptacją."
+      }
+    ],
+    "history": [
+      {
+        "id": "hist-2",
+        "at": "2026-08-14T14:50:00",
+        "actor": "Beata Górska",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-08-10T09:18:00",
+        "actor": "Tomasz Lewandowski",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "doc-00066",
+    "registeredDateTime": "2026-08-05T09:25:00",
+    "description": "Faktura od kontrahenta Datavio sp. z o.o. do opisania i akceptacji zgodnie z obiegiem kosztów.",
+    "archiveNumber": null,
+    "parties": [
+      {
+        "name": "Datavio sp. z o.o.",
+        "nip": "9512367480",
+        "role": "seller"
+      },
+      {
+        "name": "Fluxis Sp. z o.o.",
+        "nip": "5831002030",
+        "role": "buyer"
+      }
+    ],
+    "finance": {
+      "netAmount": 804.88,
+      "vatRate": 23,
+      "vatAmount": 185.12,
+      "grossAmount": 990,
+      "currency": "PLN",
+      "paymentDueDate": "2026-08-19",
+      "purchaseOrder": null,
+      "budget": null
+    },
+    "workflow": [
+      {
+        "id": "step-1",
+        "name": "Rejestracja",
+        "kind": "registration",
+        "assignee": "Piotr Nowak",
+        "state": "completed",
+        "startedAt": "2026-08-05T09:25:00",
+        "completedAt": "2026-08-05T09:25:00"
+      },
+      {
+        "id": "step-2",
+        "name": "Opisanie",
+        "kind": "description",
+        "assignee": "Agnieszka Pawlak",
+        "state": "completed",
+        "startedAt": "2026-08-05T09:25:00",
+        "completedAt": "2026-08-06T21:15:00"
+      },
+      {
+        "id": "step-3",
+        "name": "Akceptacja HoD",
+        "kind": "approval",
+        "assignee": "Anna Kowalska",
+        "state": "rejected",
+        "startedAt": "2026-08-06T21:15:00",
+        "completedAt": "2026-08-08T09:05:00"
+      },
+      {
+        "id": "step-4",
+        "name": "Akceptacja dyrektora",
+        "kind": "approval",
+        "assignee": "Krzysztof Malinowski",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-5",
+        "name": "Akceptacja księgowości",
+        "kind": "approval",
+        "assignee": "Dział księgowości",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "id": "step-6",
+        "name": "Realizacja",
+        "kind": "execution",
+        "assignee": "Finanse",
+        "state": "pending",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att-1",
+        "fileName": "DOC_2026_00066.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 187293,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-08-05T09:25:00"
+      },
+      {
+        "id": "att-2",
+        "fileName": "Zalacznik_1.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 66461,
+        "uploadedBy": "Piotr Nowak",
+        "uploadedAt": "2026-08-05T09:25:00"
+      }
+    ],
+    "comments": [],
+    "history": [
+      {
+        "id": "hist-3",
+        "at": "2026-08-08T09:05:00",
+        "actor": "Anna Kowalska",
+        "text": "Odrzucono – Akceptacja HoD",
+        "note": "Brak wymaganych załączników – proszę uzupełnić dokumentację."
+      },
+      {
+        "id": "hist-2",
+        "at": "2026-08-06T21:15:00",
+        "actor": "Agnieszka Pawlak",
+        "text": "Zmieniono opis dokumentu",
+        "note": null
+      },
+      {
+        "id": "hist-1",
+        "at": "2026-08-05T09:25:00",
+        "actor": "Piotr Nowak",
+        "text": "Zarejestrowano dokument",
+        "note": null
+      }
+    ]
+  }
+]

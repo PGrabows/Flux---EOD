@@ -1,12 +1,25 @@
 import type { z } from 'zod'
 
 import type {
+  attachmentMimeTypeSchema,
   currencySchema,
+  documentAttachmentSchema,
+  documentCommentSchema,
+  documentDetailsExtraSchema,
+  documentDetailsSchema,
   documentFilterCriteriaSchema,
+  documentFinanceSchema,
+  documentHistoryEntrySchema,
   documentListItemSchema,
+  documentPartyRoleSchema,
+  documentPartySchema,
   documentStatusSchema,
   documentSubtypeSchema,
+  documentTabSchema,
   documentTypeSchema,
+  workflowStepKindSchema,
+  workflowStepSchema,
+  workflowStepStateSchema,
 } from './schemas'
 
 export type DocumentStatus = z.infer<typeof documentStatusSchema>
@@ -14,6 +27,22 @@ export type DocumentType = z.infer<typeof documentTypeSchema>
 export type DocumentSubtype = z.infer<typeof documentSubtypeSchema>
 export type Currency = z.infer<typeof currencySchema>
 export type DocumentListItem = z.infer<typeof documentListItemSchema>
+
+export type DocumentTab = z.infer<typeof documentTabSchema>
+export type WorkflowStepKind = z.infer<typeof workflowStepKindSchema>
+export type WorkflowStepState = z.infer<typeof workflowStepStateSchema>
+export type WorkflowStep = z.infer<typeof workflowStepSchema>
+export type DocumentPartyRole = z.infer<typeof documentPartyRoleSchema>
+export type DocumentParty = z.infer<typeof documentPartySchema>
+export type DocumentFinance = z.infer<typeof documentFinanceSchema>
+export type AttachmentMimeType = z.infer<typeof attachmentMimeTypeSchema>
+export type DocumentAttachment = z.infer<typeof documentAttachmentSchema>
+export type DocumentComment = z.infer<typeof documentCommentSchema>
+export type DocumentHistoryEntry = z.infer<typeof documentHistoryEntrySchema>
+/** Pola szczegółów spoza wiersza listy (rekord mocka szczegółów). */
+export type DocumentDetailsExtra = z.infer<typeof documentDetailsExtraSchema>
+/** Pełne szczegóły dokumentu (wiersz listy + pola szczegółów). */
+export type DocumentDetails = z.infer<typeof documentDetailsSchema>
 
 export type SortDirection = 'asc' | 'desc'
 

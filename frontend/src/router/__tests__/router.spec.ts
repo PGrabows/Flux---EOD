@@ -25,6 +25,7 @@ describe('router', () => {
     const expected = {
       '/dashboard': 'Pulpit',
       '/documents': 'Dokumenty',
+      '/documents/doc-00183': 'Szczegóły dokumentu',
       '/budgets': 'Budżety',
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
       '/my-center': 'Moje centrum',
@@ -38,6 +39,13 @@ describe('router', () => {
       expect(resolved.meta.title).toBe(title)
       expect(resolved.matched[0]?.components?.default).toBe(AppLayout)
     }
+  })
+
+  it('rejestruje szczegóły dokumentu z parametrem id', async () => {
+    const router = await createTestRouter('/documents/doc-00183?tab=history')
+    expect(router.currentRoute.value.name).toBe('document-details')
+    expect(router.currentRoute.value.params.id).toBe('doc-00183')
+    expect(router.currentRoute.value.query.tab).toBe('history')
   })
 
   it('nieznany adres trafia do not-found', async () => {

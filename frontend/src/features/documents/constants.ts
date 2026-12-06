@@ -1,11 +1,15 @@
 import { currencySchema, documentStatusSchema, documentTypeSchema } from './schemas'
 import type {
+  AttachmentMimeType,
   Currency,
   DocumentFilterCriteria,
+  DocumentPartyRole,
   DocumentStatus,
   DocumentSubtype,
+  DocumentTab,
   DocumentType,
   FilterOption,
+  WorkflowStepState,
 } from './types'
 
 export { CONTRACTOR_QUERY_MAX_LENGTH, DOCUMENT_SUBTYPES_BY_TYPE } from './schemas'
@@ -42,6 +46,7 @@ export const DOCUMENT_SUBTYPE_LABELS: Record<DocumentSubtype, string> = {
   'specific-work': 'O dzieło',
   nda: 'O zachowaniu poufności',
   vat: 'VAT',
+  cost: 'Faktura kosztowa',
   correction: 'Korygująca',
   proforma: 'Proforma',
   'work-rules': 'Regulamin pracy',
@@ -92,4 +97,40 @@ export function createEmptyFilterCriteria(): DocumentFilterCriteria {
 /** Kopia kryteriów (także tablicy statusów) – zmiany kopii nie wpływają na oryginał. */
 export function copyFilterCriteria(criteria: DocumentFilterCriteria): DocumentFilterCriteria {
   return { ...criteria, statuses: [...criteria.statuses] }
+}
+
+/* Szczegóły dokumentu */
+
+export const DOCUMENT_TAB_LABELS: Record<DocumentTab, string> = {
+  info: 'Informacje',
+  finance: 'Dane finansowe',
+  attachments: 'Załączniki',
+  comments: 'Komentarze',
+  history: 'Historia',
+}
+
+export const DEFAULT_DOCUMENT_TAB: DocumentTab = 'info'
+
+export const PARTY_ROLE_LABELS: Record<DocumentPartyRole, string> = {
+  seller: 'Sprzedawca',
+  buyer: 'Nabywca',
+  contractor: 'Wykonawca',
+  client: 'Zamawiający',
+  lessor: 'Wynajmujący',
+  lessee: 'Najemca',
+}
+
+/** Stan etapu obiegu dla czytników ekranu (wizualnie przekazuje go znacznik). */
+export const WORKFLOW_STEP_STATE_LABELS: Record<WorkflowStepState, string> = {
+  completed: 'zakończony',
+  current: 'w toku',
+  pending: 'oczekuje',
+  rejected: 'odrzucony',
+}
+
+/** Krótka etykieta typu pliku w metadanych załącznika. */
+export const ATTACHMENT_TYPE_LABELS: Record<AttachmentMimeType, string> = {
+  'application/pdf': 'PDF',
+  'image/png': 'PNG',
+  'image/jpeg': 'JPG',
 }

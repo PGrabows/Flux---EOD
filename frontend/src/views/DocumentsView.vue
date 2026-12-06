@@ -13,11 +13,6 @@ const { data, isPending, isError, refetch } = useDocumentsQuery()
 function onAddDocument() {
   toast.info('Dodawanie dokumentów będzie dostępne wkrótce.')
 }
-
-// TODO: przejście do widoku szczegółów (np. trasa `/documents/:id`) – osobne zadanie.
-function onDetails() {
-  toast.info('Szczegóły dokumentu będą dostępne wkrótce.')
-}
 </script>
 
 <template>
@@ -62,6 +57,6 @@ function onDetails() {
       </Button>
     </section>
 
-    <DocumentsListPanel v-else :documents="data ?? []" @details="onDetails" />
+    <DocumentsListPanel v-else :documents="data ?? []" />
   </div>
 </template>

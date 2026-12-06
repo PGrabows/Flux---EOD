@@ -18,6 +18,7 @@ export type AppRouteName =
   | 'login'
   | 'dashboard'
   | 'documents'
+  | 'document-details'
   | 'budgets'
   | 'budget-details'
   | 'my-center'

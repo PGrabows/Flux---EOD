@@ -40,6 +40,16 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/DocumentsView.vue'),
         meta: { title: 'Dokumenty' },
       },
+      {
+        // Podstrona `/documents/…` – w sidebarze nadal podświetla się „Dokumenty”.
+        // TODO(RBAC): po wdrożeniu guarda UX dodać `meta.permission: 'documents:view'`
+        // (dostęp do konkretnego dokumentu i tak sprawdza serwer).
+        path: 'documents/:id',
+        name: 'document-details' satisfies AppRouteName,
+        component: () => import('@/views/DocumentDetailsView.vue'),
+        props: true,
+        meta: { title: 'Szczegóły dokumentu' },
+      },
       // TODO(RBAC): brak uprawnienia dla budżetów w RBAC Matrix i `@/config/permissions` –
       // po dopisaniu (np. `budgets:view`) dodać `meta.permission` do obu tras budżetów.
       // Tymczasowo rejestrowana warunkowo. Docelowo (Faza 2): zawsze rejestrowana

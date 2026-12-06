@@ -78,6 +78,7 @@ describe('useDocumentFilterDraft', () => {
     draft.setType('invoice')
     expect(draft.subtypeOptions.value.map((option) => option.value)).toEqual([
       'vat',
+      'cost',
       'correction',
       'proforma',
     ])

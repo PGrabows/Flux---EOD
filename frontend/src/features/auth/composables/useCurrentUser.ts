@@ -31,6 +31,12 @@ export function useCurrentUser() {
       'audit:export',
       'dashboard:view',
       'settings:manage',
+      // Szczegóły dokumentu (demo): podgląd, pobieranie i decyzje w obiegu.
+      'documents:view',
+      'documents:download',
+      'workflow:approve',
+      'workflow:reject',
+      'workflow:history:view',
     ],
   })
 

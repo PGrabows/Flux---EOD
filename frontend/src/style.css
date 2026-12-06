@@ -76,6 +76,8 @@
   --color-eod-primary-soft-strong: var(--eod-primary-soft-strong);
   --color-eod-violet: var(--eod-violet);
   --color-eod-violet-foreground: var(--eod-violet-foreground);
+  --color-eod-tab-inactive: var(--eod-tab-inactive);
+  --color-eod-tab-count-active: var(--eod-tab-count-active);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -178,6 +180,12 @@
   --eod-primary-soft-strong: #d6e3fc;
   --eod-violet: #ede9fe;
   --eod-violet-foreground: #6d28d9;
+  /*
+   * Szczegóły dokumentu (Figma): tło nieaktywnej zakładki (styl karty przeglądarki) oraz tło
+   * licznika w aktywnej zakładce (między --eod-primary-soft a --eod-primary-soft-strong).
+   */
+  --eod-tab-inactive: #edf1f7;
+  --eod-tab-count-active: #e0e9ff;
 }
 
 .dark {
@@ -237,6 +245,9 @@
   --eod-primary-soft-strong: rgb(37 99 235 / 28%);
   --eod-violet: rgb(139 92 246 / 16%);
   --eod-violet-foreground: #c4b5fd;
+  /* Nieaktywna zakładka = neutralne tło (jak w Light ≈ --eod-neutral); licznik aktywnej – akcent 22%. */
+  --eod-tab-inactive: #262626;
+  --eod-tab-count-active: rgb(37 99 235 / 22%);
 }
 
 @layer base {

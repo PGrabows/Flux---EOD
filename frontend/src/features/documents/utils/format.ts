@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { pl } from 'date-fns/locale'
 
-import { formatPlAmount, formatResultsRange, pluralizePl } from '@/lib/format'
+import { NBSP, formatPlAmount, formatResultsRange, pluralizePl } from '@/lib/format'
 
 export interface FormattedDocumentDate {
   /** Np. „28 paź 2026”. */
@@ -74,4 +74,64 @@ export function formatAmountRange(
   if (min !== null) return `od ${formatAmount(min)} ${currency}`
   if (max !== null) return `do ${formatAmount(max)} ${currency}`
   return ''
+}
+
+/* Szczegóły dokumentu */
+
+const MINUS_SIGN = '\u2212'
+
+/**
+ * Kwota z dwoma miejscami po przecinku – „18 450,00”, z walutą „24 000,00 PLN”.
+ * Ujemne kwoty ze znakiem minus U+2212 (jak w budżetach).
+ */
+export function formatMoney(amount: number, currency?: string): string {
+  const formatted = formatPlAmount(amount, { fixedFraction: true, minusSign: MINUS_SIGN })
+  return currency ? `${formatted}${NBSP}${currency}` : formatted
+}
+
+function formatIso(iso: string, pattern: string): string {
+  return format(parseISO(iso), pattern, { locale: pl })
+}
+
+/** „27 paź 2026, 09:15”. */
+export function formatDateTimeLong(iso: string): string {
+  return formatIso(iso, 'd MMM yyyy, HH:mm')
+}
+
+/** „27 paź, 09:15”. */
+export function formatDateTimeShort(iso: string): string {
+  return formatIso(iso, 'd MMM, HH:mm')
+}
+
+/** „28 paź”. */
+export function formatDayMonth(iso: string): string {
+  return formatIso(iso, 'd MMM')
+}
+
+/** „10 lis 2026” (data `YYYY-MM-DD` albo data i czas). */
+export function formatDateLong(iso: string): string {
+  return formatIso(iso, 'd MMM yyyy')
+}
+
+/** NIP z separatorami: „5213456789” → „521-345-67-89”; inny format bez zmian. */
+export function formatNip(nip: string): string {
+  const match = /^(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(nip)
+  return match ? match.slice(1).join('-') : nip
+}
+
+const KIB = 1024
+
+/** Rozmiar pliku: „248 KB”, od 1024 KB – „1,2 MB”. */
+export function formatFileSize(bytes: number): string {
+  const kilobytes = Math.max(1, Math.round(bytes / KIB))
+  if (kilobytes < KIB) return `${kilobytes}${NBSP}KB`
+  const megabytes = (bytes / KIB / KIB).toFixed(1).replace('.', ',')
+  return `${megabytes}${NBSP}MB`
+}
+
+/** Plakietka organizacji: dwie pierwsze litery pierwszego słowa nazwy – „Nexora Sp. z o.o.” → „NE”. */
+export function getOrganizationBadge(name: string): string {
+  const firstWord = name.trim().split(/\s+/)[0] ?? ''
+  const letters = Array.from(firstWord).filter((char) => /\p{L}|\p{N}/u.test(char))
+  return letters.slice(0, 2).join('').toLocaleUpperCase('pl-PL')
 }

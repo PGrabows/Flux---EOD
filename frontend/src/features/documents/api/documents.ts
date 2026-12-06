@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
 
-import rawDocuments from '../mocks/documents.json'
+import { getMockDocuments } from '../mocks/documentStore'
 import { documentListSchema } from '../schemas'
 import type { DocumentListItem } from '../types'
 
@@ -23,7 +23,7 @@ export const documentsQueryKey = ['documents', 'list'] as const
  * przy każdym znaku.
  */
 export async function fetchDocuments(): Promise<DocumentListItem[]> {
-  return documentListSchema.parse(rawDocuments)
+  return documentListSchema.parse(getMockDocuments())
 }
 
 export function useDocumentsQuery() {
