@@ -67,14 +67,22 @@ describe('MyCenterView', () => {
     expect((wrapper.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
   })
 
-  it('„Otwórz dokument” przechodzi do listy dokumentów', async () => {
+  it('„Otwórz dokument” otwiera szczegóły dokumentu z EOD, a pozostałe – listę', async () => {
     const { wrapper, router } = await mountView()
     await flushPromises()
 
     const push = vi.spyOn(router, 'push')
+    const open = (title: string) =>
+      wrapper.get(`button[aria-label="Otwórz dokument ${title}"]`).trigger('click')
 
-    await wrapper.get('[data-testid="attention-item"] button').trigger('click')
-    expect(push).toHaveBeenCalledWith({ name: 'documents' })
+    await open('Faktura FV/10/2026/0457')
+    expect(push).toHaveBeenLastCalledWith({
+      name: 'document-details',
+      params: { id: 'doc-00183' },
+    })
+
+    await open('Faktura FV/11/2026/0512')
+    expect(push).toHaveBeenLastCalledWith({ name: 'documents' })
   })
 
   it('bez spraw pokazuje stan pusty bez wyszukiwarki i KPI', async () => {

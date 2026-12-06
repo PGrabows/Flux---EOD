@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { EOD_LINK_CLASS } from '@/shared/styles/eod'
 import { ChevronLeftIcon } from '@lucide/vue'
-
-import { BUDGET_LINK_CLASS } from '../styles'
 
 defineProps<{ code: string }>()
 </script>
@@ -12,7 +11,7 @@ defineProps<{ code: string }>()
       <li>
         <RouterLink
           :to="{ name: 'budgets' }"
-          :class="[BUDGET_LINK_CLASS, 'inline-flex items-center gap-0.5']"
+          :class="[EOD_LINK_CLASS, 'inline-flex items-center gap-0.5']"
         >
           <ChevronLeftIcon class="size-3.5" aria-hidden="true" />
           Budżety

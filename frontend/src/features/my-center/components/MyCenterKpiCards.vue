@@ -3,7 +3,8 @@ import { computed } from 'vue'
 
 import { pluralizePl } from '@/lib/format'
 
-import { MY_CENTER_CARD_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
 import type { MyCenterKpis } from '../types'
 import { formatUrgentTypesCaption } from '../utils/attention'
 
@@ -62,7 +63,7 @@ const cards = computed<KpiCard[]>(() => [
     <li
       v-for="card in cards"
       :key="card.id"
-      :class="[MY_CENTER_CARD_CLASS, 'flex min-w-0 flex-col gap-1 p-5']"
+      :class="[EOD_CARD_CLASS, 'flex min-w-0 flex-col gap-1 p-5']"
       :data-testid="`my-center-kpi-${card.id}`"
     >
       <span class="text-xs leading-4 font-medium text-eod-muted-foreground">{{ card.label }}</span>

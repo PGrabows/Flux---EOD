@@ -8,9 +8,9 @@ import {
 
 import { isDemoMode } from '@/config/demo'
 
-import { navFeatureFlags } from '@/config/features'
 import AppLayout from '@/layouts/AppLayout.vue'
 
+import { installRouteAccessGuard } from './access'
 import type { AppRouteName } from './types'
 
 const PlaceholderView = () => import('@/views/PlaceholderView.vue')
@@ -38,40 +38,33 @@ export const routes: RouteRecordRaw[] = [
         path: 'documents',
         name: 'documents' satisfies AppRouteName,
         component: () => import('@/views/DocumentsView.vue'),
-        meta: { title: 'Dokumenty' },
+        meta: { title: 'Dokumenty', permission: 'documents:view' },
       },
       {
         // Podstrona `/documents/…` – w sidebarze nadal podświetla się „Dokumenty”.
-        // TODO(RBAC): po wdrożeniu guarda UX dodać `meta.permission: 'documents:view'`
-        // (dostęp do konkretnego dokumentu i tak sprawdza serwer).
+        // Dostęp do konkretnego dokumentu i tak sprawdza serwer (404/403 → „Nie znaleziono”).
         path: 'documents/:id',
         name: 'document-details' satisfies AppRouteName,
         component: () => import('@/views/DocumentDetailsView.vue'),
         props: true,
-        meta: { title: 'Szczegóły dokumentu' },
+        meta: { title: 'Szczegóły dokumentu', permission: 'documents:view' },
       },
       // TODO(RBAC): brak uprawnienia dla budżetów w RBAC Matrix i `@/config/permissions` –
       // po dopisaniu (np. `budgets:view`) dodać `meta.permission` do obu tras budżetów.
-      // Tymczasowo rejestrowana warunkowo. Docelowo (Faza 2): zawsze rejestrowana
-      // z `meta.feature`, a wyłączoną funkcję obsłuży guard UX – patrz `@/config/features`.
-      ...(navFeatureFlags.budgets
-        ? [
-            {
-              path: 'budgets',
-              name: 'budgets' satisfies AppRouteName,
-              component: () => import('@/views/BudgetsView.vue'),
-              meta: { title: 'Budżety' },
-            },
-            {
-              // Podstrona `/budgets/…` – w sidebarze nadal podświetla się „Budżety”.
-              path: 'budgets/:code',
-              name: 'budget-details' satisfies AppRouteName,
-              component: () => import('@/views/BudgetDetailsView.vue'),
-              props: true,
-              meta: { title: 'Szczegóły budżetu' },
-            },
-          ]
-        : []),
+      {
+        path: 'budgets',
+        name: 'budgets' satisfies AppRouteName,
+        component: () => import('@/views/BudgetsView.vue'),
+        meta: { title: 'Budżety', feature: 'budgets' },
+      },
+      {
+        // Podstrona `/budgets/…` – w sidebarze nadal podświetla się „Budżety”.
+        path: 'budgets/:code',
+        name: 'budget-details' satisfies AppRouteName,
+        component: () => import('@/views/BudgetDetailsView.vue'),
+        props: true,
+        meta: { title: 'Szczegóły budżetu', feature: 'budgets' },
+      },
       {
         path: 'my-center',
         name: 'my-center' satisfies AppRouteName,
@@ -103,3 +96,5 @@ export const router = createRouter({
   history: createAppHistory(),
   routes,
 })
+
+installRouteAccessGuard(router)

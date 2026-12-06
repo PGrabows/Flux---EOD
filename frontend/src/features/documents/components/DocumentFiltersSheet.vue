@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sheet'
 // Overlay nie jest eksportowany z indeksu prymitywu, ale przyjmuje `class` – kompozycja bez zmian w ui/.
 import SheetOverlay from '@/components/ui/sheet/SheetOverlay.vue'
+import { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
 
 import { useDocumentFilterDraft } from '../composables/useDocumentFilterDraft'
 import {
@@ -23,13 +24,7 @@ import {
   copyFilterCriteria,
   DOCUMENT_TYPE_OPTIONS,
 } from '../constants'
-import {
-  EOD_FILTER_ERROR_CLASS,
-  EOD_FILTER_FIELD_CLASS,
-  EOD_FILTER_LABEL_CLASS,
-  EOD_OUTLINE_BUTTON_CLASS,
-  EOD_PRIMARY_BUTTON_CLASS,
-} from '../styles'
+import { EOD_FILTER_ERROR_CLASS, EOD_FILTER_FIELD_CLASS, EOD_FILTER_LABEL_CLASS } from '../styles'
 import type { DocumentFilterCriteria, DocumentListItem } from '../types'
 import DocumentFilterDateRange from './DocumentFilterDateRange.vue'
 import DocumentFilterSelect from './DocumentFilterSelect.vue'

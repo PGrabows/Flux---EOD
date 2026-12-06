@@ -38,24 +38,38 @@ export const attentionSubstitutionSchema = z.object({
   personAccusative: z.string().min(1).max(100),
 })
 
-export const attentionItemSchema = z.object({
-  id: z.string().min(1).max(64),
-  type: attentionTypeSchema,
-  title: z.string().min(1).max(200),
-  /** Numer dokumentu w EOD, np. `DOC-2026-00191`. */
-  documentNumber: z.string().regex(/^DOC-\d{4}-\d{5}$/),
-  /** Kontrahent albo dział, np. „Cloudly Sp. z o.o.”, „Dział prawny”. */
-  party: z.string().min(1).max(200),
-  amount: z.number().finite().min(0).max(MAX_AMOUNT).optional(),
-  currency: z
-    .string()
-    .regex(/^[A-Z]{3}$/)
-    .default('PLN'),
-  description: z.string().min(1).max(500),
-  unread: z.boolean(),
-  timing: attentionTimingSchema,
-  substitution: attentionSubstitutionSchema.optional(),
-})
+export const attentionItemSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    type: attentionTypeSchema,
+    title: z.string().min(1).max(200),
+    /** Numer dokumentu w EOD, np. `DOC-2026-00191`. */
+    documentNumber: z.string().regex(/^DOC-\d{4}-\d{5}$/),
+    /**
+     * Id dokumentu w EOD (`doc-00183`) do linku „Otwórz dokument”; `null`, gdy dokument
+     * nie jest dostępny w module dokumentów.
+     */
+    documentId: z
+      .string()
+      .regex(/^doc-\d{5}$/)
+      .nullable()
+      .default(null),
+    /** Kontrahent albo dział, np. „Cloudly Sp. z o.o.”, „Dział prawny”. */
+    party: z.string().min(1).max(200),
+    amount: z.number().finite().min(0).max(MAX_AMOUNT).optional(),
+    currency: z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .default('PLN'),
+    description: z.string().min(1).max(500),
+    unread: z.boolean(),
+    timing: attentionTimingSchema,
+    substitution: attentionSubstitutionSchema.optional(),
+  })
+  .refine((item) => !item.documentId || item.documentNumber.endsWith(item.documentId.slice(4)), {
+    message: 'documentId nie odpowiada numerowi dokumentu',
+    path: ['documentId'],
+  })
 
 export const myCenterDataSchema = z.object({
   /** Chwila, względem której liczone są terminy i etykiety czasu („teraz” serwera). */

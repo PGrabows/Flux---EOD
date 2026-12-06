@@ -2,9 +2,9 @@
 import { FileTextIcon, SearchXIcon, XIcon } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
-import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
+import { EOD_CARD_CLASS, EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
-import { MY_CENTER_BUTTON_SIZE_CLASS, MY_CENTER_CARD_CLASS } from '../styles'
+import { MY_CENTER_BUTTON_SIZE_CLASS } from '../styles'
 
 defineProps<{
   /**
@@ -20,7 +20,7 @@ const emit = defineEmits<{ clear: [] }>()
 <template>
   <section
     :class="[
-      MY_CENTER_CARD_CLASS,
+      EOD_CARD_CLASS,
       'flex flex-col items-center justify-center gap-2.5 p-12 text-center',
       variant === 'empty' ? 'min-h-[420px]' : 'min-h-[280px]',
     ]"

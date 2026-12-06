@@ -1,15 +1,7 @@
-import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it } from 'vitest'
 
-import { fetchMyCenter, shouldRetryMyCenterQuery } from '../api/myCenter'
+import { fetchMyCenter } from '../api/myCenter'
 import { myCenterDataSchema } from '../schemas'
-
-function axiosError(status?: number) {
-  const config = { headers: new AxiosHeaders() }
-  const response =
-    status === undefined ? undefined : { status, statusText: '', headers: {}, config, data: null }
-  return new AxiosError('fail', undefined, config, undefined, response)
-}
 
 describe('fetchMyCenter', () => {
   it('zwraca zwalidowane dane demo z domyślną walutą', async () => {
@@ -39,15 +31,5 @@ describe('myCenterDataSchema', () => {
     expect(parse([{ ...base, documentNumber: '../etc/passwd' }])).toBe(false)
     expect(parse([{ ...base, timing: { kind: 'due', date: 'jutro' } }])).toBe(false)
     expect(parse([base, base])).toBe(false)
-  })
-})
-
-describe('shouldRetryMyCenterQuery', () => {
-  it('ponawia tylko błędy sieci i 5xx, maksymalnie 3 razy', () => {
-    expect(shouldRetryMyCenterQuery(0, axiosError())).toBe(true)
-    expect(shouldRetryMyCenterQuery(0, axiosError(503))).toBe(true)
-    expect(shouldRetryMyCenterQuery(3, axiosError(503))).toBe(false)
-    expect(shouldRetryMyCenterQuery(0, axiosError(404))).toBe(false)
-    expect(shouldRetryMyCenterQuery(0, new Error('zod'))).toBe(false)
   })
 })

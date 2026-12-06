@@ -3,11 +3,11 @@ import { SearchXIcon, XIcon } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
 import { Button } from '@/components/ui/button'
-import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
+import { EOD_CARD_CLASS, EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 import { formatResultsRange } from '@/lib/format'
 
 import { getBudgetScopeNote } from '../constants'
-import { BUDGET_CARD_CLASS, BUDGET_LIST_COLUMNS } from '../styles'
+import { BUDGET_LIST_COLUMNS } from '../styles'
 import type { BudgetListRow as BudgetListRowData, BudgetListScope } from '../types'
 import BudgetListRow from './BudgetListRow.vue'
 import BudgetListToolbar from './BudgetListToolbar.vue'
@@ -30,7 +30,7 @@ const scopeNote = computed(() => getBudgetScopeNote(props.scope))
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
     <BudgetListToolbar v-model:query="query" :title-id="titleId" :total="total" :year="year" />
 
     <p

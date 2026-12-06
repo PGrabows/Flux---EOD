@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { BudgetDetails } from '../types'
 import {
   getBudgetRemaining,
@@ -79,7 +81,7 @@ const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-6']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-6']">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex flex-col gap-1">
         <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Wykorzystanie budżetu</h2>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
+import { EOD_LINK_CLASS } from '@/shared/styles/eod'
 import { ChevronLeftIcon } from '@lucide/vue'
-
-import { DOCUMENT_LINK_CLASS } from '../styles'
 
 defineProps<{ number: string }>()
 </script>
@@ -12,7 +11,7 @@ defineProps<{ number: string }>()
       <li>
         <RouterLink
           :to="{ name: 'documents' }"
-          :class="[DOCUMENT_LINK_CLASS, 'inline-flex items-center gap-2 leading-[15px]']"
+          :class="[EOD_LINK_CLASS, 'inline-flex items-center gap-2 leading-[15px]']"
         >
           <ChevronLeftIcon
             class="size-3.5"

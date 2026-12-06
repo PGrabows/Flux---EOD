@@ -2,8 +2,7 @@
 import { SearchXIcon, XIcon } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
-
-import { EOD_OUTLINE_BUTTON_CLASS } from '../styles'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 defineProps<{
   title: string

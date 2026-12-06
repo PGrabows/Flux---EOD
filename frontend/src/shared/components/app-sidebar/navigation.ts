@@ -59,6 +59,7 @@ export const sidebarNavSections: readonly SidebarNavSection[] = [
         to: { name: 'documents' },
         icon: FileText,
         counterKey: 'documents',
+        requiredPermission: 'documents:view',
       },
       {
         id: 'budgets',

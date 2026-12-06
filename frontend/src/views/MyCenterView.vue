@@ -13,6 +13,7 @@ import {
   useMyCenterList,
   useMyCenterQuery,
 } from '@/features/my-center'
+import type { AttentionRow } from '@/features/my-center'
 import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 const router = useRouter()
@@ -24,11 +25,15 @@ const { query, filter, kpis, filterOptions, sections, isEmpty, resetCriteria } =
 )
 
 /**
- * TODO(dokumenty): brak trasy szczegółów dokumentu – po jej dodaniu przechodzić do
- * `{ name: 'document-details', params: { number: row.documentNumber } }`.
+ * Sprawa powiązana z dokumentem w EOD otwiera jego szczegóły; pozostałe (dokument spoza
+ * modułu dokumentów) – listę dokumentów.
  */
-function openDocument() {
-  void router.push({ name: 'documents' })
+function openDocument(row: AttentionRow) {
+  void router.push(
+    row.documentId
+      ? { name: 'document-details', params: { id: row.documentId } }
+      : { name: 'documents' },
+  )
 }
 </script>
 

@@ -1,6 +1,3 @@
-// Przyciski EOD są wspólne dla feature'ów – re-eksport dla istniejących importów.
-export { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
-
 /** Etykieta sekcji panelu filtrów (label/legend). */
 export const EOD_FILTER_LABEL_CLASS = 'text-xs leading-4 font-semibold text-eod-foreground'
 
@@ -11,14 +8,6 @@ export const EOD_FILTER_FIELD_CLASS =
 /** Komunikat błędu walidacji pod sekcją panelu filtrów. */
 export const EOD_FILTER_ERROR_CLASS =
   'text-xs leading-4 font-medium text-eod-status-rejected-foreground'
-
-/** Karta/panel w stylu EOD (Figma: biała, obramowanie, promień 16 px) – kopia z budżetów. */
-export const DOCUMENT_CARD_CLASS =
-  'rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface text-eod-foreground'
-
-/** Link tekstowy w kolorze akcentu (okruszki, „Zobacz budżet →”) – kopia z budżetów. */
-export const DOCUMENT_LINK_CLASS =
-  'rounded-sm text-xs leading-4 font-semibold text-eod-primary-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** Etykieta pola w panelach szczegółów (Figma: 11 px, medium). */
 export const DOCUMENT_FIELD_LABEL_CLASS =

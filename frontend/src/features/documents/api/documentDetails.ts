@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { isAxiosError } from 'axios'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+
+import { shouldRetryQuery } from '@/api/retry'
 
 import { DocumentActionError } from '../errors'
 import {
@@ -158,25 +159,11 @@ export async function addDocumentComment({
   )
 }
 
-const MAX_RETRIES = 3
-
-/**
- * Ponawiamy tylko błędy przejściowe: brak odpowiedzi (sieć) i 5xx – do 3 prób. Błędów 4xx
- * oraz błędów walidacji danych (np. ZodError) nie ponawiamy – nie znikną same.
- * (Kopia `shouldRetryBudgetQuery` – do wydzielenia do wspólnego modułu.)
- */
-export function shouldRetryDocumentQuery(failureCount: number, error: unknown): boolean {
-  if (!isAxiosError(error)) return false
-  const status = error.response?.status
-  if (status !== undefined && status < 500) return false
-  return failureCount < MAX_RETRIES
-}
-
 export function useDocumentDetailsQuery(id: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => documentDetailsQueryKey(normalizeDocumentId(toValue(id)))),
     queryFn: () => fetchDocumentDetails(toValue(id)),
-    retry: shouldRetryDocumentQuery,
+    retry: shouldRetryQuery,
   })
 }
 

@@ -18,7 +18,10 @@ afterEach(() => {
 async function mountSidebar(path = '/dashboard', defaultOpen = true) {
   const router = await createTestRouter(path)
   const Harness = defineComponent(
-    () => () => h(SidebarProvider, { defaultOpen }, () => h(AppSidebar, { user })),
+    () => () =>
+      h(SidebarProvider, { defaultOpen }, () =>
+        h(AppSidebar, { user, permissions: ['documents:view'] }),
+      ),
   )
   wrapper = mount(Harness, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()

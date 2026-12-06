@@ -1,9 +1,5 @@
 import type { AttentionTimeTone, AttentionType } from './types'
 
-/** Karta w stylu EOD (Figma: biała, obramowanie, promień 16 px). */
-export const MY_CENTER_CARD_CLASS =
-  'rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface text-eod-foreground'
-
 /**
  * Przycisk outline z Figmy „Moje centrum” – wysokość 36 px i poziomy padding 14 px
  * (nadpisuje wymiary wspólnego `EOD_OUTLINE_BUTTON_CLASS`).

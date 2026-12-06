@@ -3,12 +3,12 @@ import { ArrowRightIcon, FileTextIcon } from '@lucide/vue'
 import { computed } from 'vue'
 
 import { Button } from '@/components/ui/button'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 import type { DocumentListItem } from '../types'
 import { formatDocumentDate } from '../utils/format'
 import DocumentStatusBadge from './DocumentStatusBadge.vue'
 import DocumentTypeBadge from './DocumentTypeBadge.vue'
-import { EOD_OUTLINE_BUTTON_CLASS } from '../styles'
 import { DOCUMENT_LIST_COLUMNS } from './documentListColumns'
 
 const props = defineProps<{ document: DocumentListItem }>()

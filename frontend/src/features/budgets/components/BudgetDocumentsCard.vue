@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
-import {
-  BUDGET_CARD_CLASS,
-  BUDGET_CARD_TITLE_CLASS,
-  BUDGET_DOCUMENT_COLUMNS,
-  BUDGET_LINK_CLASS,
-} from '../styles'
+import { EOD_CARD_CLASS, EOD_LINK_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS, BUDGET_DOCUMENT_COLUMNS } from '../styles'
 import type { BudgetBadgeTone, BudgetDocument, BudgetDocumentStatus } from '../types'
 import { formatBudgetAmount } from '../utils/format'
 import BudgetBadge from './BudgetBadge.vue'
@@ -27,11 +24,11 @@ const STATUS_TONES: Record<BudgetDocumentStatus, BudgetBadgeTone> = {
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Dokumenty obciążające budżet</h2>
       <!-- TODO: przekazać `query: { budget: code }`, gdy lista dokumentów dostanie filtr budżetu. -->
-      <RouterLink :to="{ name: 'documents' }" :class="BUDGET_LINK_CLASS">
+      <RouterLink :to="{ name: 'documents' }" :class="EOD_LINK_CLASS">
         Zobacz wszystkie <span aria-hidden="true">→</span>
       </RouterLink>
     </div>
@@ -62,7 +59,16 @@ const STATUS_TONES: Record<BudgetDocumentStatus, BudgetBadgeTone> = {
             data-testid="budget-document-row"
           >
             <div :class="[BUDGET_DOCUMENT_COLUMNS.document, 'flex min-w-0 flex-col gap-1']">
-              <span class="truncate font-semibold" :title="document.title">
+              <RouterLink
+                v-if="document.documentId"
+                :to="{ name: 'document-details', params: { id: document.documentId } }"
+                class="truncate rounded-sm font-semibold outline-none hover:text-eod-primary-text hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                :title="document.title"
+                data-testid="budget-document-link"
+              >
+                {{ document.title }}
+              </RouterLink>
+              <span v-else class="truncate font-semibold" :title="document.title">
                 {{ document.title }}
               </span>
               <span class="truncate text-xs leading-4 text-eod-muted-foreground">

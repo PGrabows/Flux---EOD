@@ -638,7 +638,7 @@
       "vatAmount": 1380.0,
       "grossAmount": 7380,
       "currency": "PLN",
-      "paymentDueDate": "2026-10-26",
+      "paymentDueDate": "2026-11-20",
       "purchaseOrder": {
         "code": "PO-2026-0301",
         "amount": 30000,

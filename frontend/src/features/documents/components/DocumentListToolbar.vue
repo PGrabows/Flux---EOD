@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 import type { SortDirection } from '../types'
 import { formatDocumentCount } from '../utils/format'
-import { EOD_OUTLINE_BUTTON_CLASS } from '../styles'
 
 const props = defineProps<{
   /** `id` nagłówka panelu – wskazywany przez `aria-labelledby` sekcji. */

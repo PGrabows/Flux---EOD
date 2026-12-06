@@ -79,7 +79,8 @@
       ],
       "documents": [
         {
-          "id": "doc-2026-00183",
+          "id": "doc-00183",
+          "documentId": "doc-00183",
           "title": "Faktura FV/10/2026/0457",
           "reference": "DOC-2026-00183",
           "contractor": "Nexora Sp. z o.o.",
@@ -87,15 +88,17 @@
           "status": "in-approval"
         },
         {
-          "id": "doc-2026-00171",
+          "id": "fin-2026-01-d2",
+          "documentId": null,
           "title": "Subskrypcja chmury – październik",
-          "reference": "FV/10/2026/0431",
+          "reference": "FV/10/2026/0433",
           "contractor": "Cloudly Sp. z o.o.",
           "grossAmount": 4000,
           "status": "posted"
         },
         {
-          "id": "doc-2026-00158",
+          "id": "fin-2026-01-d3",
+          "documentId": null,
           "title": "Licencje – wrzesień",
           "reference": "FV/09/2026/0391",
           "contractor": "Softlab S.A.",
@@ -103,7 +106,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00142",
+          "id": "fin-2026-01-d4",
+          "documentId": null,
           "title": "Wsparcie techniczne – sierpień",
           "reference": "FV/08/2026/0355",
           "contractor": "Nexora Sp. z o.o.",
@@ -199,7 +203,8 @@
       ],
       "documents": [
         {
-          "id": "doc-2026-00190",
+          "id": "fin-2026-02-d1",
+          "documentId": null,
           "title": "Faktura FV/11/2026/0468",
           "reference": "DOC-2026-00190",
           "contractor": "Consultia Sp. z o.o.",
@@ -207,7 +212,17 @@
           "status": "in-approval"
         },
         {
-          "id": "doc-2026-00174",
+          "id": "doc-00162",
+          "documentId": "doc-00162",
+          "title": "Faktura FV/10/2026/0431",
+          "reference": "DOC-2026-00162",
+          "contractor": "Datavio sp. z o.o.",
+          "grossAmount": 7380,
+          "status": "posted"
+        },
+        {
+          "id": "fin-2026-02-d2",
+          "documentId": null,
           "title": "Audyt procesów – październik",
           "reference": "FV/10/2026/0440",
           "contractor": "Consultia Sp. z o.o.",
@@ -215,7 +230,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00161",
+          "id": "fin-2026-02-d3",
+          "documentId": null,
           "title": "Doradztwo podatkowe – wrzesień",
           "reference": "FV/09/2026/0402",
           "contractor": "TaxPro Doradcy Sp. k.",
@@ -223,7 +239,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00145",
+          "id": "fin-2026-02-d4",
+          "documentId": null,
           "title": "Obsługa prawna – sierpień",
           "reference": "FV/08/2026/0361",
           "contractor": "Kancelaria Lex Sp. k.",
@@ -315,15 +332,17 @@
       ],
       "documents": [
         {
-          "id": "doc-2026-00194",
-          "title": "Faktura FV/11/2026/0471",
+          "id": "fin-2026-03-d1",
+          "documentId": null,
+          "title": "Faktura FV/11/2026/0474",
           "reference": "DOC-2026-00194",
           "contractor": "Akademia Kompetencji Sp. z o.o.",
           "grossAmount": 2400,
           "status": "in-approval"
         },
         {
-          "id": "doc-2026-00177",
+          "id": "fin-2026-03-d2",
+          "documentId": null,
           "title": "Kurs Excel zaawansowany – październik",
           "reference": "FV/10/2026/0422",
           "contractor": "Akademia Kompetencji Sp. z o.o.",
@@ -331,7 +350,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00163",
+          "id": "fin-2026-03-d3",
+          "documentId": null,
           "title": "Konferencja finansowa – wrzesień",
           "reference": "FV/09/2026/0388",
           "contractor": "EventPro S.A.",
@@ -422,7 +442,8 @@
       ],
       "documents": [
         {
-          "id": "doc-2026-00175",
+          "id": "fin-2026-04-d1",
+          "documentId": null,
           "title": "Krzesła biurowe – październik",
           "reference": "FV/10/2026/0415",
           "contractor": "Officeo Sp. z o.o.",
@@ -430,7 +451,17 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00160",
+          "id": "doc-00124",
+          "documentId": "doc-00124",
+          "title": "Faktura FV/09/2026/0380",
+          "reference": "DOC-2026-00124",
+          "contractor": "Serwis-Tech sp. z o.o.",
+          "grossAmount": 4920,
+          "status": "posted"
+        },
+        {
+          "id": "fin-2026-04-d2",
+          "documentId": null,
           "title": "Monitory – wrzesień",
           "reference": "FV/09/2026/0377",
           "contractor": "TechDepot S.A.",
@@ -438,7 +469,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00147",
+          "id": "fin-2026-04-d3",
+          "documentId": null,
           "title": "Biurka regulowane – sierpień",
           "reference": "FV/08/2026/0349",
           "contractor": "Officeo Sp. z o.o.",
@@ -525,15 +557,17 @@
       ],
       "documents": [
         {
-          "id": "doc-2026-00188",
+          "id": "fin-2026-05-d1",
+          "documentId": null,
           "title": "Faktura FV/11/2026/0466",
-          "reference": "DOC-2026-00188",
+          "reference": "DOC-2026-00189",
           "contractor": "TravelHub Sp. z o.o.",
           "grossAmount": 3100,
           "status": "in-approval"
         },
         {
-          "id": "doc-2026-00179",
+          "id": "fin-2026-05-d2",
+          "documentId": null,
           "title": "Bilety lotnicze – październik",
           "reference": "FV/10/2026/0428",
           "contractor": "TravelHub Sp. z o.o.",
@@ -541,7 +575,8 @@
           "status": "posted"
         },
         {
-          "id": "doc-2026-00165",
+          "id": "fin-2026-05-d3",
+          "documentId": null,
           "title": "Hotel – konferencja wrzesień",
           "reference": "FV/09/2026/0395",
           "contractor": "Hotele Polskie S.A.",

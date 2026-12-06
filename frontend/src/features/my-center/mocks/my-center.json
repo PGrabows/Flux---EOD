@@ -6,65 +6,89 @@
       "type": "decree",
       "title": "Faktura FV/11/2026/0512",
       "documentNumber": "DOC-2026-00191",
+      "documentId": null,
       "party": "Cloudly Sp. z o.o.",
       "amount": 4000,
       "description": "Wymaga dekretacji i przypisania budżetu.",
       "unread": true,
-      "timing": { "kind": "due", "date": "2026-11-18" }
+      "timing": {
+        "kind": "due",
+        "date": "2026-11-18"
+      }
     },
     {
       "id": "att-002",
       "type": "completion",
       "title": "Faktura FV/11/2026/0498",
       "documentNumber": "DOC-2026-00188",
+      "documentId": null,
       "party": "Softlab S.A.",
       "amount": 12800,
       "description": "Księgowość prosi o wyjaśnienie potrzeby PO w komentarzu.",
       "unread": true,
-      "timing": { "kind": "due", "date": "2026-11-19" }
+      "timing": {
+        "kind": "due",
+        "date": "2026-11-19"
+      }
     },
     {
       "id": "att-003",
       "type": "payment-due",
-      "title": "Faktura FV/09/2026/0372",
+      "title": "Faktura FV/10/2026/0431",
       "documentNumber": "DOC-2026-00162",
-      "party": "Softlab S.A.",
-      "amount": 6150,
+      "documentId": "doc-00162",
+      "party": "Datavio sp. z o.o.",
+      "amount": 7380,
       "description": "Termin płatności upływa 20 lis 2026.",
       "unread": false,
-      "timing": { "kind": "due", "date": "2026-11-20" }
+      "timing": {
+        "kind": "due",
+        "date": "2026-11-20"
+      }
     },
     {
       "id": "att-004",
       "type": "mention",
       "title": "Faktura FV/10/2026/0457",
       "documentNumber": "DOC-2026-00183",
+      "documentId": "doc-00183",
       "party": "Nexora Sp. z o.o.",
       "amount": 22693.5,
       "description": "Marta Wiśniewska: „@Jan Kowalski, potwierdź zgodność kwoty z PO.”",
       "unread": true,
-      "timing": { "kind": "received", "at": "2026-11-18T08:00:00" }
+      "timing": {
+        "kind": "received",
+        "at": "2026-11-18T08:00:00"
+      }
     },
     {
       "id": "att-005",
       "type": "approval",
       "title": "Umowa o świadczenie usług – Nexora",
       "documentNumber": "DOC-2026-00184",
+      "documentId": "doc-00184",
       "party": "Dział prawny",
       "description": "Czeka na Twoją akceptację od 2 dni.",
       "unread": false,
-      "timing": { "kind": "waiting", "since": "2026-11-16T09:30:00" }
+      "timing": {
+        "kind": "waiting",
+        "since": "2026-11-16T09:30:00"
+      }
     },
     {
       "id": "att-006",
       "type": "decree",
       "title": "Faktura FV/11/2026/0471",
       "documentNumber": "DOC-2026-00186",
+      "documentId": null,
       "party": "Nexora Sp. z o.o.",
       "amount": 8910,
       "description": "W zastępstwie: Marta Wiśniewska (do 20 lis).",
       "unread": false,
-      "timing": { "kind": "date", "date": "2026-11-20" },
+      "timing": {
+        "kind": "date",
+        "date": "2026-11-20"
+      },
       "substitution": {
         "person": "Marta Wiśniewska",
         "personAccusative": "Martę Wiśniewską"
@@ -75,20 +99,28 @@
       "type": "update",
       "title": "Regulamin pracy – wersja 4.2",
       "documentNumber": "DOC-2026-00179",
+      "documentId": "doc-00179",
       "party": "HR",
-      "description": "Dokument zmieniono po Twojej akceptacji — zapoznaj się ze zmianami.",
+      "description": "Zmieniono opis dokumentu — zapoznaj się ze zmianami.",
       "unread": false,
-      "timing": { "kind": "received", "at": "2026-11-17T15:20:00" }
+      "timing": {
+        "kind": "received",
+        "at": "2026-11-17T15:20:00"
+      }
     },
     {
       "id": "att-008",
       "type": "completion",
       "title": "Aneks nr 2 do umowy najmu",
       "documentNumber": "DOC-2026-00171",
+      "documentId": "doc-00171",
       "party": "Administracja",
-      "description": "Odrzucony przez Kamila Zielińskiego: brak podpisu najemcy.",
+      "description": "Odrzucony przez Annę Kowalską: kwota nie zgadza się z zamówieniem.",
       "unread": false,
-      "timing": { "kind": "received", "at": "2026-11-15T12:00:00" }
+      "timing": {
+        "kind": "received",
+        "at": "2026-11-15T12:00:00"
+      }
     }
   ]
 }

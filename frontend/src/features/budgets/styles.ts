@@ -1,13 +1,5 @@
-/** Karta/panel w stylu EOD (Figma: biała, obramowanie, promień 16 px). */
-export const BUDGET_CARD_CLASS =
-  'rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface text-eod-foreground'
-
 /** Tytuł karty szczegółów budżetu. */
 export const BUDGET_CARD_TITLE_CLASS = 'text-sm leading-[18px] font-semibold text-eod-foreground'
-
-/** Link tekstowy w kolorze akcentu („Zobacz wszystkie →”, okruszki). */
-export const BUDGET_LINK_CLASS =
-  'rounded-sm text-xs leading-4 font-semibold text-eod-primary-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** Szerokości kolumn tabeli budżetów (Figma) – wspólne dla nagłówka i wierszy. */
 export const BUDGET_LIST_COLUMNS = {

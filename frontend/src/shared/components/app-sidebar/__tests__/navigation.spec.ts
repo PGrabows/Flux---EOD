@@ -11,7 +11,10 @@ import {
 import { createTestRouter } from '@/test/router'
 
 const allItems = sidebarNavSections.flatMap((section) => section.items)
-const defaultCtx: NavVisibilityContext = { flags: navFeatureFlags, permissions: [] }
+const defaultCtx: NavVisibilityContext = {
+  flags: navFeatureFlags,
+  permissions: ['documents:view'],
+}
 
 describe('navigation', () => {
   it('domyślnie pokazuje „Budżety” (flaga budgets: true)', () => {
@@ -23,7 +26,7 @@ describe('navigation', () => {
   it('ukrywa „Budżety” po wyłączeniu flagi', () => {
     const labels = getVisibleNavItems(sidebarNavSections[0]!.items, {
       flags: { budgets: false },
-      permissions: [],
+      permissions: ['documents:view'],
     }).map((i) => i.label)
     expect(labels).toEqual(['Pulpit', 'Dokumenty', 'Moje centrum', 'Procesy'])
   })
@@ -31,9 +34,17 @@ describe('navigation', () => {
   it('pokazuje „Budżety” po włączeniu flagi, na pozycji z Figmy', () => {
     const labels = getVisibleNavItems(sidebarNavSections[0]!.items, {
       flags: { budgets: true },
-      permissions: [],
+      permissions: ['documents:view'],
     }).map((i) => i.label)
     expect(labels).toEqual(['Pulpit', 'Dokumenty', 'Budżety', 'Moje centrum', 'Procesy'])
+  })
+
+  it('ukrywa „Dokumenty” bez uprawnienia documents:view', () => {
+    const labels = getVisibleNavItems(sidebarNavSections[0]!.items, {
+      flags: { budgets: true },
+      permissions: [],
+    }).map((i) => i.label)
+    expect(labels).toEqual(['Pulpit', 'Budżety', 'Moje centrum', 'Procesy'])
   })
 
   it('zachowuje kolejność sekcji i pozycji', () => {

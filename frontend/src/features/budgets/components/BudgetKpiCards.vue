@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { BUDGET_CARD_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
 import type { BudgetTotals } from '../types'
 import { formatBudgetCount, formatBudgetCurrency } from '../utils/format'
 
@@ -64,7 +65,7 @@ const cards = computed<KpiCard[]>(() => [
     <li
       v-for="card in cards"
       :key="card.id"
-      :class="[BUDGET_CARD_CLASS, 'flex min-w-0 flex-col gap-1 p-5']"
+      :class="[EOD_CARD_CLASS, 'flex min-w-0 flex-col gap-1 p-5']"
       :data-testid="`budget-kpi-${card.id}`"
     >
       <span class="text-xs leading-4 font-medium text-eod-muted-foreground">{{ card.label }}</span>

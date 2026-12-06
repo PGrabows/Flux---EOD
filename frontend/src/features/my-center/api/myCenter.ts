@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/vue-query'
-import { isAxiosError } from 'axios'
+
+import { shouldRetryQuery } from '@/api/retry'
 
 import rawMyCenter from '../mocks/my-center.json'
 import { myCenterDataSchema } from '../schemas'
@@ -18,23 +19,10 @@ export async function fetchMyCenter(): Promise<MyCenterResponse> {
   return myCenterDataSchema.parse(rawMyCenter)
 }
 
-const MAX_RETRIES = 3
-
-/**
- * Ponawiamy tylko błędy przejściowe: brak odpowiedzi (sieć) i 5xx – do 3 prób. Błędów 4xx
- * oraz błędów walidacji danych (np. ZodError) nie ponawiamy – nie znikną same.
- */
-export function shouldRetryMyCenterQuery(failureCount: number, error: unknown): boolean {
-  if (!isAxiosError(error)) return false
-  const status = error.response?.status
-  if (status !== undefined && status < 500) return false
-  return failureCount < MAX_RETRIES
-}
-
 export function useMyCenterQuery() {
   return useQuery({
     queryKey: myCenterQueryKey,
     queryFn: fetchMyCenter,
-    retry: shouldRetryMyCenterQuery,
+    retry: shouldRetryQuery,
   })
 }

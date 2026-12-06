@@ -2,8 +2,9 @@
 import { CheckIcon, XIcon } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
 import { WORKFLOW_STEP_STATE_LABELS } from '../constants'
-import { DOCUMENT_CARD_CLASS } from '../styles'
 import type { WorkflowStep } from '../types'
 import { formatDateTimeShort, formatDayMonth } from '../utils/format'
 import { getWorkflowProgress } from '../utils/workflow'
@@ -39,7 +40,7 @@ const META_CLASSES: Record<WorkflowStep['state'], string> = {
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[DOCUMENT_CARD_CLASS, 'flex flex-col gap-4 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-4 p-5']">
     <div class="flex items-center gap-4">
       <h2 :id="titleId" class="text-sm leading-[17px] font-semibold text-eod-foreground">
         Przebieg obiegu dokumentu

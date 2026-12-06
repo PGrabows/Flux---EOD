@@ -3,12 +3,13 @@ import { computed } from 'vue'
 
 import { navFeatureFlags } from '@/config/features'
 
+import { EOD_LINK_CLASS } from '@/shared/styles/eod'
+
 import {
   DOCUMENT_DIVIDER_CLASS,
   DOCUMENT_EMPTY_CLASS,
   DOCUMENT_FIELD_LABEL_CLASS,
   DOCUMENT_FIELD_VALUE_CLASS,
-  DOCUMENT_LINK_CLASS,
 } from '../styles'
 import type { DocumentFinance } from '../types'
 import { formatDateLong, formatMoney } from '../utils/format'
@@ -128,7 +129,7 @@ function money(amount: number | null): string {
             <RouterLink
               v-if="showBudgetLink"
               :to="{ name: 'budget-details', params: { code: finance.budget.code } }"
-              :class="[DOCUMENT_LINK_CLASS, 'text-[13px] leading-4']"
+              :class="[EOD_LINK_CLASS, 'text-[13px] leading-4']"
               :aria-label="`Zobacz budżet ${finance.budget.code}`"
             >
               Zobacz budżet →
