@@ -103,8 +103,10 @@ describe('AppSidebar', () => {
     await flushPromises()
     expect(active().map((a) => a.attributes('href'))).toEqual(['/documents'])
 
-    await router.push('/erp-portal')
+    // Wejście do portalu przekierowuje na pierwszą dostępną zakładkę (mock: pulpit portalu).
+    await router.push({ name: 'erp-portal' })
     await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/erp-portal/dashboard')
     expect(active().map((a) => a.attributes('href'))).toEqual(['/erp-portal'])
   })
 

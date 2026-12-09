@@ -20,6 +20,18 @@ declare module 'vue-router' {
      * guard pokazuje „Nie znaleziono”; autoryzację zawsze egzekwuje serwer.
      */
     permission?: Permission
+    /**
+     * Zakładka Portalu ERP podświetlana na tej trasie (nazwa trasy zakładki). Podstrony
+     * modułów dziedziczą ją przez zagnieżdżenie albo ustawiają ją jawnie.
+     */
+    erpTab?: AppRouteName
+    /**
+     * Trasa-wejście układu (np. `/erp-portal`): guard przekierowuje z niej na pierwszą
+     * dostępną trasę rodzeństwa z `meta.erpTab` (`./routeAccess`).
+     */
+    landing?: boolean
+    /** Trasa „Nie znaleziono” układu (rekord layoutu); domyślnie `not-found`. */
+    notFoundRoute?: AppRouteName
   }
 }
 
@@ -35,5 +47,14 @@ export type AppRouteName =
   | 'my-center'
   | 'processes'
   | 'erp-portal'
+  | 'erp-dashboard'
+  | 'erp-requests'
+  | 'erp-absences'
+  | 'erp-work-time'
+  | 'erp-payroll'
+  | 'erp-profile'
+  | 'erp-settings'
+  | 'erp-help'
+  | 'erp-not-found'
   | 'settings'
   | 'not-found'

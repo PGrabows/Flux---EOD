@@ -17,6 +17,23 @@ const defaultCtx: NavVisibilityContext = {
 }
 
 describe('navigation', () => {
+  it('ukrywa „Portal ERP” (i pustą sekcję), gdy trasa portalu jest niedostępna', () => {
+    const sections = getVisibleNavSections({
+      ...defaultCtx,
+      canAccessTarget: (to) => to.name !== 'erp-portal',
+    })
+    const labels = sections.flatMap((s) => s.items.map((i) => i.label))
+    expect(labels).not.toContain('Portal ERP')
+    expect(sections.map((s) => s.id)).toEqual(['main'])
+  })
+
+  it('z dostępną trasą portalu pokazuje „Portal ERP”', () => {
+    const labels = getVisibleNavSections({ ...defaultCtx, canAccessTarget: () => true }).flatMap(
+      (s) => s.items.map((i) => i.label),
+    )
+    expect(labels).toContain('Portal ERP')
+  })
+
   it('domyślnie pokazuje „Budżety” (flaga budgets: true)', () => {
     expect(navFeatureFlags.budgets).toBe(true)
     const labels = getVisibleNavSections(defaultCtx).flatMap((s) => s.items.map((i) => i.label))

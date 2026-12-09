@@ -1,11 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { RouteMeta } from 'vue-router'
+import { createMemoryHistory, createRouter, type RouteMeta } from 'vue-router'
 
 import { navFeatureFlags } from '@/config/features'
 
 import AppLayout from '@/layouts/AppLayout.vue'
+import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
+import PlaceholderView from '@/views/PlaceholderView.vue'
 import { routes } from '@/router'
-import { canAccessRoute, type RouteAccessContext } from '@/router/access'
+import {
+  canAccessRoute,
+  canAccessTarget,
+  installRouteAccessGuard,
+  type RouteAccessContext,
+} from '@/router/access'
 import { createTestRouter } from '@/test/router'
 
 describe('router', () => {
@@ -33,7 +40,6 @@ describe('router', () => {
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
       '/my-center': 'Moje centrum',
       '/processes': 'Procesy',
-      '/erp-portal': 'Portal ERP',
       '/settings': 'Ustawienia',
     }
     for (const [path, title] of Object.entries(expected)) {
@@ -49,6 +55,14 @@ describe('router', () => {
     expect(router.currentRoute.value.name).toBe('document-details')
     expect(router.currentRoute.value.params.id).toBe('doc-00183')
     expect(router.currentRoute.value.query.tab).toBe('history')
+  })
+
+  it('/processes ładuje widok procesów zamiast placeholdera', async () => {
+    const router = await createTestRouter('/processes')
+    const component = router.currentRoute.value.matched.at(-1)?.components?.default
+    expect(router.currentRoute.value.name).toBe('processes')
+    expect(component).not.toBe(PlaceholderView)
+    expect(component).toBe((await import('@/views/ProcessesView.vue')).default)
   })
 
   it('nieznany adres trafia do not-found', async () => {
@@ -80,6 +94,138 @@ describe('router', () => {
       expect(resolved.meta.requiresAuth, path).toBe(true)
     }
     expect(router.resolve('/login').meta.requiresAuth).toBeUndefined()
+  })
+})
+
+describe('trasy Portalu ERP', () => {
+  const noPermissions = (): RouteAccessContext => ({ flags: { budgets: true }, permissions: [] })
+
+  it('/erp-portal (nazwa erp-portal z sidebara EOD) prowadzi na pierwszą dostępną zakładkę', async () => {
+    const router = await createTestRouter('/erp-portal')
+    expect(router.currentRoute.value.name).toBe('erp-dashboard')
+    expect(router.currentRoute.value.path).toBe('/erp-portal/dashboard')
+
+    await router.push('/documents')
+    await router.push({ name: 'erp-portal' })
+    expect(router.currentRoute.value.name).toBe('erp-dashboard')
+  })
+
+  it('bez erp:dashboard:view wejście do portalu prowadzi na pierwszą dostępną zakładkę', async () => {
+    const router = await createTestRouter('/erp-portal?x=1', noPermissions)
+    expect(router.currentRoute.value.name).toBe('erp-requests')
+    expect(router.currentRoute.value.fullPath).toBe('/erp-portal/requests?x=1')
+  })
+
+  it('trasy portalu są w leniwym ErpPortalLayout, z tytułami i requiresAuth', async () => {
+    const router = await createTestRouter()
+    const expected = {
+      '/erp-portal/dashboard': ['erp-dashboard', 'Pulpit'],
+      '/erp-portal/requests': ['erp-requests', 'Wnioski'],
+      '/erp-portal/absences': ['erp-absences', 'Nieobecności'],
+      '/erp-portal/work-time': ['erp-work-time', 'Czas pracy'],
+      '/erp-portal/payroll': ['erp-payroll', 'Wynagrodzenia'],
+      '/erp-portal/profile': ['erp-profile', 'Moje dane'],
+      '/erp-portal/settings': ['erp-settings', 'Ustawienia'],
+      '/erp-portal/help': ['erp-help', 'Pomoc i dokumentacja'],
+    }
+    for (const [path, [name, title]] of Object.entries(expected)) {
+      // Po nawigacji leniwy komponent layoutu jest już rozwiązany w rekordzie trasy.
+      await router.push(path)
+      const route = router.currentRoute.value
+      expect(route.name, path).toBe(name)
+      expect(route.meta.title, path).toBe(title)
+      expect(route.meta.requiresAuth, path).toBe(true)
+      expect(route.matched[0]?.components?.default, path).toBe(ErpPortalLayout)
+    }
+  })
+
+  it('layout portalu jest ładowany leniwie (osobny chunk)', () => {
+    const portal = routes.find((record) => record.path === '/erp-portal')
+    expect(typeof portal?.component).toBe('function')
+    expect(portal?.component).not.toBe(ErpPortalLayout)
+  })
+
+  it('nieznany adres w portalu trafia do not-found w ErpPortalLayout', async () => {
+    const router = await createTestRouter('/erp-portal/xyz')
+    const route = router.currentRoute.value
+    expect(route.name).toBe('erp-not-found')
+    expect(route.fullPath).toBe('/erp-portal/xyz')
+    expect(route.matched[0]?.components?.default).toBe(ErpPortalLayout)
+  })
+
+  it('domyślny kontekst (mock użytkownika) przepuszcza wszystkie trasy portalu', async () => {
+    const router = await createTestRouter('/erp-portal/dashboard')
+    for (const path of ['/erp-portal/absences', '/erp-portal/work-time', '/erp-portal/settings']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe(router.resolve(path).name)
+    }
+  })
+
+  it('bez uprawnienia trasa portalu renderuje not-found portalu bez zmiany adresu', async () => {
+    const router = await createTestRouter('/dashboard', noPermissions)
+    for (const path of ['/erp-portal/settings', '/erp-portal/DASHBOARD?x=1#a']) {
+      await router.push(path)
+      const route = router.currentRoute.value
+      expect(route.name, path).toBe('erp-not-found')
+      expect(route.fullPath, path).toBe(path)
+      expect(route.matched[0]?.components?.default, path).toBe(ErpPortalLayout)
+    }
+    await router.push('/erp-portal/requests')
+    expect(router.currentRoute.value.name).toBe('erp-requests')
+  })
+})
+
+describe('wejście do układu bez dostępnych zakładek (meta.landing)', () => {
+  // Wszystkie trasy portalu ERP bez uprawnień są dziś dostępne (TODO(RBAC)), więc scenariusz
+  // „brak jakiejkolwiek zakładki” sprawdzamy na minimalnej tablicy tras o tej samej budowie.
+  const View = { render: () => null }
+  function createLandingRouter() {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'dashboard', component: View },
+        {
+          path: '/erp-portal',
+          component: View,
+          meta: { notFoundRoute: 'erp-not-found' },
+          children: [
+            { path: '', name: 'erp-portal', component: View, meta: { landing: true } },
+            {
+              path: 'dashboard',
+              name: 'erp-dashboard',
+              component: View,
+              meta: { erpTab: 'erp-dashboard', permission: 'erp:dashboard:view' },
+            },
+            { path: 'help', name: 'erp-help', component: View },
+            { path: ':pathMatch(.*)*', name: 'erp-not-found', component: View },
+          ],
+        },
+      ],
+    })
+    installRouteAccessGuard(router, () => ({ flags: { budgets: true }, permissions: [] }))
+    return router
+  }
+
+  it('guard kieruje na not-found portalu bez zmiany adresu', async () => {
+    const router = createLandingRouter()
+    await router.push('/')
+    await router.push('/erp-portal')
+    expect(router.currentRoute.value.name).toBe('erp-not-found')
+    expect(router.currentRoute.value.fullPath).toBe('/erp-portal')
+  })
+
+  it('canAccessTarget: wejście niedostępne, gdy żadna zakładka nie jest dostępna', () => {
+    const router = createLandingRouter()
+    const none: RouteAccessContext = { flags: { budgets: true }, permissions: [] }
+    expect(canAccessTarget(router, { name: 'erp-portal' }, none)).toBe(false)
+    expect(canAccessTarget(router, { name: 'erp-help' }, none)).toBe(true)
+    expect(
+      canAccessTarget(
+        router,
+        { name: 'erp-portal' },
+        { ...none, permissions: ['erp:dashboard:view'] },
+      ),
+    ).toBe(true)
   })
 })
 

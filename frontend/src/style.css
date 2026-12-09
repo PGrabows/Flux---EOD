@@ -78,6 +78,7 @@
   --color-eod-violet-foreground: var(--eod-violet-foreground);
   --color-eod-tab-inactive: var(--eod-tab-inactive);
   --color-eod-tab-count-active: var(--eod-tab-count-active);
+  --color-eod-destructive-text: var(--eod-destructive-text);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -186,6 +187,8 @@
    */
   --eod-tab-inactive: #edf1f7;
   --eod-tab-count-active: #e0e9ff;
+  /* Tekst akcji destrukcyjnych (np. „Wyloguj” w menu użytkownika Portalu ERP). */
+  --eod-destructive-text: #b91c1c;
 }
 
 .dark {
@@ -248,6 +251,8 @@
   /* Nieaktywna zakładka = neutralne tło (jak w Light ≈ --eod-neutral); licznik aktywnej – akcent 22%. */
   --eod-tab-inactive: #262626;
   --eod-tab-count-active: rgb(37 99 235 / 22%);
+  /* Jasny czerwony (red-300) – kontrast ≥ 4.5:1 na surface i --eod-neutral. */
+  --eod-destructive-text: #fca5a5;
 }
 
 @layer base {
