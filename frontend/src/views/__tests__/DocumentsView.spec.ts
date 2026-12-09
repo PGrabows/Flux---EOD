@@ -1,6 +1,7 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { documentListSchema } from '@/features/documents/schemas'
@@ -10,6 +11,25 @@ import DocumentsView from '@/views/DocumentsView.vue'
 vi.mock('vue-sonner', () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 }))
+
+/** Nadpisanie uprawnień mocka użytkownika (null – domyślne uprawnienia SysAdmina). */
+const permissionsOverride = vi.hoisted(() => ({ value: null as string[] | null }))
+
+vi.mock('@/features/auth/composables/useCurrentUser', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/auth/composables/useCurrentUser')>()
+  return {
+    useCurrentUser: () => {
+      const { user } = actual.useCurrentUser()
+      return {
+        user: computed(() =>
+          permissionsOverride.value
+            ? { ...user.value, permissions: permissionsOverride.value }
+            : user.value,
+        ),
+      }
+    },
+  }
+})
 
 let wrapper: ReturnType<typeof mount> | undefined
 
@@ -25,6 +45,7 @@ async function mountView() {
 }
 
 afterEach(() => {
+  permissionsOverride.value = null
   wrapper?.unmount()
   wrapper = undefined
   vi.restoreAllMocks()
@@ -44,13 +65,21 @@ describe('DocumentsView', () => {
     expect(w.findAll('[data-testid="document-row"]')).toHaveLength(5)
   })
 
-  it('„Dodaj dokument” pokazuje informację o niedostępnej akcji', async () => {
+  it('„Dodaj dokument” jest linkiem do formularza nowego dokumentu', async () => {
     const w = await mountView()
     await flushPromises()
 
-    const add = w.findAll('button').find((button) => button.text() === 'Dodaj dokument')
-    await add!.trigger('click')
-    expect(toast.info).toHaveBeenLastCalledWith('Dodawanie dokumentów będzie dostępne wkrótce.')
+    const add = w.findAll('a').find((link) => link.text() === 'Dodaj dokument')
+    expect(add?.attributes('href')).toBe('/documents/new')
+    expect(w.findAll('button').some((button) => button.text() === 'Dodaj dokument')).toBe(false)
+  })
+
+  it('bez documents:upload nie pokazuje „Dodaj dokument”', async () => {
+    permissionsOverride.value = ['documents:view']
+    const w = await mountView()
+    await flushPromises()
+
+    expect(w.text()).not.toContain('Dodaj dokument')
   })
 
   it('„Szczegóły” w wierszu prowadzi do widoku szczegółów dokumentu', async () => {

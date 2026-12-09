@@ -62,7 +62,7 @@ async function onRejectConfirm(reason: string) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <DocumentBreadcrumb :number="document.number" />
+    <DocumentBreadcrumb :current="document.number" />
 
     <DocumentDetailsHeader
       ref="header"

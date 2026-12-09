@@ -2,7 +2,8 @@
 import { EOD_LINK_CLASS } from '@/shared/styles/eod'
 import { ChevronLeftIcon } from '@lucide/vue'
 
-defineProps<{ number: string }>()
+/** Etykieta bieżącej strony, np. numer dokumentu albo „Nowy dokument”. */
+defineProps<{ current: string }>()
 </script>
 
 <template>
@@ -24,7 +25,7 @@ defineProps<{ number: string }>()
         </RouterLink>
       </li>
       <li class="text-eod-muted-foreground" aria-hidden="true">/</li>
-      <li class="font-medium text-eod-muted-foreground" aria-current="page">{{ number }}</li>
+      <li class="font-medium text-eod-muted-foreground" aria-current="page">{{ current }}</li>
     </ol>
   </nav>
 </template>

@@ -15,6 +15,7 @@ export {
   useBudgetsQuery,
 } from './api/budgets'
 export { useBudgetList } from './composables/useBudgetList'
+export { getBudgetRemaining } from './utils/budget'
 export type {
   BudgetDetails,
   BudgetDocument,

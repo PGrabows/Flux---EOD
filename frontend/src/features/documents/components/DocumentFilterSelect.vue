@@ -34,7 +34,7 @@ function onChange(event: Event) {
       :value="modelValue"
       :disabled="disabled"
       :class="[
-        'h-10 w-full appearance-none rounded-(--eod-radius-sm) border border-eod-border bg-eod-surface pr-8 pl-[13px] text-[13px] leading-4 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-eod-input disabled:text-eod-disabled-foreground',
+        'h-10 w-full appearance-none rounded-(--eod-radius-sm) border border-eod-border bg-eod-surface pr-8 pl-[13px] text-[13px] leading-4 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:cursor-not-allowed dark:aria-invalid:ring-destructive/40 disabled:bg-eod-input disabled:text-eod-disabled-foreground',
         modelValue === ''
           ? 'font-normal text-eod-muted-foreground'
           : 'font-medium text-eod-foreground',

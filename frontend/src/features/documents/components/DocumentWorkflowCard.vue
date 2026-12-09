@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CheckIcon, XIcon } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
@@ -8,14 +7,13 @@ import { WORKFLOW_STEP_STATE_LABELS } from '../constants'
 import type { WorkflowStep } from '../types'
 import { formatDateTimeShort, formatDayMonth } from '../utils/format'
 import { getWorkflowProgress } from '../utils/workflow'
+import DocumentStepMarker from './DocumentStepMarker.vue'
 
 const props = defineProps<{ steps: readonly WorkflowStep[] }>()
 
 const titleId = useId()
 
 const progress = computed(() => getWorkflowProgress(props.steps))
-
-const ICON_PROPS = { size: 14, strokeWidth: 2, absoluteStrokeWidth: true } as const
 
 function stepMeta(step: WorkflowStep): string {
   switch (step.state) {
@@ -62,39 +60,11 @@ const META_CLASSES: Record<WorkflowStep['state'], string> = {
           :aria-current="step.state === 'current' ? 'step' : undefined"
           data-testid="workflow-step"
         >
-          <div class="flex items-center" aria-hidden="true">
-            <span
-              v-if="step.state === 'completed'"
-              class="flex size-7 shrink-0 items-center justify-center rounded-full bg-eod-primary text-eod-primary-foreground"
-            >
-              <CheckIcon v-bind="ICON_PROPS" class="size-3.5" />
-            </span>
-            <span
-              v-else-if="step.state === 'current'"
-              class="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-eod-primary bg-eod-surface"
-            >
-              <span class="size-2.5 rounded-full bg-eod-primary" />
-            </span>
-            <span
-              v-else-if="step.state === 'rejected'"
-              class="flex size-7 shrink-0 items-center justify-center rounded-full bg-eod-status-rejected text-eod-status-rejected-foreground"
-            >
-              <XIcon v-bind="ICON_PROPS" class="size-3.5" />
-            </span>
-            <span
-              v-else
-              class="flex size-7 shrink-0 items-center justify-center rounded-full border border-eod-border bg-eod-neutral text-xs leading-[15px] font-semibold text-eod-muted-foreground"
-            >
-              {{ index + 1 }}
-            </span>
-            <span
-              v-if="index < steps.length - 1"
-              :class="[
-                'h-0.5 min-w-px flex-1',
-                step.state === 'completed' ? 'bg-eod-primary' : 'bg-eod-border',
-              ]"
-            />
-          </div>
+          <DocumentStepMarker
+            :state="step.state"
+            :number="index + 1"
+            :is-last="index === steps.length - 1"
+          />
 
           <div class="flex flex-col gap-0.5 pr-2 break-words">
             <p

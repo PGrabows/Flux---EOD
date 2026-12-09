@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 
-import { parseAmount, useDocumentFilterDraft } from '../composables/useDocumentFilterDraft'
+import { useDocumentFilterDraft } from '../composables/useDocumentFilterDraft'
 import { createEmptyFilterCriteria } from '../constants'
+import { parseAmount } from '../utils/amount'
 import { makeDocument } from './fixtures'
 
 const documents = [

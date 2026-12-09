@@ -16,6 +16,8 @@ import rawDocuments from './documents.json'
  * TODO(Faza 3): autora akcji, datę i wpis historii ustala serwer na podstawie sesji.
  */
 export const DEMO_ACTOR_NAME = 'Jan Kowalski'
+/** Dział autora w wersji demonstracyjnej (autor nowego dokumentu). */
+export const DEMO_ACTOR_DEPARTMENT = 'Administracja'
 
 interface MockRecord {
   id: string
@@ -59,6 +61,21 @@ export function replaceMockDocument(item: MockRecord, extra: MockRecord): void {
     idOf(document) === item.id ? structuredClone(item) : document,
   )
   details = new Map(store.details).set(extra.id, structuredClone(extra))
+}
+
+/** Nowy dokument: wiersz listy na początek listy i rekord szczegółów (kopie, bez mutacji). */
+export function addMockDocument(item: MockRecord, extra: MockRecord): void {
+  const store = ensureLoaded()
+  documents = [structuredClone(item), ...store.documents]
+  details = new Map(store.details).set(extra.id, structuredClone(extra))
+}
+
+/** Kolejny wolny identyfikator `doc-NNNNN` (największy numer + 1). */
+export function nextMockDocumentId(): string {
+  const numbers = ensureLoaded().documents.map((document) =>
+    Number(/^doc-(\d{5})$/.exec(idOf(document) ?? '')?.[1] ?? 0),
+  )
+  return `doc-${String(Math.max(0, ...numbers) + 1).padStart(5, '0')}`
 }
 
 /** Przywraca dane początkowe – tylko dla testów. */

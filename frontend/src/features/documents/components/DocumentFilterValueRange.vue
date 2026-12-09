@@ -3,10 +3,10 @@ import { ref, useId, watch } from 'vue'
 
 import { Input } from '@/components/ui/input'
 
-import { parseAmount } from '../composables/useDocumentFilterDraft'
 import { CURRENCY_OPTIONS } from '../constants'
 import { EOD_FILTER_ERROR_CLASS, EOD_FILTER_FIELD_CLASS, EOD_FILTER_LABEL_CLASS } from '../styles'
 import type { Currency } from '../types'
+import { parseAmount } from '../utils/amount'
 import DocumentFilterSelect from './DocumentFilterSelect.vue'
 
 const props = defineProps<{

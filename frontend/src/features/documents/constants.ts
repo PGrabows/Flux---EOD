@@ -134,3 +134,11 @@ export const ATTACHMENT_TYPE_LABELS: Record<AttachmentMimeType, string> = {
   'image/png': 'PNG',
   'image/jpeg': 'JPG',
 }
+
+/* Formularz „Dodaj dokument” */
+
+/** Stawki VAT w formularzu (P8) – wartość = procent jako tekst pola. */
+export const VAT_OPTIONS: readonly FilterOption[] = ['23', '8', '5', '0'].map((rate) => ({
+  value: rate,
+  label: `${rate}%`,
+}))

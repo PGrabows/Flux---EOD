@@ -27,6 +27,7 @@ describe('router', () => {
     const expected = {
       '/dashboard': 'Pulpit',
       '/documents': 'Dokumenty',
+      '/documents/new': 'Nowy dokument',
       '/documents/doc-00183': 'Szczegóły dokumentu',
       '/budgets': 'Budżety',
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
@@ -114,6 +115,19 @@ describe('guard dostępu do tras (UX)', () => {
     expect(router.currentRoute.value.name).toBe('my-center')
   })
 
+  it('/documents/new wymaga documents:upload (inaczej not-found bez zmiany adresu)', async () => {
+    const router = await createTestRouter('/dashboard', allowAll)
+    await router.push('/documents/new')
+    expect(router.currentRoute.value.name).toBe('not-found')
+    expect(router.currentRoute.value.fullPath).toBe('/documents/new')
+
+    const uploader = await createTestRouter('/documents/new', () => ({
+      ...allowAll(),
+      permissions: ['documents:view', 'documents:upload'],
+    }))
+    expect(uploader.currentRoute.value.name).toBe('document-new')
+  })
+
   it('z uprawnieniem i flagą przepuszcza trasy', async () => {
     const router = await createTestRouter('/documents/doc-00183', allowAll)
     expect(router.currentRoute.value.name).toBe('document-details')
@@ -136,6 +150,8 @@ describe('guard dostępu do tras (UX)', () => {
   it('domyślny kontekst (mock użytkownika) przepuszcza dokumenty i budżety', async () => {
     const router = await createTestRouter('/documents')
     expect(router.currentRoute.value.name).toBe('documents')
+    await router.push('/documents/new')
+    expect(router.currentRoute.value.name).toBe('document-new')
     await router.push('/budgets')
     expect(router.currentRoute.value.name).toBe('budgets')
   })

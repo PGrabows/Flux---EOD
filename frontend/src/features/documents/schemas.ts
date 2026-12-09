@@ -60,6 +60,12 @@ export const currencySchema = z.enum(['PLN', 'EUR', 'USD'])
 /** NIP: dokładnie 10 cyfr, bez separatorów. */
 export const nipSchema = z.string().regex(/^\d{10}$/)
 
+/** Numer dokumentu w EOD, np. `DOC-2026-00183`. */
+export const documentNumberSchema = z.string().regex(/^DOC-\d{4}-\d{5}$/)
+
+/** Numer zamówienia PO, np. `PO-2026-0312`. */
+export const purchaseOrderCodeSchema = z.string().regex(/^PO-\d{4}-\d{4}$/)
+
 /**
  * Pola wiersza listy bez reguł międzypolowych. Zod 4 nie pozwala na `.extend` schematu
  * z `.refine`, dlatego szczegóły dokumentu rozszerzają ten schemat bazowy.
@@ -67,7 +73,7 @@ export const nipSchema = z.string().regex(/^\d{10}$/)
 export const documentListItemBaseSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  number: z.string().regex(/^DOC-\d{4}-\d{5}$/),
+  number: documentNumberSchema,
   type: documentTypeSchema,
   subtype: documentSubtypeSchema,
   author: z.object({
@@ -227,7 +233,7 @@ export const documentFinanceSchema = z.object({
   paymentDueDate: z.iso.date().nullable(),
   purchaseOrder: z
     .object({
-      code: z.string().regex(/^PO-\d{4}-\d{4}$/),
+      code: purchaseOrderCodeSchema,
       amount: financeAmountSchema,
       remaining: financeAmountSchema,
     })
@@ -244,6 +250,9 @@ export const documentFinanceSchema = z.object({
 
 /** Dozwolone typy załączników (rzeczywisty typ i tak weryfikuje serwer). */
 export const attachmentMimeTypeSchema = z.enum(['application/pdf', 'image/png', 'image/jpeg'])
+
+/** Maksymalna liczba załączników dokumentu. */
+export const MAX_ATTACHMENTS = 50
 
 /** Maksymalny rozmiar załącznika – 16 MB. */
 export const MAX_ATTACHMENT_SIZE_BYTES = 16 * 1024 * 1024
@@ -264,6 +273,8 @@ export const documentAttachmentSchema = z.object({
 
 export const COMMENT_MAX_LENGTH = 2000
 export const REJECT_REASON_MAX_LENGTH = 1000
+export const DESCRIPTION_MAX_LENGTH = 2000
+export const ARCHIVE_NUMBER_MAX_LENGTH = 50
 
 export const documentCommentSchema = z.object({
   id: z.string().min(1).max(64),
@@ -304,12 +315,12 @@ export const documentDetailsExtraSchema = z.object({
   id: documentIdSchema,
   /** Dokładny moment rejestracji; data musi być równa `registeredAt` z listy. */
   registeredDateTime: isoDateTimeSchema,
-  description: z.string().min(1).max(2000),
-  archiveNumber: z.string().min(1).max(50).nullable(),
+  description: z.string().min(1).max(DESCRIPTION_MAX_LENGTH),
+  archiveNumber: z.string().min(1).max(ARCHIVE_NUMBER_MAX_LENGTH).nullable(),
   parties: z.array(documentPartySchema).max(10),
   finance: documentFinanceSchema.nullable(),
   workflow: z.array(workflowStepSchema).min(1).max(10),
-  attachments: z.array(documentAttachmentSchema).max(50),
+  attachments: z.array(documentAttachmentSchema).max(MAX_ATTACHMENTS),
   comments: z.array(documentCommentSchema).max(500),
   history: z.array(documentHistoryEntrySchema).max(500),
 })

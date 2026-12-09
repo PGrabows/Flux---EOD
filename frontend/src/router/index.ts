@@ -41,6 +41,14 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Dokumenty', permission: 'documents:view' },
       },
       {
+        // Przed `documents/:id`; brak uprawnienia → „Nie znaleziono” (guard UX, serwer i tak
+        // sprawdza uprawnienia przy rejestracji).
+        path: 'documents/new',
+        name: 'document-new' satisfies AppRouteName,
+        component: () => import('@/views/DocumentCreateView.vue'),
+        meta: { title: 'Nowy dokument', permission: 'documents:upload' },
+      },
+      {
         // Podstrona `/documents/…` – w sidebarze nadal podświetla się „Dokumenty”.
         // Dostęp do konkretnego dokumentu i tak sprawdza serwer (404/403 → „Nie znaleziono”).
         path: 'documents/:id',

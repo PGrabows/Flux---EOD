@@ -28,6 +28,7 @@ export type AppRouteName =
   | 'login'
   | 'dashboard'
   | 'documents'
+  | 'document-new'
   | 'document-details'
   | 'budgets'
   | 'budget-details'

@@ -1,6 +1,7 @@
 export { default as DocumentsListPanel } from './components/DocumentsListPanel.vue'
 export { default as DocumentStatusBadge } from './components/DocumentStatusBadge.vue'
 export { default as DocumentDetailsContent } from './components/DocumentDetailsContent.vue'
+export { default as DocumentCreateForm } from './components/DocumentCreateForm.vue'
 export { documentsQueryKey, useDocumentsQuery } from './api/documents'
 export {
   documentDetailsQueryKey,
