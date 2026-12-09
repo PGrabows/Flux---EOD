@@ -5,7 +5,6 @@ import { navFeatureFlags } from '@/config/features'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
-import PlaceholderView from '@/views/PlaceholderView.vue'
 import { routes } from '@/router'
 import {
   canAccessRoute,
@@ -55,14 +54,6 @@ describe('router', () => {
     expect(router.currentRoute.value.name).toBe('document-details')
     expect(router.currentRoute.value.params.id).toBe('doc-00183')
     expect(router.currentRoute.value.query.tab).toBe('history')
-  })
-
-  it('/processes ładuje widok procesów zamiast placeholdera', async () => {
-    const router = await createTestRouter('/processes')
-    const component = router.currentRoute.value.matched.at(-1)?.components?.default
-    expect(router.currentRoute.value.name).toBe('processes')
-    expect(component).not.toBe(PlaceholderView)
-    expect(component).toBe((await import('@/views/ProcessesView.vue')).default)
   })
 
   it('nieznany adres trafia do not-found', async () => {

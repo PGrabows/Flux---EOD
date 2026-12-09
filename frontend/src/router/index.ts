@@ -128,14 +128,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/MyCenterView.vue'),
         meta: { title: 'Moje centrum' },
       },
-      // TODO(RBAC): brak uprawnienia do podglądu definicji procesów w RBAC Matrix
-      // i `@/config/permissions` – po dopisaniu (np. `processes:view`) dodać `meta.permission`.
-      {
-        path: 'processes',
-        name: 'processes' satisfies AppRouteName,
-        component: () => import('@/views/ProcessesView.vue'),
-        meta: { title: 'Procesy' },
-      },
+      placeholderRoute('processes', 'processes', 'Procesy'),
       placeholderRoute('settings', 'settings', 'Ustawienia'),
       {
         path: ':pathMatch(.*)*',
