@@ -9,6 +9,7 @@ import {
 } from 'vue-router'
 
 import { isDemoMode } from '@/config/demo'
+import { ERP_REQUEST_FORM_TYPES } from '@/features/erp-portal/request-form-types'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 
@@ -21,6 +22,8 @@ const NotFoundView = () => import('@/views/NotFoundView.vue')
 // Widoki zakładek Portalu ERP (leniwie – każdy w osobnym chunku).
 const ErpDashboardView = () => import('@/views/ErpDashboardView.vue')
 const ErpRequestsView = () => import('@/views/ErpRequestsView.vue')
+const ErpRequestNewView = () => import('@/views/ErpRequestNewView.vue')
+const ErpRequestFormView = () => import('@/views/ErpRequestFormView.vue')
 const ErpAbsencesView = () => import('@/views/ErpAbsencesView.vue')
 const ErpWorkTimeView = () => import('@/views/ErpWorkTimeView.vue')
 const ErpPayrollView = () => import('@/views/ErpPayrollView.vue')
@@ -71,11 +74,23 @@ export const routes: RouteRecordRaw[] = [
       }),
       // TODO(RBAC): brak jednoznacznego uprawnienia dla wniosków w RBAC Matrix.
       erpTabRoute('requests', 'erp-requests', 'Wnioski', ErpRequestsView),
-      // Nowy wniosek (`?type=` – rodzaj formularza, `ERP_REQUEST_FORM_ROUTES`); podświetla
-      // zakładkę „Wnioski”. TODO(ERP): formularze wniosków – na razie placeholder.
-      placeholderRoute('requests/new', 'erp-request-new', 'Nowy wniosek', {
-        erpTab: 'erp-requests',
-      }),
+      // Nowy wniosek – katalog rodzajów wniosków; podświetla zakładkę „Wnioski”.
+      {
+        path: 'requests/new',
+        name: 'erp-request-new' satisfies AppRouteName,
+        component: ErpRequestNewView,
+        meta: { title: 'Nowy wniosek', erpTab: 'erp-requests' },
+      },
+      // Formularz wniosku danego rodzaju (`erpRequestFormRoute`). Wzorzec ścieżki dopuszcza
+      // tylko znane rodzaje (z rozróżnieniem wielkości liter) – nieznany `:type` trafia do
+      // „Nie znaleziono” portalu.
+      {
+        path: `requests/new/:type(${ERP_REQUEST_FORM_TYPES.join('|')})`,
+        name: 'erp-request-form' satisfies AppRouteName,
+        component: ErpRequestFormView,
+        sensitive: true,
+        meta: { title: 'Nowy wniosek', erpTab: 'erp-requests' },
+      },
       erpTabRoute('absences', 'erp-absences', 'Nieobecności', ErpAbsencesView, {
         permission: 'erp:leave:view',
       }),

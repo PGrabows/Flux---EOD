@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import {
   ERP_COLUMN_CLASS,
-  ERP_REQUEST_FORM_ROUTES,
+  erpRequestFormRoute,
   ERP_TWO_COLUMN_CLASS,
   ErpEmptyText,
   ErpErrorState,
@@ -27,7 +27,11 @@ const { data, isPending, isError, refetch } = useErpProfileQuery()
 const view = computed(() => (data.value ? toProfileViewModel(data.value) : undefined))
 
 // Zmiany danych wymagają wniosku – akcje prowadzą do formularza właściwego rodzaju.
-const routes = ERP_REQUEST_FORM_ROUTES
+const routes = {
+  personalData: erpRequestFormRoute('personal-data'),
+  emergencyContact: erpRequestFormRoute('emergency-contact'),
+  familyMember: erpRequestFormRoute('family-member'),
+}
 </script>
 
 <template>
@@ -36,7 +40,7 @@ const routes = ERP_REQUEST_FORM_ROUTES
       title="Moje dane"
       subtitle="Twoje dane osobowe i kadrowe. Zmiany wymagają złożenia wniosku."
       action-label="Zmień dane"
-      :action-to="routes['personal-data']"
+      :action-to="routes.personalData"
     />
 
     <ErpPageSkeleton
@@ -57,7 +61,7 @@ const routes = ERP_REQUEST_FORM_ROUTES
         <ErpSectionCard
           title="Dane osobowe"
           action-label="Zmień dane"
-          :action-to="routes['personal-data']"
+          :action-to="routes.personalData"
           data-testid="erp-profile-personal"
         >
           <ErpFieldGrid :fields="view.personal" />
@@ -72,7 +76,7 @@ const routes = ERP_REQUEST_FORM_ROUTES
         <ErpSectionCard
           title="Kontakt awaryjny"
           :action-label="view.emergencyContact ? 'Zmień' : 'Dodaj'"
-          :action-to="routes['emergency-contact']"
+          :action-to="routes.emergencyContact"
           data-testid="erp-profile-emergency"
         >
           <ErpList v-if="view.emergencyContact">
@@ -90,7 +94,7 @@ const routes = ERP_REQUEST_FORM_ROUTES
         <ErpSectionCard
           title="Członkowie rodziny"
           action-label="Dodaj"
-          :action-to="routes['family-member']"
+          :action-to="routes.familyMember"
           data-testid="erp-profile-family"
         >
           <ErpList v-if="view.familyMembers.length > 0">

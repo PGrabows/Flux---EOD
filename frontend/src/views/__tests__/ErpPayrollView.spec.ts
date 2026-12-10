@@ -111,10 +111,12 @@ describe('ErpPayrollView', () => {
 
     const action = wrapper.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Zaświadczenie o zarobkach')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=salary-certificate')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new/certificate?variant=salary')
     const certificate = wrapper.get('[data-testid="erp-payroll-certificate-action"]')
     expect(certificate.text()).toBe('Złóż wniosek')
-    expect(certificate.attributes('href')).toBe('/erp-portal/requests/new?type=salary-certificate')
+    expect(certificate.attributes('href')).toBe(
+      '/erp-portal/requests/new/certificate?variant=salary',
+    )
 
     const pdf = wrapper.get('button[aria-label="Pobierz PDF: PIT-11 za 2025 rok"]')
     await pdf.trigger('click')

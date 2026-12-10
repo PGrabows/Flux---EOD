@@ -106,7 +106,7 @@ describe('ErpWorkTimeView', () => {
 
     const action = wrapper.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Zgłoś korektę')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=work-time-correction')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new/work-time-correction')
 
     const details = wrapper.get('[data-testid="erp-work-week"] [data-testid="erp-section-action"]')
     expect(details.text()).toBe('Szczegóły →')

@@ -50,6 +50,7 @@ export type AppRouteName =
   | 'erp-dashboard'
   | 'erp-requests'
   | 'erp-request-new'
+  | 'erp-request-form'
   | 'erp-absences'
   | 'erp-work-time'
   | 'erp-payroll'

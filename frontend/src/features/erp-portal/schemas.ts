@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { ERP_REQUEST_FORM_TYPES } from './request-form-types'
+
 /*
  * Wspólne fragmenty schematów danych Portalu ERP. Schematy konkretnych widoków leżą w
  * podfolderach (`dashboard/schemas.ts`, `requests/schemas.ts`…) i składają się z tych klocków.
@@ -87,6 +89,9 @@ export const erpRequestStatusSchema = z.enum([
 
 /** Kategoria wniosku – filtr listy (etykiety: `ERP_REQUEST_CATEGORY_LABELS`). */
 export const erpRequestCategorySchema = z.enum(['leave', 'personal-data', 'hr', 'bhp', 'ideabox'])
+
+/** Rodzaj formularza wniosku (segment `:type` trasy `erp-request-form`). */
+export const erpRequestFormTypeSchema = z.enum(ERP_REQUEST_FORM_TYPES)
 
 /** Numer wniosku, np. `WNI-2026-00412`, `IDEA-2026-00019`. */
 export const erpRequestNumberSchema = z.string().regex(/^[A-Z]{2,5}-\d{4}-\d{5}$/)

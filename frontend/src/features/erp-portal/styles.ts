@@ -44,6 +44,9 @@ export const ERP_KPI_GRID_CLASS = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid
 export const ERP_TWO_COLUMN_CLASS =
   'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_384px]'
 
+/** Siatka kart (katalog „Nowy wniosek”, Figma: 3 × 389 px, odstęp 16 px): 1 → 2 → 3 kolumny. */
+export const ERP_CARD_GRID_CLASS = 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
+
 /** Kolumna kart w siatce dwukolumnowej. */
 export const ERP_COLUMN_CLASS = 'flex min-w-0 flex-col gap-6'
 

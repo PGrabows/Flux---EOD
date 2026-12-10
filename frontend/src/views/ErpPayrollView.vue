@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import {
   ERP_COLUMN_CLASS,
-  ERP_REQUEST_FORM_ROUTES,
+  erpRequestFormRoute,
   ERP_TWO_COLUMN_CLASS,
   ErpEmptyText,
   ErpErrorState,
@@ -28,6 +28,9 @@ import { EOD_LINK_CLASS, EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 /** Ile ostatnich pasków widać przed rozwinięciem „Wszystkie”. */
 const PAYSLIP_PREVIEW_COUNT = 5
+
+// „Zaświadczenie o zarobkach” – formularz zaświadczenia z wariantem „zarobki”.
+const salaryCertificateRoute = erpRequestFormRoute('certificate', { variant: 'salary' })
 
 const { data, isPending, isError, refetch } = useErpPayrollQuery()
 
@@ -62,7 +65,7 @@ function downloadPdf(documentName: string) {
       title="Wynagrodzenia"
       subtitle="Paski wypłat, składniki wynagrodzenia i dokumenty podatkowe."
       action-label="Zaświadczenie o zarobkach"
-      :action-to="ERP_REQUEST_FORM_ROUTES['salary-certificate']"
+      :action-to="salaryCertificateRoute"
     />
 
     <ErpPageSkeleton
@@ -136,10 +139,7 @@ function downloadPdf(documentName: string) {
               variant="outline"
               :class="[EOD_OUTLINE_BUTTON_CLASS, 'self-start px-3.5 py-[11px]']"
             >
-              <RouterLink
-                :to="ERP_REQUEST_FORM_ROUTES['salary-certificate']"
-                data-testid="erp-payroll-certificate-action"
-              >
+              <RouterLink :to="salaryCertificateRoute" data-testid="erp-payroll-certificate-action">
                 Złóż wniosek
               </RouterLink>
             </Button>

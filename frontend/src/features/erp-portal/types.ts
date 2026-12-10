@@ -75,18 +75,10 @@ export interface ErpLabeledValue {
 }
 
 /**
- * Formularz nowego wniosku (`?type=` trasy `erp-request-new`) – wybierany przez przyciski
- * akcji w zakładkach. Rodzaj formularza ≠ kategoria wniosku (filtr listy): np. korekta
- * czasu pracy i zaświadczenie trafiają do kategorii „Kadry”.
+ * Rodzaj formularza wniosku (segment `:type` trasy `erp-request-form`). Rodzaj formularza ≠
+ * kategoria wniosku (filtr listy): np. zaświadczenie i korekta czasu pracy to kategoria „Kadry”.
  */
-export type ErpRequestFormType =
-  | 'leave'
-  | 'work-time-correction'
-  | 'salary-certificate'
-  | 'personal-data'
-  | 'emergency-contact'
-  | 'family-member'
-  | 'generic'
+export type { ErpRequestFormType } from './request-form-types'
 
 /** Dzień wykresu tygodnia (`ErpWeekChart`) – wynik `toWeekChartDays`. */
 export interface ErpWeekChartDay {

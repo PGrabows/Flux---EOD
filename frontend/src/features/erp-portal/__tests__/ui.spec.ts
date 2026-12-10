@@ -175,6 +175,23 @@ describe('ErpSectionCard', () => {
 })
 
 describe('ErpPageHeader', () => {
+  it('opcjonalny okruszek nad tytułem (link z nazwą bez „‹”)', async () => {
+    const router = await createTestRouter('/erp-portal/requests/new')
+    const wrapper = mount(ErpPageHeader, {
+      props: { title: 'Nowy wniosek', backLabel: 'Wnioski', backTo: { name: 'erp-requests' } },
+      global: { plugins: [router] },
+    })
+    const back = wrapper.get('nav[aria-label="Okruszki"] a')
+    expect(back.text()).toBe('‹ Wnioski')
+    expect(back.get('[aria-hidden="true"]').text()).toBe('‹')
+    expect(back.attributes('href')).toBe('/erp-portal/requests')
+    expect(
+      mount(ErpPageHeader, { props: { title: 'X' } })
+        .find('nav')
+        .exists(),
+    ).toBe(false)
+  })
+
   it('h1, podtytuł i przycisk emitujący action', async () => {
     const wrapper = mount(ErpPageHeader, {
       props: { title: 'Wnioski', subtitle: 'Opis', actionLabel: 'Nowy wniosek' },

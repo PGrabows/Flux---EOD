@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import {
   ERP_COLUMN_CLASS,
-  ERP_REQUEST_FORM_ROUTES,
+  erpRequestFormRoute,
   ERP_TWO_COLUMN_CLASS,
   ErpEmptyText,
   ErpErrorState,
@@ -32,7 +32,7 @@ const view = computed(() => (data.value ? toAbsencesViewModel(data.value) : unde
       title="Nieobecności"
       subtitle="Saldo urlopów, zaplanowane nieobecności i historia."
       action-label="Wniosek urlopowy"
-      :action-to="ERP_REQUEST_FORM_ROUTES.leave"
+      :action-to="erpRequestFormRoute('leave')"
     />
 
     <ErpPageSkeleton

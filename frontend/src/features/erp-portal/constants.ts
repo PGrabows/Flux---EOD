@@ -1,5 +1,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 
+import type { AppRouteName } from '@/router/types'
+
 import type {
   ErpAbsenceType,
   ErpContactStatus,
@@ -7,7 +9,12 @@ import type {
   ErpRequestStatus,
   ErpWorkTimeStatus,
 } from './schemas'
-import type { ErpRequestFormType, ErpTone } from './types'
+import type {
+  ErpRequestFormType,
+  ErpRequestFormTypeWithVariant,
+  ErpRequestFormVariantOf,
+} from './request-form-types'
+import type { ErpTone } from './types'
 
 /*
  * Kolory statusów wynikają z enuma statusu domeny (mapy `Record<Status, ErpTone>`), nigdy
@@ -67,23 +74,33 @@ export const ERP_REQUEST_CATEGORY_TONES: Record<ErpRequestCategory, ErpTone> = {
   ideabox: 'blue',
 }
 
-/** Trasa nowego wniosku z rodzajem formularza w `?type=` (trasa `erp-request-new`). */
-function requestFormRoute(type: ErpRequestFormType): RouteLocationRaw {
-  return { name: 'erp-request-new', query: { type } }
-}
+/** Lista wniosków (zakładka „Wnioski”) – m.in. okruszek katalogu „Nowy wniosek”. */
+export const ERP_REQUESTS_ROUTE = {
+  name: 'erp-requests',
+} as const satisfies { name: AppRouteName }
+
+/** Katalog rodzajów wniosków („Nowy wniosek” na Pulpicie i w zakładce „Wnioski”). */
+export const ERP_REQUEST_CATALOG_ROUTE = {
+  name: 'erp-request-new',
+} as const satisfies { name: AppRouteName }
 
 /**
- * Cele przycisków akcji („Nowy wniosek”, „Wniosek urlopowy”, „Zgłoś korektę”, „Zmień dane”…).
- * TODO(ERP): formularze wniosków – na razie trasa `erp-request-new` to placeholder.
+ * Cel przycisków akcji kontekstowych („Wniosek urlopowy”, „Zgłoś korektę”, „Zmień dane”…) –
+ * formularz wniosku danego rodzaju. `variant` (`?variant=`) tylko dla rodzajów z wariantami,
+ * np. `erpRequestFormRoute('certificate', { variant: 'salary' })`.
  */
-export const ERP_REQUEST_FORM_ROUTES: Record<ErpRequestFormType, RouteLocationRaw> = {
-  leave: requestFormRoute('leave'),
-  'work-time-correction': requestFormRoute('work-time-correction'),
-  'salary-certificate': requestFormRoute('salary-certificate'),
-  'personal-data': requestFormRoute('personal-data'),
-  'emergency-contact': requestFormRoute('emergency-contact'),
-  'family-member': requestFormRoute('family-member'),
-  generic: requestFormRoute('generic'),
+export function erpRequestFormRoute<T extends ErpRequestFormType>(
+  type: T,
+  ...[options]: T extends ErpRequestFormTypeWithVariant
+    ? [options?: { variant?: ErpRequestFormVariantOf<T> }]
+    : []
+): RouteLocationRaw {
+  const variant = options?.variant
+  return {
+    name: 'erp-request-form',
+    params: { type },
+    ...(variant ? { query: { variant } } : {}),
+  }
 }
 
 /* ── Nieobecności ── */

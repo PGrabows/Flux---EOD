@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Skeleton } from '@/components/ui/skeleton'
 
-import { ERP_COLUMN_CLASS, ERP_KPI_GRID_CLASS, ERP_TWO_COLUMN_CLASS } from '../../styles'
+import {
+  ERP_CARD_GRID_CLASS,
+  ERP_COLUMN_CLASS,
+  ERP_KPI_GRID_CLASS,
+  ERP_TWO_COLUMN_CLASS,
+} from '../../styles'
 
 /**
  * Szkielet ładowania zakładki portalu: opcjonalny rząd KPI i dwie kolumny kart (`columns`)
@@ -12,7 +17,8 @@ withDefaults(
     /** Opis dla czytników ekranu, np. „Wczytywanie pulpitu”. */
     label: string
     kpis?: boolean
-    layout?: 'columns' | 'single'
+    /** `cards` – siatka kart (katalog „Nowy wniosek”). */
+    layout?: 'columns' | 'single' | 'cards'
   }>(),
   { kpis: true, layout: 'columns' },
 )
@@ -26,6 +32,9 @@ const SKELETON_CLASS = 'rounded-(--eod-radius-lg) bg-eod-neutral'
       <Skeleton v-for="index in 4" :key="index" :class="[SKELETON_CLASS, 'h-[146px]']" />
     </div>
     <Skeleton v-if="layout === 'single'" :class="[SKELETON_CLASS, 'h-[546px]']" />
+    <div v-else-if="layout === 'cards'" :class="ERP_CARD_GRID_CLASS">
+      <Skeleton v-for="index in 6" :key="index" :class="[SKELETON_CLASS, 'h-[172px]']" />
+    </div>
     <div v-else :class="ERP_TWO_COLUMN_CLASS">
       <div :class="ERP_COLUMN_CLASS">
         <Skeleton :class="[SKELETON_CLASS, 'h-[320px]']" />

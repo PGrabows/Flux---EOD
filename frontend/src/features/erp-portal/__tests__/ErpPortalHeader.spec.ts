@@ -65,6 +65,15 @@ describe('ErpPortalHeader', () => {
     expect(activeTabs(wrapper).map((a) => a.attributes('href'))).toEqual(['/erp-portal/work-time'])
   })
 
+  it('katalog i formularz wniosku podświetlają zakładkę Wnioski', async () => {
+    const { wrapper, router } = await mountHeader('/erp-portal/requests/new')
+    expect(activeTabs(wrapper).map((a) => a.attributes('href'))).toEqual(['/erp-portal/requests'])
+
+    await router.push('/erp-portal/requests/new/leave')
+    await flushPromises()
+    expect(activeTabs(wrapper).map((a) => a.attributes('href'))).toEqual(['/erp-portal/requests'])
+  })
+
   it('na Ustawieniach i Pomocy żadna zakładka nie jest aktywna (stan None)', async () => {
     const { wrapper, router } = await mountHeader('/erp-portal/settings')
     expect(activeTabs(wrapper)).toHaveLength(0)

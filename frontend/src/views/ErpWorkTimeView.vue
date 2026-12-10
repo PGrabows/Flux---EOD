@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 import {
   ERP_COLUMN_CLASS,
-  ERP_REQUEST_FORM_ROUTES,
+  erpRequestFormRoute,
   ERP_TWO_COLUMN_CLASS,
   ErpEmptyText,
   ErpErrorState,
@@ -62,7 +62,7 @@ watch(
       title="Czas pracy"
       subtitle="Ewidencja czasu pracy, wymiar i rozliczenie miesiąca."
       action-label="Zgłoś korektę"
-      :action-to="ERP_REQUEST_FORM_ROUTES['work-time-correction']"
+      :action-to="erpRequestFormRoute('work-time-correction')"
     />
 
     <ErpPageSkeleton

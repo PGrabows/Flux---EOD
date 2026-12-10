@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { SearchIcon } from '@lucide/vue'
 import { computed, useId } from 'vue'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { formatResultsRange } from '@/lib/format'
 import ListPagination from '@/shared/components/ListPagination.vue'
 import { EOD_CARD_CLASS, EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
-import { ErpEmptyText } from '../../components/ui'
+import { ErpEmptyText, ErpSearchInput } from '../../components/ui'
 import { useRequestsList } from '../composables/useRequestsList'
 import type { RequestRow } from '../types'
 import { formatRequestCount } from '../utils'
@@ -72,22 +70,12 @@ const countLabel = computed(() => formatRequestCount(total.value))
 
       <div class="flex-1" />
 
-      <div class="relative w-80 max-w-full">
-        <SearchIcon
-          class="pointer-events-none absolute top-1/2 left-[13px] size-3.5 -translate-y-1/2 text-eod-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          v-model="query"
-          type="search"
-          aria-label="Szukaj wniosków po nazwie lub numerze"
-          placeholder="Szukaj po nazwie lub numerze…"
-          autocomplete="off"
-          maxlength="100"
-          class="h-10 rounded-(--eod-radius-sm) border-eod-border bg-eod-input pr-[13px] pl-9 text-xs text-eod-foreground placeholder:text-eod-muted-foreground md:text-xs dark:bg-eod-input"
-          data-testid="requests-search"
-        />
-      </div>
+      <ErpSearchInput
+        v-model="query"
+        label="Szukaj wniosków po nazwie lub numerze"
+        placeholder="Szukaj po nazwie lub numerze…"
+        data-testid="requests-search"
+      />
 
       <div class="flex flex-wrap gap-2">
         <RequestsFiltersMenu

@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 
 import { navFeatureFlags } from '@/config/features'
+import { ERP_REQUEST_FORM_TYPES, erpRequestFormRoute } from '@/features/erp-portal'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
@@ -140,6 +141,7 @@ describe('trasy Portalu ERP', () => {
     const expected = {
       '/erp-portal/dashboard': 'ErpDashboardView',
       '/erp-portal/requests': 'ErpRequestsView',
+      '/erp-portal/requests/new': 'ErpRequestNewView',
       '/erp-portal/absences': 'ErpAbsencesView',
       '/erp-portal/work-time': 'ErpWorkTimeView',
       '/erp-portal/payroll': 'ErpPayrollView',
@@ -195,16 +197,59 @@ describe('trasy Portalu ERP', () => {
 })
 
 describe('Nowy wniosek i przewijanie', () => {
-  it('`erp-request-new` z `?type=` podświetla zakładkę Wnioski', async () => {
-    const router = await createTestRouter('/erp-portal/requests/new?type=leave')
+  it('`erp-request-new` to katalog rodzajów wniosków i podświetla zakładkę Wnioski', async () => {
+    const router = await createTestRouter('/erp-portal/requests/new')
     const route = router.currentRoute.value
     expect(route.name).toBe('erp-request-new')
     expect(route.meta.title).toBe('Nowy wniosek')
     expect(route.meta.erpTab).toBe('erp-requests')
-    expect(route.query.type).toBe('leave')
-    expect(router.resolve({ name: 'erp-request-new', query: { type: 'generic' } }).fullPath).toBe(
-      '/erp-portal/requests/new?type=generic',
+    expect(router.resolve({ name: 'erp-request-new' }).fullPath).toBe('/erp-portal/requests/new')
+  })
+
+  it('`erp-request-form` przyjmuje każdy rodzaj formularza i podświetla zakładkę Wnioski', async () => {
+    const router = await createTestRouter('/erp-portal/requests/new/leave')
+    for (const type of ERP_REQUEST_FORM_TYPES) {
+      await router.push(erpRequestFormRoute(type))
+      const route = router.currentRoute.value
+      expect(route.name, type).toBe('erp-request-form')
+      expect(route.params.type, type).toBe(type)
+      expect(route.meta.erpTab, type).toBe('erp-requests')
+      expect(route.fullPath, type).toBe(`/erp-portal/requests/new/${type}`)
+      const component = route.matched.at(-1)?.components?.default as { __name?: string }
+      expect(component.__name, type).toBe('ErpRequestFormView')
+    }
+    expect(router.resolve(erpRequestFormRoute('certificate', { variant: 'salary' })).fullPath).toBe(
+      '/erp-portal/requests/new/certificate?variant=salary',
     )
+  })
+
+  it('rodzaje formularzy to bezpieczne segmenty wzorca ścieżki (małe litery, łączniki)', () => {
+    for (const type of ERP_REQUEST_FORM_TYPES) {
+      expect(type).toMatch(/^[a-z]+(-[a-z]+)*$/)
+    }
+  })
+
+  it('formularz rozróżnia wielkość liter; końcowy ukośnik prowadzi do tego samego formularza', async () => {
+    const upper = await createTestRouter('/erp-portal/requests/new/LEAVE')
+    expect(upper.currentRoute.value.name).toBe('erp-not-found')
+
+    const slash = await createTestRouter('/erp-portal/requests/new/leave/')
+    expect(slash.currentRoute.value.name).toBe('erp-request-form')
+    expect(slash.currentRoute.value.params.type).toBe('leave')
+  })
+
+  it('nieznany rodzaj formularza trafia do not-found portalu', async () => {
+    for (const path of [
+      '/erp-portal/requests/new/xyz',
+      '/erp-portal/requests/new/generic',
+      '/erp-portal/requests/new/leave/extra',
+    ]) {
+      const router = await createTestRouter(path)
+      const route = router.currentRoute.value
+      expect(route.name, path).toBe('erp-not-found')
+      expect(route.fullPath, path).toBe(path)
+      expect(route.matched[0]?.components?.default, path).toBe(ErpPortalLayout)
+    }
   })
 
   it('wejście do portalu nie przekierowuje na „Nowy wniosek”', async () => {

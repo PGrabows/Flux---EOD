@@ -116,7 +116,7 @@ describe('ErpAbsencesView', () => {
 
     const action = wrapper.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Wniosek urlopowy')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=leave')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new/leave')
     const more = wrapper.get('[data-testid="erp-section-action"]')
     expect([more.text(), more.attributes('href')]).toEqual([
       'Zobacz wszystkie →',

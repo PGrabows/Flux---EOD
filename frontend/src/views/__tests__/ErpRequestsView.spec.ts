@@ -189,7 +189,7 @@ describe('ErpRequestsView', () => {
 
     const action = w.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Nowy wniosek')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=generic')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new')
   })
 
   it('bez wniosków pokazuje pusty stan', async () => {

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 
 import {
-  ERP_REQUEST_FORM_ROUTES,
+  ERP_REQUEST_CATALOG_ROUTE,
   ErpErrorState,
   ErpPage,
   ErpPageHeader,
@@ -32,7 +32,7 @@ function onDetails(request: RequestRow) {
       title="Wnioski"
       subtitle="Składaj wnioski i formularze oraz śledź ich status w jednym miejscu."
       action-label="Nowy wniosek"
-      :action-to="ERP_REQUEST_FORM_ROUTES.generic"
+      :action-to="ERP_REQUEST_CATALOG_ROUTE"
     />
 
     <ErpPageSkeleton

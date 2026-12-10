@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useCurrentUser } from '@/features/auth'
 import {
   ERP_COLUMN_CLASS,
-  ERP_REQUEST_FORM_ROUTES,
+  ERP_REQUEST_CATALOG_ROUTE,
   ERP_TWO_COLUMN_CLASS,
   ErpEmptyText,
   ErpErrorState,
@@ -56,7 +56,7 @@ const subtitle = computed(() =>
       :title="greeting"
       :subtitle="subtitle"
       action-label="Nowy wniosek"
-      :action-to="ERP_REQUEST_FORM_ROUTES.generic"
+      :action-to="ERP_REQUEST_CATALOG_ROUTE"
     />
 
     <ErpPageSkeleton

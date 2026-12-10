@@ -95,7 +95,7 @@ describe('ErpDashboardView', () => {
     ])
     const action = wrapper.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Nowy wniosek')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=generic')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new')
   })
 
   it('ukrywa linki do zakładek bez dostępu (Nieobecności, Czas pracy)', async () => {

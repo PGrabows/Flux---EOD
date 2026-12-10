@@ -10,12 +10,24 @@ export {
   ERP_CONTACT_STATUS_TONES,
   ERP_PENDING_REQUEST_STATUSES,
   ERP_REQUEST_CATEGORY_LABELS,
+  ERP_REQUEST_CATALOG_ROUTE,
   ERP_REQUEST_CATEGORY_TONES,
-  ERP_REQUEST_FORM_ROUTES,
   ERP_REQUEST_STATUS_LABELS,
   ERP_REQUEST_STATUS_TONES,
+  ERP_REQUESTS_ROUTE,
   ERP_WORK_TIME_STATUS_TONES,
+  erpRequestFormRoute,
 } from './constants'
+export {
+  ERP_CERTIFICATE_VARIANTS,
+  ERP_REQUEST_FORM_TYPES,
+  type ErpCertificateVariant,
+  type ErpRequestFormTypeWithVariant,
+  type ErpRequestFormVariantOf,
+  type ErpRequestFormVariants,
+  isErpRequestFormType,
+  parseRequestFormVariant,
+} from './request-form-types'
 export { erpQueryKey, type ErpQueryView } from './query'
 export * from './styles'
 export type {

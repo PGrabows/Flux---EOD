@@ -84,13 +84,13 @@ describe('ErpProfileView', () => {
         .findAll('[data-testid="erp-section-action"]')
         .map((el) => [el.text(), el.attributes('href')]),
     ).toEqual([
-      ['Zmień dane →', '/erp-portal/requests/new?type=personal-data'],
-      ['Zmień →', '/erp-portal/requests/new?type=emergency-contact'],
-      ['Dodaj →', '/erp-portal/requests/new?type=family-member'],
+      ['Zmień dane →', '/erp-portal/requests/new/personal-data'],
+      ['Zmień →', '/erp-portal/requests/new/emergency-contact'],
+      ['Dodaj →', '/erp-portal/requests/new/family-member'],
     ])
     const action = wrapper.get('[data-testid="erp-page-action"]')
     expect(action.text()).toBe('Zmień dane')
-    expect(action.attributes('href')).toBe('/erp-portal/requests/new?type=personal-data')
+    expect(action.attributes('href')).toBe('/erp-portal/requests/new/personal-data')
   })
 
   it('puste sekcje pokazują komunikaty', async () => {
