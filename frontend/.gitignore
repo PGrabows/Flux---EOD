@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Artefakty Vitest (np. raport JSON)
+.vitest/

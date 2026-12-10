@@ -2,7 +2,9 @@ import {
   createRouter,
   createWebHashHistory,
   createWebHistory,
+  type RouteComponent,
   type RouterHistory,
+  type RouterScrollBehavior,
   type RouteRecordRaw,
 } from 'vue-router'
 
@@ -16,6 +18,14 @@ import type { AppRouteName } from './types'
 const PlaceholderView = () => import('@/views/PlaceholderView.vue')
 const NotFoundView = () => import('@/views/NotFoundView.vue')
 
+// Widoki zakładek Portalu ERP (leniwie – każdy w osobnym chunku).
+const ErpDashboardView = () => import('@/views/ErpDashboardView.vue')
+const ErpRequestsView = () => import('@/views/ErpRequestsView.vue')
+const ErpAbsencesView = () => import('@/views/ErpAbsencesView.vue')
+const ErpWorkTimeView = () => import('@/views/ErpWorkTimeView.vue')
+const ErpPayrollView = () => import('@/views/ErpPayrollView.vue')
+const ErpProfileView = () => import('@/views/ErpProfileView.vue')
+
 function placeholderRoute(
   path: string,
   name: AppRouteName,
@@ -25,14 +35,18 @@ function placeholderRoute(
   return { path, name, component: PlaceholderView, meta: { title, ...meta } }
 }
 
-/** Trasa zakładki Portalu ERP – podświetla zakładkę o własnej nazwie. */
+/**
+ * Trasa zakładki Portalu ERP – podświetla zakładkę o własnej nazwie. Widok ładowany leniwie
+ * (osobny chunk na zakładkę).
+ */
 function erpTabRoute(
   path: string,
   name: AppRouteName,
   title: string,
+  component: RouteComponent,
   meta: RouteRecordRaw['meta'] = {},
 ): RouteRecordRaw {
-  return placeholderRoute(path, name, title, { erpTab: name, ...meta })
+  return { path, name, component, meta: { title, erpTab: name, ...meta } }
 }
 
 export const routes: RouteRecordRaw[] = [
@@ -52,16 +66,25 @@ export const routes: RouteRecordRaw[] = [
       // przekierowuje na pierwszą dostępną zakładkę (`meta.landing`), a bez żadnej → not-found.
       placeholderRoute('', 'erp-portal', 'Portal ERP', { landing: true }),
       // Zakładki w kolejności z Figmy (`meta.erpTab` – podświetlenie i wybór wejścia).
-      erpTabRoute('dashboard', 'erp-dashboard', 'Pulpit', { permission: 'erp:dashboard:view' }),
+      erpTabRoute('dashboard', 'erp-dashboard', 'Pulpit', ErpDashboardView, {
+        permission: 'erp:dashboard:view',
+      }),
       // TODO(RBAC): brak jednoznacznego uprawnienia dla wniosków w RBAC Matrix.
-      erpTabRoute('requests', 'erp-requests', 'Wnioski'),
-      erpTabRoute('absences', 'erp-absences', 'Nieobecności', { permission: 'erp:leave:view' }),
-      erpTabRoute('work-time', 'erp-work-time', 'Czas pracy', {
+      erpTabRoute('requests', 'erp-requests', 'Wnioski', ErpRequestsView),
+      // Nowy wniosek (`?type=` – rodzaj formularza, `ERP_REQUEST_FORM_ROUTES`); podświetla
+      // zakładkę „Wnioski”. TODO(ERP): formularze wniosków – na razie placeholder.
+      placeholderRoute('requests/new', 'erp-request-new', 'Nowy wniosek', {
+        erpTab: 'erp-requests',
+      }),
+      erpTabRoute('absences', 'erp-absences', 'Nieobecności', ErpAbsencesView, {
+        permission: 'erp:leave:view',
+      }),
+      erpTabRoute('work-time', 'erp-work-time', 'Czas pracy', ErpWorkTimeView, {
         permission: 'erp:work-hours:view',
       }),
       // TODO(RBAC): brak uprawnień dla wynagrodzeń, danych własnych i pomocy w RBAC Matrix.
-      erpTabRoute('payroll', 'erp-payroll', 'Wynagrodzenia'),
-      erpTabRoute('profile', 'erp-profile', 'Moje dane'),
+      erpTabRoute('payroll', 'erp-payroll', 'Wynagrodzenia', ErpPayrollView),
+      erpTabRoute('profile', 'erp-profile', 'Moje dane', ErpProfileView),
       // Ustawienia i Pomoc (menu użytkownika) – bez zakładki (stan „None”).
       placeholderRoute('settings', 'erp-settings', 'Ustawienia', {
         permission: 'erp:settings:manage',
@@ -148,9 +171,20 @@ export function createAppHistory(): RouterHistory {
   return isDemoMode() ? createWebHashHistory() : createWebHistory(import.meta.env.BASE_URL)
 }
 
+/**
+ * Przewijanie przy nawigacji: powrót/dalej – zapamiętana pozycja; adres z `#kotwicą` (np.
+ * „Szczegóły →” do `#ewidencja`) – element kotwicy; pozostałe – początek strony.
+ */
+export const scrollBehavior: RouterScrollBehavior = (to, _from, savedPosition) => {
+  if (savedPosition) return savedPosition
+  if (to.hash) return { el: to.hash, top: 24, behavior: 'smooth' }
+  return { top: 0 }
+}
+
 export const router = createRouter({
   history: createAppHistory(),
   routes,
+  scrollBehavior,
 })
 
 installRouteAccessGuard(router)

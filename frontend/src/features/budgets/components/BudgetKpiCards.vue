@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { formatPlCurrency } from '@/lib/format'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
 import type { BudgetTotals } from '../types'
-import { formatBudgetCount, formatBudgetCurrency } from '../utils/format'
+import { formatBudgetCount } from '../utils/format'
 
 const props = defineProps<{ totals: BudgetTotals; year: number }>()
 
@@ -29,28 +30,28 @@ const cards = computed<KpiCard[]>(() => [
   {
     id: 'limit',
     label: 'Łączny limit',
-    value: formatBudgetCurrency(props.totals.limit),
+    value: formatPlCurrency(props.totals.limit),
     description: `${formatBudgetCount(props.totals.count)} · rok ${props.year}`,
     tone: 'default',
   },
   {
     id: 'spent',
     label: 'Wydane',
-    value: formatBudgetCurrency(props.totals.spent),
+    value: formatPlCurrency(props.totals.spent),
     description: `${props.totals.spentPercent}% limitu`,
     tone: 'default',
   },
   {
     id: 'committed',
     label: 'Zaangażowane',
-    value: formatBudgetCurrency(props.totals.committed),
+    value: formatPlCurrency(props.totals.committed),
     description: 'dokumenty w obiegu',
     tone: 'default',
   },
   {
     id: 'remaining',
     label: 'Pozostało do dyspozycji',
-    value: formatBudgetCurrency(props.totals.remaining),
+    value: formatPlCurrency(props.totals.remaining),
     description: `${props.totals.remainingPercent}% limitu`,
     tone: props.totals.remaining < 0 ? 'negative' : 'primary',
   },

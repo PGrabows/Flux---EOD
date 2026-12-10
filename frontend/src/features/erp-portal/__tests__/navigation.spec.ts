@@ -29,7 +29,10 @@ describe('nawigacja Portalu ERP', () => {
     const portal = router
       .getRoutes()
       .find((record) => record.path === '/erp-portal' && !record.name)!
-    const tabRoutes = portal.children.filter((child) => child.meta?.erpTab).map((c) => c.name)
+    // Trasy zakładek podświetlają same siebie (podstrony, np. `erp-request-new`, – rodzica).
+    const tabRoutes = portal.children
+      .filter((child) => child.meta?.erpTab && child.meta.erpTab === child.name)
+      .map((c) => c.name)
 
     expect(tabRoutes).toEqual(erpNavTabs.map((tab) => tab.to.name))
   })

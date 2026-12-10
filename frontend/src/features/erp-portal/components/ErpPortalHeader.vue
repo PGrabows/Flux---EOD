@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@lucide/vue'
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 
 import { Button } from '@/components/ui/button'
-import { navFeatureFlags } from '@/config/features'
-import { canAccessTarget, type RouteAccessContext } from '@/router/routeAccess'
 import BrandMark from '@/shared/components/BrandMark.vue'
 import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
+import { useErpRouteAccess } from '../composables/useErpRouteAccess'
 import { erpNavTabs, erpUserMenuLinks } from '../navigation'
 import type { ErpNavCounters, ErpNavItem, ErpPortalUser } from '../types'
 import ErpNavTab from './ErpNavTab.vue'
@@ -26,15 +24,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{ logout: [] }>()
 
-const router = useRouter()
-
 // Widoczność wg wymagań trasy docelowej (jedno źródło: meta tras + guard UX).
-const accessContext = computed<RouteAccessContext>(() => ({
-  flags: navFeatureFlags,
-  permissions: props.permissions,
-}))
-const visible = (items: readonly ErpNavItem[]) =>
-  items.filter((item) => canAccessTarget(router, item.to, accessContext.value))
+const { canAccess } = useErpRouteAccess(() => props.permissions)
+const visible = (items: readonly ErpNavItem[]) => items.filter((item) => canAccess(item.to))
 
 const tabs = computed(() => visible(erpNavTabs))
 const menuLinks = computed(() => visible(erpUserMenuLinks))

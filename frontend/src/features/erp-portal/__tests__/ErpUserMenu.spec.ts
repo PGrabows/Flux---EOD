@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import ErpUserMenu from '../components/ErpUserMenu.vue'
 import { erpUserMenuLinks } from '../navigation'
@@ -63,8 +63,8 @@ describe('ErpUserMenu', () => {
     const { router } = await openMenu()
 
     items()[1]!.click()
-    await flushPromises()
-    expect(router.currentRoute.value.name).toBe('erp-help')
+    // Widok docelowy ładuje się leniwie (inny chunk niż widok zakładki) – czekamy na nawigację.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('erp-help'))
   })
 
   it('Wyloguj emituje logout i ma kolor destrukcyjny', async () => {

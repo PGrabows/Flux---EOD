@@ -19,13 +19,9 @@ import type {
   DocumentSubtype,
   DocumentType,
   FilterOption,
-  PaginationItem,
   SortDirection,
 } from '../types'
 import { formatAmountRange, formatFilterDateRange } from './format'
-
-/** Po ilu stronach przestajemy pokazywać wszystkie numery i wstawiamy wielokropek. */
-const MAX_PLAIN_PAGES = 7
 
 /**
  * NIP bez spacji, myślników (także półpauzy) i prefiksu VAT-UE „PL” –
@@ -213,42 +209,4 @@ export function sortDocuments(
   // Porównanie po znaczniku czasu – poprawne także dla wartości z różnymi strefami.
   const timestamps = new Map(documents.map((d) => [d, parseISO(d.modifiedAt).getTime()]))
   return [...documents].sort((a, b) => factor * (timestamps.get(a)! - timestamps.get(b)!))
-}
-
-export function getPageCount(total: number, pageSize: number): number {
-  return Math.max(1, Math.ceil(total / pageSize))
-}
-
-/** Zwraca elementy strony `page` (numerowanej od 1). */
-export function paginate<T>(items: readonly T[], page: number, pageSize: number): T[] {
-  const start = (page - 1) * pageSize
-  return items.slice(start, start + pageSize)
-}
-
-/**
- * Numery stron do wyświetlenia: przy maks. 7 stronach wszystkie, w przeciwnym razie
- * pierwsza, ostatnia i sąsiedzi bieżącej (na pierwszej/ostatniej stronie – dwie
- * kolejne/poprzednie), a w lukach `'ellipsis'`. Luka o jedną stronę jest wypełniana jej
- * numerem – wielokropek w miejscu jednego przycisku nic nie oszczędza.
- */
-export function getPaginationItems(current: number, pageCount: number): PaginationItem[] {
-  if (pageCount <= MAX_PLAIN_PAGES) {
-    return Array.from({ length: pageCount }, (_, index) => index + 1)
-  }
-
-  const pages = new Set<number>([1, pageCount, current - 1, current, current + 1])
-  if (current === 1) pages.add(3)
-  if (current === pageCount) pages.add(pageCount - 2)
-
-  const sorted = [...pages].filter((page) => page >= 1 && page <= pageCount).sort((a, b) => a - b)
-
-  const items: PaginationItem[] = []
-  let previous = 0
-  for (const page of sorted) {
-    if (page - previous === 2) items.push(previous + 1)
-    else if (page - previous > 2) items.push('ellipsis')
-    items.push(page)
-    previous = page
-  }
-  return items
 }

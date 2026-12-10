@@ -3,9 +3,15 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
 
-import type { PaginationItem } from '../types'
+import type { PaginationItem } from '@/lib/pagination'
 
+/**
+ * Pasek stron listy (lista dokumentów, lista wniosków Portalu ERP): poprzednia/następna,
+ * numery stron i wielokropki (`getPaginationItems` z `@/lib/pagination`).
+ */
 defineProps<{
+  /** Nazwa nawigacji dla czytników ekranu, np. „Paginacja listy dokumentów”. */
+  label: string
   page: number
   items: readonly PaginationItem[]
   canPrev: boolean
@@ -23,7 +29,7 @@ const baseClass =
 </script>
 
 <template>
-  <nav aria-label="Paginacja listy dokumentów">
+  <nav :aria-label="label">
     <ul class="flex items-center gap-1">
       <li>
         <Button

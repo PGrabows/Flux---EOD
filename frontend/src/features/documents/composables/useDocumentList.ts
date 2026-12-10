@@ -1,5 +1,7 @@
 import { computed, type MaybeRefOrGetter, ref, toValue, watch } from 'vue'
 
+import { getPageCount, getPaginationItems, paginate } from '@/lib/pagination'
+
 import { copyFilterCriteria, createEmptyFilterCriteria, DOCUMENTS_PAGE_SIZE } from '../constants'
 import { documentFilterCriteriaSchema } from '../schemas'
 import type {
@@ -11,9 +13,6 @@ import type {
 import {
   buildActiveFilterChips,
   filterDocuments,
-  getPageCount,
-  getPaginationItems,
-  paginate,
   removeChipFromCriteria,
   sortDocuments,
 } from '../utils/documentList'

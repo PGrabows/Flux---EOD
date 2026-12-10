@@ -1,24 +1,9 @@
 import { format, parseISO } from 'date-fns'
 import { pl } from 'date-fns/locale'
 
-import { formatPlAmount, NBSP, pluralizePl } from '@/lib/format'
+import { NBSP, pluralizePl } from '@/lib/format'
 
-/** Minus typograficzny (U+2212) – jak w Figmie dla ujemnych kwot budżetu. */
-const MINUS = '\u2212'
 const EN_DASH = '\u2013'
-
-/**
- * Kwota budżetu zawsze z dwoma miejscami po przecinku: „120 000,00”, „−1 340,00”.
- * W odróżnieniu od kwot w dokumentach nie obcina zer (zestawienia finansowe).
- */
-export function formatBudgetAmount(amount: number): string {
-  return formatPlAmount(amount, { fixedFraction: true, minusSign: MINUS })
-}
-
-/** „300 000,00 PLN”. */
-export function formatBudgetCurrency(amount: number, currency = 'PLN'): string {
-  return `${formatBudgetAmount(amount)}${NBSP}${currency}`
-}
 
 /** Poniżej tej kwoty skrót „tys.” zaokrągliłby się do zera. */
 const MIN_THOUSANDS_AMOUNT = 50
@@ -44,11 +29,6 @@ export function formatBudgetPeriod(startIso: string, endIso: string): string {
   const sameYear = start.getFullYear() === end.getFullYear()
   const startText = format(start, sameYear ? 'd MMM' : 'd MMM yyyy', { locale: pl })
   return `${startText} ${EN_DASH} ${format(end, 'd MMM yyyy', { locale: pl })}`
-}
-
-/** „18 lis 2026”. */
-export function formatBudgetDate(iso: string): string {
-  return format(parseISO(iso), 'd MMM yyyy', { locale: pl })
 }
 
 const MONTH_LABELS = [

@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createMemoryHistory, createRouter, type RouteMeta } from 'vue-router'
+import {
+  createMemoryHistory,
+  createRouter,
+  type RouteLocationNormalized,
+  type RouteMeta,
+} from 'vue-router'
 
 import { navFeatureFlags } from '@/config/features'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
-import { routes } from '@/router'
+import { routes, scrollBehavior } from '@/router'
 import {
   canAccessRoute,
   canAccessTarget,
@@ -130,6 +135,29 @@ describe('trasy Portalu ERP', () => {
     }
   })
 
+  it('zakładki portalu mają własne, leniwie ładowane widoki (nie PlaceholderView)', async () => {
+    const router = await createTestRouter()
+    const expected = {
+      '/erp-portal/dashboard': 'ErpDashboardView',
+      '/erp-portal/requests': 'ErpRequestsView',
+      '/erp-portal/absences': 'ErpAbsencesView',
+      '/erp-portal/work-time': 'ErpWorkTimeView',
+      '/erp-portal/payroll': 'ErpPayrollView',
+      '/erp-portal/profile': 'ErpProfileView',
+    }
+    for (const [path, viewName] of Object.entries(expected)) {
+      await router.push(path)
+      const record = router.currentRoute.value.matched.at(-1)
+      const component = record?.components?.default as { __name?: string } | undefined
+      expect(component?.__name, path).toBe(viewName)
+      // Rekord trasy przechowuje funkcję importu – widok jest w osobnym chunku.
+      const raw = routes
+        .find((r) => r.path === '/erp-portal')
+        ?.children?.find((child) => `/erp-portal/${child.path}` === path)
+      expect(typeof raw?.component, path).toBe('function')
+    }
+  })
+
   it('layout portalu jest ładowany leniwie (osobny chunk)', () => {
     const portal = routes.find((record) => record.path === '/erp-portal')
     expect(typeof portal?.component).toBe('function')
@@ -163,6 +191,40 @@ describe('trasy Portalu ERP', () => {
     }
     await router.push('/erp-portal/requests')
     expect(router.currentRoute.value.name).toBe('erp-requests')
+  })
+})
+
+describe('Nowy wniosek i przewijanie', () => {
+  it('`erp-request-new` z `?type=` podświetla zakładkę Wnioski', async () => {
+    const router = await createTestRouter('/erp-portal/requests/new?type=leave')
+    const route = router.currentRoute.value
+    expect(route.name).toBe('erp-request-new')
+    expect(route.meta.title).toBe('Nowy wniosek')
+    expect(route.meta.erpTab).toBe('erp-requests')
+    expect(route.query.type).toBe('leave')
+    expect(router.resolve({ name: 'erp-request-new', query: { type: 'generic' } }).fullPath).toBe(
+      '/erp-portal/requests/new?type=generic',
+    )
+  })
+
+  it('wejście do portalu nie przekierowuje na „Nowy wniosek”', async () => {
+    const router = await createTestRouter('/erp-portal')
+    expect(router.currentRoute.value.name).toBe('erp-dashboard')
+  })
+
+  it('scrollBehavior: zapamiętana pozycja → kotwica → początek strony', async () => {
+    const router = await createTestRouter('/erp-portal/work-time')
+    // `resolve` zwraca lokalizację o tym samym kształcie co znormalizowana (name może być null).
+    const at = (path: string) => router.resolve(path) as RouteLocationNormalized
+    const from = router.currentRoute.value
+    const saved = { left: 0, top: 480 }
+    expect(scrollBehavior(at('/erp-portal/work-time#ewidencja'), from, saved)).toEqual(saved)
+    expect(scrollBehavior(at('/erp-portal/work-time#ewidencja'), from, null)).toEqual({
+      el: '#ewidencja',
+      top: 24,
+      behavior: 'smooth',
+    })
+    expect(scrollBehavior(at('/erp-portal/payroll'), from, null)).toEqual({ top: 0 })
   })
 })
 

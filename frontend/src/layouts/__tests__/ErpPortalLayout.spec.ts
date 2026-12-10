@@ -1,3 +1,4 @@
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,7 +24,12 @@ afterEach(() => {
 
 async function mountLayout(path = '/erp-portal') {
   const router = await createTestRouter(path)
-  wrapper = mount(ErpPortalLayout, { global: { plugins: [router] }, attachTo: document.body })
+  // Widoki zakładek (np. Pulpit) pobierają dane przez TanStack Query.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  wrapper = mount(ErpPortalLayout, {
+    global: { plugins: [router, [VueQueryPlugin, { queryClient }]] },
+    attachTo: document.body,
+  })
   await flushPromises()
   return { wrapper, router }
 }
@@ -34,7 +40,7 @@ describe('ErpPortalLayout', () => {
 
     expect(wrapper.find('[data-slot="sidebar"]').exists()).toBe(false)
     expect(wrapper.find('nav[aria-label="Portal ERP"]').exists()).toBe(true)
-    expect(wrapper.get('h1').text()).toBe('Pulpit')
+    expect(wrapper.get('h1').text()).toBe('Dzień dobry, Jan')
     expect(wrapper.get('a[aria-current="page"]').attributes('href')).toBe('/erp-portal/dashboard')
   })
 

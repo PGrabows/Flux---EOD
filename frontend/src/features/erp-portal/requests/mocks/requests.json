@@ -1,0 +1,510 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "requests": [
+    {
+      "id": "req-00412",
+      "number": "WNI-2026-00412",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "awaiting-approval",
+      "subject": {
+        "kind": "period",
+        "from": "2026-12-03",
+        "to": "2026-12-09",
+        "workdays": 5
+      },
+      "updatedAt": "2026-11-10T08:41:00"
+    },
+    {
+      "id": "req-00231",
+      "number": "KAD-2026-00231",
+      "title": "Zmiana danych osobowych",
+      "category": "personal-data",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Adres zamieszkania",
+        "detail": "2 pola do zmiany"
+      },
+      "updatedAt": "2026-11-06T14:20:00"
+    },
+    {
+      "id": "req-00238",
+      "number": "KAD-2026-00238",
+      "title": "Powiadomienie osoby bliskiej",
+      "category": "hr",
+      "status": "draft",
+      "subject": {
+        "kind": "text",
+        "title": "Kontakt awaryjny",
+        "detail": "1 osoba"
+      },
+      "updatedAt": "2026-11-05T09:05:00"
+    },
+    {
+      "id": "req-00057",
+      "number": "BHP-2026-00057",
+      "title": "Alert BHP – śliska podłoga",
+      "category": "bhp",
+      "status": "in-progress",
+      "subject": {
+        "kind": "text",
+        "title": "Hala B",
+        "detail": "Priorytet wysoki"
+      },
+      "updatedAt": "2026-11-03T11:37:00"
+    },
+    {
+      "id": "req-00019",
+      "number": "IDEA-2026-00019",
+      "title": "IdeaBox – usprawnienie zamówień",
+      "category": "ideabox",
+      "status": "rejected",
+      "subject": {
+        "kind": "text",
+        "title": "Zamówienia wewn.",
+        "detail": "Nowy pomysł"
+      },
+      "updatedAt": "2026-10-29T16:12:00"
+    },
+    {
+      "id": "req-kad-00222",
+      "number": "KAD-2026-00222",
+      "title": "Zaświadczenie o zatrudnieniu",
+      "category": "hr",
+      "status": "in-progress",
+      "subject": {
+        "kind": "text",
+        "title": "Do banku",
+        "detail": "1 egzemplarz"
+      },
+      "updatedAt": "2026-10-16T13:02:00"
+    },
+    {
+      "id": "req-kad-00219",
+      "number": "KAD-2026-00219",
+      "title": "Zmiana rachunku bankowego",
+      "category": "personal-data",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Rachunek do wypłat",
+        "detail": "1 pole do zmiany"
+      },
+      "updatedAt": "2026-10-09T08:57:00"
+    },
+    {
+      "id": "req-wni-00397",
+      "number": "WNI-2026-00397",
+      "title": "Urlop na żądanie",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-10-06",
+        "to": "2026-10-06",
+        "workdays": 1
+      },
+      "updatedAt": "2026-10-06T07:15:00"
+    },
+    {
+      "id": "req-bhp-00052",
+      "number": "BHP-2026-00052",
+      "title": "Wymiana środków ochrony",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Rękawice robocze",
+        "detail": "Magazyn główny"
+      },
+      "updatedAt": "2026-10-01T15:44:00"
+    },
+    {
+      "id": "req-wni-00394",
+      "number": "WNI-2026-00394",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "rejected",
+      "subject": {
+        "kind": "period",
+        "from": "2026-10-19",
+        "to": "2026-10-23",
+        "workdays": 5
+      },
+      "updatedAt": "2026-09-22T11:20:00"
+    },
+    {
+      "id": "req-idea-00017",
+      "number": "IDEA-2026-00017",
+      "title": "IdeaBox – parking rowerowy",
+      "category": "ideabox",
+      "status": "in-progress",
+      "subject": {
+        "kind": "text",
+        "title": "Infrastruktura",
+        "detail": "Nowy pomysł"
+      },
+      "updatedAt": "2026-09-16T09:33:00"
+    },
+    {
+      "id": "req-kad-00216",
+      "number": "KAD-2026-00216",
+      "title": "Praca zdalna okazjonalna",
+      "category": "hr",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Praca z domu",
+        "detail": "2 dni w miesiącu"
+      },
+      "updatedAt": "2026-09-09T14:08:00"
+    },
+    {
+      "id": "req-wni-00391",
+      "number": "WNI-2026-00391",
+      "title": "Opieka nad dzieckiem",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-09-07",
+        "to": "2026-09-08",
+        "workdays": 2
+      },
+      "updatedAt": "2026-09-01T12:46:00"
+    },
+    {
+      "id": "req-bhp-00049",
+      "number": "BHP-2026-00049",
+      "title": "Badania okresowe",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Medycyna pracy",
+        "detail": "Skierowanie"
+      },
+      "updatedAt": "2026-08-27T16:30:00"
+    },
+    {
+      "id": "req-kad-00213",
+      "number": "KAD-2026-00213",
+      "title": "Zmiana nazwiska",
+      "category": "personal-data",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Dane podstawowe",
+        "detail": "3 pola do zmiany"
+      },
+      "updatedAt": "2026-08-18T07:58:00"
+    },
+    {
+      "id": "req-kad-00210",
+      "number": "KAD-2026-00210",
+      "title": "Wniosek o szkolenie",
+      "category": "hr",
+      "status": "rejected",
+      "subject": {
+        "kind": "text",
+        "title": "Kurs Excel – zaawansowany",
+        "detail": "16 godzin"
+      },
+      "updatedAt": "2026-08-11T10:15:00"
+    },
+    {
+      "id": "req-wni-00388",
+      "number": "WNI-2026-00388",
+      "title": "Urlop okolicznościowy",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-08-10",
+        "to": "2026-08-11",
+        "workdays": 2
+      },
+      "updatedAt": "2026-08-05T13:02:00"
+    },
+    {
+      "id": "req-bhp-00046",
+      "number": "BHP-2026-00046",
+      "title": "Alert BHP – uszkodzony regał",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Magazyn A",
+        "detail": "Priorytet średni"
+      },
+      "updatedAt": "2026-07-28T08:57:00"
+    },
+    {
+      "id": "req-idea-00016",
+      "number": "IDEA-2026-00016",
+      "title": "IdeaBox – cyfrowy obieg faktur",
+      "category": "ideabox",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Księgowość",
+        "detail": "Wdrożony"
+      },
+      "updatedAt": "2026-07-21T15:44:00"
+    },
+    {
+      "id": "req-wni-00385",
+      "number": "WNI-2026-00385",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "rejected",
+      "subject": {
+        "kind": "period",
+        "from": "2026-07-31",
+        "to": "2026-08-04",
+        "workdays": 3
+      },
+      "updatedAt": "2026-07-10T11:20:00"
+    },
+    {
+      "id": "req-kad-00207",
+      "number": "KAD-2026-00207",
+      "title": "Zgłoszenie członka rodziny",
+      "category": "hr",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Ubezpieczenie zdrowotne",
+        "detail": "1 osoba"
+      },
+      "updatedAt": "2026-07-03T09:33:00"
+    },
+    {
+      "id": "req-kad-00204",
+      "number": "KAD-2026-00204",
+      "title": "Zmiana adresu korespondencyjnego",
+      "category": "personal-data",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Adres do korespondencji",
+        "detail": "4 pola do zmiany"
+      },
+      "updatedAt": "2026-06-26T14:08:00"
+    },
+    {
+      "id": "req-bhp-00043",
+      "number": "BHP-2026-00043",
+      "title": "Zgłoszenie zdarzenia wypadkowego",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Hala B",
+        "detail": "Bez obrażeń"
+      },
+      "updatedAt": "2026-06-18T12:46:00"
+    },
+    {
+      "id": "req-wni-00382",
+      "number": "WNI-2026-00382",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-07-14",
+        "to": "2026-07-23",
+        "workdays": 8
+      },
+      "updatedAt": "2026-06-11T16:30:00"
+    },
+    {
+      "id": "req-kad-00201",
+      "number": "KAD-2026-00201",
+      "title": "Dofinansowanie okularów",
+      "category": "hr",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Praca przy monitorze",
+        "detail": "Refundacja"
+      },
+      "updatedAt": "2026-06-05T07:58:00"
+    },
+    {
+      "id": "req-idea-00015",
+      "number": "IDEA-2026-00015",
+      "title": "IdeaBox – wspólny kalendarz sal",
+      "category": "ideabox",
+      "status": "rejected",
+      "subject": {
+        "kind": "text",
+        "title": "Biuro",
+        "detail": "Nowy pomysł"
+      },
+      "updatedAt": "2026-05-27T10:15:00"
+    },
+    {
+      "id": "req-wni-00379",
+      "number": "WNI-2026-00379",
+      "title": "Urlop bezpłatny",
+      "category": "leave",
+      "status": "rejected",
+      "subject": {
+        "kind": "period",
+        "from": "2026-05-20",
+        "to": "2026-05-20",
+        "workdays": 1
+      },
+      "updatedAt": "2026-05-19T13:02:00"
+    },
+    {
+      "id": "req-kad-00198",
+      "number": "KAD-2026-00198",
+      "title": "Zmiana numeru telefonu",
+      "category": "personal-data",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Dane kontaktowe",
+        "detail": "1 pole do zmiany"
+      },
+      "updatedAt": "2026-05-12T08:57:00"
+    },
+    {
+      "id": "req-kad-00195",
+      "number": "KAD-2026-00195",
+      "title": "Zaświadczenie o zarobkach",
+      "category": "hr",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Do urzędu",
+        "detail": "1 egzemplarz"
+      },
+      "updatedAt": "2026-05-06T15:44:00"
+    },
+    {
+      "id": "req-bhp-00040",
+      "number": "BHP-2026-00040",
+      "title": "Alert BHP – brak oznakowania",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Wyjście ewakuacyjne",
+        "detail": "Priorytet wysoki"
+      },
+      "updatedAt": "2026-05-01T11:20:00"
+    },
+    {
+      "id": "req-wni-00376",
+      "number": "WNI-2026-00376",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "rejected",
+      "subject": {
+        "kind": "period",
+        "from": "2026-05-04",
+        "to": "2026-05-07",
+        "workdays": 4
+      },
+      "updatedAt": "2026-04-23T09:33:00"
+    },
+    {
+      "id": "req-kad-00192",
+      "number": "KAD-2026-00192",
+      "title": "Karta sportowa",
+      "category": "hr",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Benefity",
+        "detail": "Od następnego miesiąca"
+      },
+      "updatedAt": "2026-04-16T14:08:00"
+    },
+    {
+      "id": "req-idea-00014",
+      "number": "IDEA-2026-00014",
+      "title": "IdeaBox – szkolenia wewnętrzne",
+      "category": "ideabox",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Rozwój",
+        "detail": "Nowy pomysł"
+      },
+      "updatedAt": "2026-04-07T12:46:00"
+    },
+    {
+      "id": "req-kad-00189",
+      "number": "KAD-2026-00189",
+      "title": "Zmiana danych osobowych",
+      "category": "personal-data",
+      "status": "rejected",
+      "subject": {
+        "kind": "text",
+        "title": "Adres zamieszkania",
+        "detail": "1 pole do zmiany"
+      },
+      "updatedAt": "2026-04-01T16:30:00"
+    },
+    {
+      "id": "req-bhp-00037",
+      "number": "BHP-2026-00037",
+      "title": "Szkolenie BHP okresowe",
+      "category": "bhp",
+      "status": "approved",
+      "subject": {
+        "kind": "text",
+        "title": "Szkolenie stanowiskowe",
+        "detail": "8 godzin"
+      },
+      "updatedAt": "2026-03-25T07:58:00"
+    },
+    {
+      "id": "req-wni-00373",
+      "number": "WNI-2026-00373",
+      "title": "Opieka nad dzieckiem",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-03-23",
+        "to": "2026-03-23",
+        "workdays": 1
+      },
+      "updatedAt": "2026-03-17T10:15:00"
+    },
+    {
+      "id": "req-kad-00186",
+      "number": "KAD-2026-00186",
+      "title": "Zmiana wymiaru etatu",
+      "category": "hr",
+      "status": "rejected",
+      "subject": {
+        "kind": "text",
+        "title": "Umowa o pracę",
+        "detail": "7/8 etatu"
+      },
+      "updatedAt": "2026-03-11T13:02:00"
+    },
+    {
+      "id": "req-wni-00370",
+      "number": "WNI-2026-00370",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "approved",
+      "subject": {
+        "kind": "period",
+        "from": "2026-03-16",
+        "to": "2026-03-18",
+        "workdays": 3
+      },
+      "updatedAt": "2026-03-04T08:57:00"
+    }
+  ]
+}

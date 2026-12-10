@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { formatPlMoney } from '@/lib/format'
+
 import { BUDGET_LIST_COLUMNS } from '../styles'
 import type { BudgetListRow } from '../types'
-import { formatBudgetAmount } from '../utils/format'
 import BudgetStatusBadge from './BudgetStatusBadge.vue'
 import BudgetUsageProgress from './BudgetUsageProgress.vue'
 
@@ -28,13 +29,13 @@ defineProps<{ budget: BudgetListRow }>()
       <span class="truncate text-xs leading-4 text-eod-muted-foreground">{{ budget.code }}</span>
     </div>
     <span :class="BUDGET_LIST_COLUMNS.limit">
-      <span class="sr-only">Limit: </span>{{ formatBudgetAmount(budget.limit) }}
+      <span class="sr-only">Limit: </span>{{ formatPlMoney(budget.limit) }}
     </span>
     <span :class="BUDGET_LIST_COLUMNS.committed">
-      <span class="sr-only">Zaangażowane: </span>{{ formatBudgetAmount(budget.committed) }}
+      <span class="sr-only">Zaangażowane: </span>{{ formatPlMoney(budget.committed) }}
     </span>
     <span :class="BUDGET_LIST_COLUMNS.spent">
-      <span class="sr-only">Wydane: </span>{{ formatBudgetAmount(budget.spent) }}
+      <span class="sr-only">Wydane: </span>{{ formatPlMoney(budget.spent) }}
     </span>
     <span
       :class="[
@@ -44,7 +45,7 @@ defineProps<{ budget: BudgetListRow }>()
       ]"
       data-testid="budget-remaining"
     >
-      <span class="sr-only">Pozostało: </span>{{ formatBudgetAmount(budget.remaining) }}
+      <span class="sr-only">Pozostało: </span>{{ formatPlMoney(budget.remaining) }}
     </span>
     <div :class="BUDGET_LIST_COLUMNS.usage">
       <BudgetUsageProgress

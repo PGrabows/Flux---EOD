@@ -45,7 +45,8 @@ export function resolveLandingTarget(
 ): { name: AppRouteName } | undefined {
   const siblings = landing.matched.at(-2)?.children ?? []
   for (const record of siblings) {
-    if (typeof record.name !== 'string' || !record.meta?.erpTab) continue
+    // Tylko trasy zakładek (`erpTab` = własna nazwa) – nie podstrony typu „Nowy wniosek”.
+    if (typeof record.name !== 'string' || record.meta?.erpTab !== record.name) continue
     const target = { name: record.name as AppRouteName }
     if (canAccessRoute(router.resolve(target), ctx)) return target
   }

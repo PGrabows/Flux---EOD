@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
+import { formatPlCurrency, formatPlDate } from '@/lib/format'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
 import { BUDGET_CARD_TITLE_CLASS } from '../styles'
@@ -11,7 +12,6 @@ import {
   getBudgetUsageStatus,
   getUsageBarSegments,
 } from '../utils/budget'
-import { formatBudgetCurrency, formatBudgetDate } from '../utils/format'
 import BudgetStatusBadge from './BudgetStatusBadge.vue'
 
 const props = defineProps<{ budget: BudgetDetails }>()
@@ -24,8 +24,8 @@ const segments = computed(() => getUsageBarSegments(props.budget))
 const barLabel = computed(
   () =>
     `Wykorzystano ${getBudgetUsagePercent(props.budget)}% limitu: wydane ` +
-    `${formatBudgetCurrency(props.budget.spent)}, zaangażowane ` +
-    `${formatBudgetCurrency(props.budget.committed)}.`,
+    `${formatPlCurrency(props.budget.spent)}, zaangażowane ` +
+    `${formatPlCurrency(props.budget.committed)}.`,
 )
 
 type LegendTone = 'default' | 'primary' | 'negative'
@@ -86,7 +86,7 @@ const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
       <div class="flex flex-col gap-1">
         <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Wykorzystanie budżetu</h2>
         <p class="text-xs leading-4 text-eod-muted-foreground">
-          Stan na {{ formatBudgetDate(budget.asOf) }}
+          Stan na {{ formatPlDate(budget.asOf) }}
         </p>
       </div>
       <BudgetStatusBadge :status="status" />
@@ -125,7 +125,7 @@ const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
           :class="['text-base leading-5 font-semibold tabular-nums', VALUE_TONE_CLASSES[item.tone]]"
           :data-testid="`usage-legend-${item.id}`"
         >
-          {{ formatBudgetCurrency(item.value) }}
+          {{ formatPlCurrency(item.value) }}
         </dd>
       </div>
     </dl>

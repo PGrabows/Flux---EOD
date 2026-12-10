@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
+import { formatPlCurrency, formatPlMoney } from '@/lib/format'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
 import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { PurchaseOrder } from '../types'
-import { formatBudgetAmount, formatBudgetCurrency } from '../utils/format'
 
 defineProps<{ orders: readonly PurchaseOrder[] }>()
 
@@ -30,11 +30,11 @@ const titleId = useId()
             {{ order.code }}
           </span>
           <span class="text-xs leading-4 text-eod-muted-foreground tabular-nums">
-            pozostało {{ formatBudgetAmount(order.remaining) }}
+            pozostało {{ formatPlMoney(order.remaining) }}
           </span>
         </div>
         <span class="shrink-0 text-[13px] leading-4 font-semibold text-eod-foreground tabular-nums">
-          {{ formatBudgetCurrency(order.amount) }}
+          {{ formatPlCurrency(order.amount) }}
         </span>
       </li>
     </ul>
