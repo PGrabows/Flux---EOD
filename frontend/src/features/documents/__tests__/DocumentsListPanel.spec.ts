@@ -1,4 +1,4 @@
-import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
@@ -15,6 +15,7 @@ let wrapper: PanelWrapper | undefined
 function mountPanel(documents: DocumentListItem[], attach = false): PanelWrapper {
   wrapper = mount(DocumentsListPanel, {
     props: { documents },
+    global: { stubs: { RouterLink: RouterLinkStub } },
     // Panel filtrów renderuje się w portalu – testy UI potrzebują prawdziwego dokumentu.
     ...(attach ? { attachTo: document.body } : {}),
   })
@@ -79,7 +80,7 @@ describe('DocumentsListPanel', () => {
     expect(w.get('button[aria-label="Następna strona"]').attributes('disabled')).toBeDefined()
   })
 
-  it('wiersz pokazuje dane dokumentu i emituje details', async () => {
+  it('wiersz pokazuje dane dokumentu i link do szczegółów', async () => {
     const document = makeDocument({
       id: 'doc-00184',
       title: 'Umowa o świadczenie usług – Nexora',
@@ -95,8 +96,12 @@ describe('DocumentsListPanel', () => {
     expect(row.get('time').attributes('datetime')).toBe('2026-10-28T14:32:00')
     expect(row.text()).toContain('W akceptacji')
 
-    await row.get('button[aria-label="Szczegóły dokumentu DOC-2026-00184"]').trigger('click')
-    expect(w.emitted('details')).toEqual([['doc-00184']])
+    const link = row.getComponent(RouterLinkStub)
+    expect(link.attributes('aria-label')).toBe('Szczegóły dokumentu DOC-2026-00184')
+    expect(link.props('to')).toEqual({
+      name: 'document-details',
+      params: { id: 'doc-00184' },
+    })
   })
 
   it('przełącza kierunek sortowania z nagłówka kolumny', async () => {

@@ -31,5 +31,6 @@ storage/
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
+qodana.yaml
 
 *.log

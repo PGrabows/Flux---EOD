@@ -16,8 +16,6 @@ import DocumentsPagination from './DocumentsPagination.vue'
 
 const props = defineProps<{ documents: readonly DocumentListItem[] }>()
 
-const emit = defineEmits<{ details: [id: string] }>()
-
 const titleId = useId()
 
 const list = useDocumentList(() => props.documents)
@@ -99,12 +97,7 @@ const {
             @toggle-sort="list.toggleSortDirection"
           />
           <ul class="flex flex-col gap-2" aria-label="Dokumenty">
-            <DocumentRow
-              v-for="document in pageItems"
-              :key="document.id"
-              :document="document"
-              @details="emit('details', $event)"
-            />
+            <DocumentRow v-for="document in pageItems" :key="document.id" :document="document" />
           </ul>
         </div>
       </div>

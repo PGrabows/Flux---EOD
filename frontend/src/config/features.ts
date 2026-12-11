@@ -1,10 +1,8 @@
 /**
  * Flagi funkcji aplikacji – wspólne źródło dla routera i nawigacji.
  *
- * Docelowy wzorzec (Faza 2): trasy są rejestrowane zawsze, z `meta.feature`
- * i/lub `meta.permission`, a wyłączone funkcje obsługuje guard UX routera
- * (np. przekierowanie na not-found). Na razie trasa `/budgets` jest jeszcze
- * rejestrowana warunkowo na podstawie flagi.
+ * Trasy są rejestrowane zawsze, z `meta.feature` i/lub `meta.permission`; wyłączoną
+ * funkcję obsługuje guard UX routera (`@/router/access`) – renderuje „Nie znaleziono”.
  */
 export interface NavFeatureFlags {
   budgets: boolean

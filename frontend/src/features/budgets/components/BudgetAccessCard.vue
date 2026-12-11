@@ -4,7 +4,9 @@ import { useId } from 'vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { getInitials } from '@/lib/utils'
 
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import { BUDGET_ACCESS_ROLE_LABELS } from '../constants'
 import type { BudgetAccessEntry } from '../types'
 
@@ -14,7 +16,7 @@ const titleId = useId()
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
     <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Dostęp do szczegółów</h2>
     <ul class="flex flex-col gap-3">
       <li
@@ -24,7 +26,7 @@ const titleId = useId()
       >
         <Avatar class="size-8 shrink-0" aria-hidden="true">
           <AvatarFallback
-            class="bg-eod-primary-soft text-[11px] leading-[14px] font-semibold text-eod-primary"
+            class="bg-eod-primary-soft text-[11px] leading-[14px] font-semibold text-eod-primary-text"
           >
             {{ getInitials(person.name) }}
           </AvatarFallback>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { fetchDocuments } from '../api/documents'
 import { createEmptyFilterCriteria } from '../constants'
 import type { DocumentFilterCriteria, DocumentFilters } from '../types'
 import {
@@ -63,6 +64,16 @@ function criteria(overrides: Partial<DocumentFilterCriteria> = {}): DocumentFilt
 }
 
 describe('filterDocuments', () => {
+  it('na danych demo podtyp „Faktura kosztowa” zwraca dokładnie doc-00183', async () => {
+    const all = await fetchDocuments()
+    const ids = (subtype: 'cost' | 'vat') =>
+      filterDocuments(all, { ...noFilters, type: 'invoice', subtype }).map((item) => item.id)
+
+    expect(ids('cost')).toEqual(['doc-00183'])
+    expect(ids('vat')).not.toContain('doc-00183')
+    expect(ids('vat').length).toBeGreaterThan(0)
+  })
+
   it('bez kryteriów zwraca wszystkie dokumenty', () => {
     expect(filterDocuments(documents, noFilters)).toEqual(documents)
   })
@@ -259,6 +270,7 @@ describe('countByStatus / getRecipientOptions / getSubtypeOptions', () => {
     expect(getSubtypeOptions(null)).toEqual([])
     expect(getSubtypeOptions('invoice')).toEqual([
       { value: 'vat', label: 'VAT' },
+      { value: 'cost', label: 'Faktura kosztowa' },
       { value: 'correction', label: 'Korygująca' },
       { value: 'proforma', label: 'Proforma' },
     ])

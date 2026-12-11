@@ -17,8 +17,8 @@
       "department": "Zarząd"
     },
     "contractor": {
-      "name": "Nexora sp. z o.o.",
-      "nip": "5213456781"
+      "name": "Nexora Sp. z o.o.",
+      "nip": "5213456789"
     },
     "value": {
       "amount": 48000,
@@ -30,24 +30,24 @@
     "title": "Faktura FV/10/2026/0457",
     "number": "DOC-2026-00183",
     "type": "invoice",
-    "subtype": "vat",
+    "subtype": "cost",
     "author": {
       "name": "Piotr Nowak",
       "department": "Księgowość"
     },
-    "modifiedAt": "2026-10-27T09:15:00",
-    "registeredAt": "2026-10-26",
+    "modifiedAt": "2026-10-28T08:52:00",
+    "registeredAt": "2026-10-27",
     "status": "in-approval",
     "recipient": {
-      "name": "Agnieszka Pawlak",
-      "department": "Finanse"
+      "name": "Michał Zawadzki",
+      "department": "Dział IT"
     },
     "contractor": {
-      "name": "Nexora sp. z o.o.",
-      "nip": "5213456781"
+      "name": "Nexora Sp. z o.o.",
+      "nip": "5213456789"
     },
     "value": {
-      "amount": 12300,
+      "amount": 22693.5,
       "currency": "PLN"
     }
   },

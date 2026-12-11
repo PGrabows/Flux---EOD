@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { BudgetDetails } from '../types'
 import { formatBudgetPeriod } from '../utils/format'
 
@@ -18,7 +20,7 @@ const items = computed(() => [
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
     <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Informacje</h2>
     <dl class="flex flex-col gap-3.5">
       <div v-for="item in items" :key="item.label" class="flex flex-col gap-1">

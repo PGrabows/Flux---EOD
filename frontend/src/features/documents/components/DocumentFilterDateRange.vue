@@ -4,7 +4,12 @@ import { computed, useId } from 'vue'
 
 import { Input } from '@/components/ui/input'
 
-import { EOD_FILTER_ERROR_CLASS, EOD_FILTER_FIELD_CLASS, EOD_FILTER_LABEL_CLASS } from '../styles'
+import {
+  DATE_PICKER_INDICATOR_CLASS,
+  EOD_FILTER_ERROR_CLASS,
+  EOD_FILTER_FIELD_CLASS,
+  EOD_FILTER_LABEL_CLASS,
+} from '../styles'
 
 const props = defineProps<{
   /** `YYYY-MM-DD` albo surowy (niepoprawny) wpis – walidację robi rodzic. */
@@ -49,13 +54,6 @@ function onUpdate(key: 'from' | 'to', value: string | number) {
   if (key === 'from') emit('update:from', String(value))
   else emit('update:to', String(value))
 }
-
-/**
- * Natywny wskaźnik Chromium jest niewidoczny, ale rozciągnięty na całe pole – klik w dowolne
- * miejsce otwiera picker, a widoczna pozostaje tylko ikona lucide.
- */
-const pickerIndicatorClass =
-  '[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0'
 </script>
 
 <template>
@@ -65,7 +63,7 @@ const pickerIndicatorClass =
       <div v-for="field in fields" :key="field.key" class="relative min-w-0 flex-1">
         <!-- z-10: ikona nad polem (pole jest pozycjonowane względem wskaźnika pickera). -->
         <CalendarIcon
-          class="pointer-events-none absolute top-1/2 left-[13px] z-10 size-3.5 -translate-y-1/2 text-eod-primary"
+          class="pointer-events-none absolute top-1/2 left-[13px] z-10 size-3.5 -translate-y-1/2 text-eod-primary-text"
           aria-hidden="true"
         />
         <Input
@@ -76,7 +74,7 @@ const pickerIndicatorClass =
           :max="field.max"
           :aria-invalid="error ? 'true' : undefined"
           :aria-describedby="error ? errorId : undefined"
-          :class="[EOD_FILTER_FIELD_CLASS, 'relative pl-8', pickerIndicatorClass]"
+          :class="[EOD_FILTER_FIELD_CLASS, 'relative pl-8', DATE_PICKER_INDICATOR_CLASS]"
           @update:model-value="(value) => onUpdate(field.key, value)"
         />
       </div>

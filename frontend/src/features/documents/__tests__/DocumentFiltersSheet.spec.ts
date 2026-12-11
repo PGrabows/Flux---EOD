@@ -123,6 +123,7 @@ describe('DocumentFiltersSheet', () => {
     expect(Array.from(subtype.options).map((o) => o.text.trim())).toEqual([
       'Wszystkie podtypy',
       'VAT',
+      'Faktura kosztowa',
       'Korygująca',
       'Proforma',
     ])

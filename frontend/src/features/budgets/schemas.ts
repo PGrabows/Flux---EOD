@@ -25,6 +25,14 @@ export const budgetDocumentSchema = z.object({
   contractor: z.string().min(1).max(200),
   grossAmount: amountSchema,
   status: budgetDocumentStatusSchema,
+  /**
+   * Id dokumentu w EOD (`doc-00183`), gdy wiersz odpowiada dokumentowi z listy – UI linkuje
+   * wtedy do jego szczegółów. `null` – dokument spoza EOD (np. zaksięgowany wprost w ERP).
+   */
+  documentId: z
+    .string()
+    .regex(/^doc-\d{5}$/)
+    .nullable(),
 })
 
 /** Rola osoby z dostępem do szczegółów budżetu (etykiety składa UI). */

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
+import ThemeToggle from '@/shared/components/ThemeToggle.vue'
 
 const { open, isMobile } = useSidebar()
 
@@ -28,7 +29,8 @@ const triggerLabel = computed(() => {
         FLUXIS EOD
       </span>
     </div>
-    <!-- W Figmie w tym miejscu jest przełącznik motywu – pominięty w tym zakresie. -->
+    <!-- Przełącznik motywu – w tym miejscu zgodnie z Figmą. -->
+    <ThemeToggle class="size-7 text-sidebar-muted-foreground" />
     <SidebarTrigger
       class="text-sidebar-muted-foreground"
       :aria-label="triggerLabel"

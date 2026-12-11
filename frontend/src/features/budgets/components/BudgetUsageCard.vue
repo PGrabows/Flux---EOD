@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import committedDotUrl from '../assets/legend-dot-committed.svg'
-import remainingDotUrl from '../assets/legend-dot-remaining.svg'
-import spentDotUrl from '../assets/legend-dot-spent.svg'
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { BudgetDetails } from '../types'
 import {
   getBudgetRemaining,
@@ -34,25 +33,40 @@ type LegendTone = 'default' | 'primary' | 'negative'
 interface LegendItem {
   id: string
   label: string
-  /** Kropka legendy – SVG z Figmy (8×8); `null` – pozycja bez kropki (Limit). */
+  /**
+   * Klasy koloru kropki legendy (8×8, kolory jak segmenty paska – tokeny EOD, więc działają
+   * w obu motywach); `null` – pozycja bez kropki (Limit).
+   */
   dot: string | null
   value: number
   tone: LegendTone
 }
 
+/**
+ * Tor paska (= kropka „Pozostało”). W Dark obramowanie (biel 10%) ginie na panelu, więc tor
+ * dostaje ciemniejszy stopień szarości, odróżnialny od tła karty i od wypełnień.
+ */
+const USAGE_TRACK_CLASS = 'bg-eod-border dark:bg-eod-disabled'
+
 const legend = computed<LegendItem[]>(() => [
-  { id: 'spent', label: 'Wydane', dot: spentDotUrl, value: props.budget.spent, tone: 'default' },
+  {
+    id: 'spent',
+    label: 'Wydane',
+    dot: 'bg-eod-primary',
+    value: props.budget.spent,
+    tone: 'default',
+  },
   {
     id: 'committed',
     label: 'Zaangażowane',
-    dot: committedDotUrl,
+    dot: 'bg-eod-primary-muted',
     value: props.budget.committed,
     tone: 'default',
   },
   {
     id: 'remaining',
     label: 'Pozostało do dyspozycji',
-    dot: remainingDotUrl,
+    dot: USAGE_TRACK_CLASS,
     value: remaining.value,
     tone: remaining.value < 0 ? 'negative' : 'primary',
   },
@@ -61,13 +75,13 @@ const legend = computed<LegendItem[]>(() => [
 
 const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
   default: 'text-eod-foreground',
-  primary: 'text-eod-primary',
+  primary: 'text-eod-primary-text',
   negative: 'text-eod-status-rejected-foreground',
 }
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-6']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-6']">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex flex-col gap-1">
         <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Wykorzystanie budżetu</h2>
@@ -81,7 +95,7 @@ const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
     <div
       role="img"
       :aria-label="barLabel"
-      class="flex h-3.5 w-full overflow-hidden rounded-[7px] bg-eod-border"
+      :class="['flex h-3.5 w-full overflow-hidden rounded-[7px]', USAGE_TRACK_CLASS]"
     >
       <div
         class="h-full bg-eod-primary"
@@ -100,7 +114,11 @@ const VALUE_TONE_CLASSES: Record<LegendTone, string> = {
         <dt
           class="flex items-center gap-1.5 text-xs leading-4 font-medium text-eod-muted-foreground"
         >
-          <img v-if="item.dot" :src="item.dot" width="8" height="8" alt="" class="shrink-0" />
+          <span
+            v-if="item.dot"
+            :class="['size-2 shrink-0 rounded-full', item.dot]"
+            aria-hidden="true"
+          />
           {{ item.label }}
         </dt>
         <dd

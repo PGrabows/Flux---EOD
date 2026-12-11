@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { RouteMeta } from 'vue-router'
 
 import { navFeatureFlags } from '@/config/features'
 
 import AppLayout from '@/layouts/AppLayout.vue'
 import { routes } from '@/router'
+import { canAccessRoute, type RouteAccessContext } from '@/router/access'
 import { createTestRouter } from '@/test/router'
 
 describe('router', () => {
@@ -25,6 +27,8 @@ describe('router', () => {
     const expected = {
       '/dashboard': 'Pulpit',
       '/documents': 'Dokumenty',
+      '/documents/new': 'Nowy dokument',
+      '/documents/doc-00183': 'Szczegóły dokumentu',
       '/budgets': 'Budżety',
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
       '/my-center': 'Moje centrum',
@@ -38,6 +42,13 @@ describe('router', () => {
       expect(resolved.meta.title).toBe(title)
       expect(resolved.matched[0]?.components?.default).toBe(AppLayout)
     }
+  })
+
+  it('rejestruje szczegóły dokumentu z parametrem id', async () => {
+    const router = await createTestRouter('/documents/doc-00183?tab=history')
+    expect(router.currentRoute.value.name).toBe('document-details')
+    expect(router.currentRoute.value.params.id).toBe('doc-00183')
+    expect(router.currentRoute.value.query.tab).toBe('history')
   })
 
   it('nieznany adres trafia do not-found', async () => {
@@ -72,25 +83,77 @@ describe('router', () => {
   })
 })
 
-describe('router przy wyłączonej fladze budgets', () => {
-  it('trasy budżetów trafiają do not-found', async () => {
-    vi.resetModules()
-    vi.doMock('@/config/features', () => ({ navFeatureFlags: { budgets: false } }))
-    try {
-      const { routes: gatedRoutes } = await import('@/router')
-      const { createMemoryHistory, createRouter } = await import('vue-router')
-      const router = createRouter({ history: createMemoryHistory(), routes: gatedRoutes })
+describe('guard dostępu do tras (UX)', () => {
+  const allowAll = (): RouteAccessContext => ({
+    flags: { budgets: true },
+    permissions: ['documents:view'],
+  })
 
-      for (const path of ['/budgets', '/budgets/FIN-2026-01']) {
-        await router.push(path)
-        expect(router.currentRoute.value.name, path).toBe('not-found')
-      }
-      expect(router.hasRoute('budgets')).toBe(false)
-      expect(router.hasRoute('budget-details')).toBe(false)
-    } finally {
-      vi.doUnmock('@/config/features')
-      vi.resetModules()
+  it('przy wyłączonej fladze budgets trasy budżetów renderują not-found bez zmiany adresu', async () => {
+    const router = await createTestRouter('/dashboard', () => ({
+      ...allowAll(),
+      flags: { budgets: false },
+    }))
+    for (const path of ['/budgets', '/budgets/FIN-2026-01?x=1']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe('not-found')
+      expect(router.currentRoute.value.fullPath, path).toBe(path)
     }
+    // Trasy są rejestrowane zawsze – o dostępie decyduje guard.
+    expect(router.hasRoute('budgets')).toBe(true)
+    expect(router.hasRoute('budget-details')).toBe(true)
+  })
+
+  it('bez documents:view lista i szczegóły dokumentu renderują not-found', async () => {
+    const router = await createTestRouter('/dashboard', () => ({ ...allowAll(), permissions: [] }))
+    for (const path of ['/documents', '/documents/doc-00183?tab=history#top']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).toBe('not-found')
+      expect(router.currentRoute.value.fullPath, path).toBe(path)
+    }
+    await router.push('/my-center')
+    expect(router.currentRoute.value.name).toBe('my-center')
+  })
+
+  it('/documents/new wymaga documents:upload (inaczej not-found bez zmiany adresu)', async () => {
+    const router = await createTestRouter('/dashboard', allowAll)
+    await router.push('/documents/new')
+    expect(router.currentRoute.value.name).toBe('not-found')
+    expect(router.currentRoute.value.fullPath).toBe('/documents/new')
+
+    const uploader = await createTestRouter('/documents/new', () => ({
+      ...allowAll(),
+      permissions: ['documents:view', 'documents:upload'],
+    }))
+    expect(uploader.currentRoute.value.name).toBe('document-new')
+  })
+
+  it('z uprawnieniem i flagą przepuszcza trasy', async () => {
+    const router = await createTestRouter('/documents/doc-00183', allowAll)
+    expect(router.currentRoute.value.name).toBe('document-details')
+    await router.push('/budgets/FIN-2026-01')
+    expect(router.currentRoute.value.name).toBe('budget-details')
+  })
+
+  it('canAccessRoute sprawdza wszystkie dopasowane rekordy', () => {
+    const route = (meta: RouteMeta[]) => ({ matched: meta.map((m) => ({ meta: m })) }) as never
+    const ctx = allowAll()
+    expect(
+      canAccessRoute(route([{ requiresAuth: true }, { permission: 'documents:view' }]), ctx),
+    ).toBe(true)
+    expect(canAccessRoute(route([{ permission: 'audit:view' }, {}]), ctx)).toBe(false)
+    expect(
+      canAccessRoute(route([{}, { feature: 'budgets' }]), { ...ctx, flags: { budgets: false } }),
+    ).toBe(false)
+  })
+
+  it('domyślny kontekst (mock użytkownika) przepuszcza dokumenty i budżety', async () => {
+    const router = await createTestRouter('/documents')
+    expect(router.currentRoute.value.name).toBe('documents')
+    await router.push('/documents/new')
+    expect(router.currentRoute.value.name).toBe('document-new')
+    await router.push('/budgets')
+    expect(router.currentRoute.value.name).toBe('budgets')
   })
 })
 

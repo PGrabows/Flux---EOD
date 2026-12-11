@@ -18,6 +18,7 @@ import type {
   DocumentStatus,
   FilterOption,
 } from '../types'
+import { parseAmount } from '../utils/amount'
 import {
   countByStatus,
   filterDocuments,
@@ -40,18 +41,6 @@ const ERROR_SECTIONS: Record<string, keyof DocumentFilterDraftErrors> = {
   valueMin: 'value',
   valueMax: 'value',
   value: 'value',
-}
-
-/**
- * Kwota z pola liczbowego. Puste pole → `null` (brak granicy). Tekst, który nie jest liczbą
- * skończoną (np. „abc”, „1e400”), zwraca `NaN`/`Infinity` – walidacja pokaże błąd, zamiast
- * po cichu zgubić wpis. Wartości ujemne są przepuszczane z tego samego powodu.
- */
-export function parseAmount(raw: string | number): number | null {
-  if (typeof raw === 'number') return raw
-  const trimmed = raw.trim().replace(',', '.')
-  if (trimmed === '') return null
-  return Number(trimmed)
 }
 
 /** Data z pola: puste → `null`, inaczej surowy tekst (walidowany schematem). */

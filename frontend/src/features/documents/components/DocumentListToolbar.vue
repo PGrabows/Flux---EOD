@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 import type { SortDirection } from '../types'
 import { formatDocumentCount } from '../utils/format'
-import { EOD_OUTLINE_BUTTON_CLASS } from '../styles'
 
 const props = defineProps<{
   /** `id` nagłówka panelu – wskazywany przez `aria-labelledby` sekcji. */
@@ -69,7 +69,7 @@ const menuLabelClass = 'text-[11px] font-semibold text-eod-muted-foreground'
         aria-label="Szukaj dokumentów po nazwie lub numerze"
         placeholder="Szukaj po nazwie lub numerze…"
         autocomplete="off"
-        class="h-10 rounded-(--eod-radius-sm) border-eod-border bg-eod-input pr-[13px] pl-9 text-xs text-eod-foreground placeholder:text-eod-muted-foreground md:text-xs"
+        class="h-10 rounded-(--eod-radius-sm) border-eod-border bg-eod-input pr-[13px] pl-9 text-xs text-eod-foreground placeholder:text-eod-muted-foreground md:text-xs dark:bg-eod-input"
       />
     </div>
 
@@ -82,7 +82,7 @@ const menuLabelClass = 'text-[11px] font-semibold text-eod-muted-foreground'
     <DropdownMenu>
       <DropdownMenuTrigger as-child>
         <Button variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS">
-          <ArrowUpDownIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+          <ArrowUpDownIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
           Sortuj: Data modyfikacji
           <ChevronDownIcon class="size-3.5 text-eod-muted-foreground" aria-hidden="true" />
         </Button>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { BudgetDetails } from '../types'
 import { getMonthlyBars } from '../utils/budget'
 import {
@@ -19,7 +21,7 @@ const bars = computed(() => getMonthlyBars(props.budget))
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-4 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-4 p-5']">
     <div class="flex flex-col gap-1">
       <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Wydatki miesięczne {{ budget.year }}</h2>
       <p class="text-xs leading-4 text-eod-muted-foreground">
@@ -49,6 +51,10 @@ const bars = computed(() => getMonthlyBars(props.budget))
           >
             {{ formatThousands(bar.amount) }}
           </span>
+          <!--
+            Słupek bieżącego miesiąca ma kolor --eod-primary-muted; w Dark jest on jaśniejszy od
+            --eod-primary, więc odróżnia się od pozostałych słupków i od tła panelu bez obrysu.
+          -->
           <span
             :class="[
               'w-7 shrink-0 rounded-md',
@@ -61,7 +67,7 @@ const bars = computed(() => getMonthlyBars(props.budget))
           <span
             :class="[
               'text-[11px] leading-[14px]',
-              bar.isCurrent ? 'font-semibold text-eod-primary' : 'text-eod-muted-foreground',
+              bar.isCurrent ? 'font-semibold text-eod-primary-text' : 'text-eod-muted-foreground',
             ]"
             aria-hidden="true"
           >

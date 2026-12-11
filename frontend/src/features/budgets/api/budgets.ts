@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
-import { isAxiosError } from 'axios'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+
+import { shouldRetryQuery } from '@/api/retry'
 
 import rawBudgets from '../mocks/budgets.json'
 import { budgetCodeSchema, budgetDataSchema } from '../schemas'
@@ -60,24 +61,11 @@ export async function fetchBudgetDetails(code: string): Promise<BudgetDetails | 
   return loadBudgetData().budgets.find((budget) => budget.code === normalized) ?? null
 }
 
-const MAX_RETRIES = 3
-
-/**
- * Ponawiamy tylko błędy przejściowe: brak odpowiedzi (sieć) i 5xx – do 3 prób. Błędów 4xx
- * oraz błędów walidacji danych (np. ZodError) nie ponawiamy – nie znikną same.
- */
-export function shouldRetryBudgetQuery(failureCount: number, error: unknown): boolean {
-  if (!isAxiosError(error)) return false
-  const status = error.response?.status
-  if (status !== undefined && status < 500) return false
-  return failureCount < MAX_RETRIES
-}
-
 export function useBudgetsQuery(year: MaybeRefOrGetter<number>) {
   return useQuery({
     queryKey: computed(() => budgetsQueryKey(toValue(year))),
     queryFn: () => fetchBudgets({ year: toValue(year) }),
-    retry: shouldRetryBudgetQuery,
+    retry: shouldRetryQuery,
   })
 }
 
@@ -85,6 +73,6 @@ export function useBudgetDetailsQuery(code: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => budgetDetailsQueryKey(normalizeBudgetCode(toValue(code)))),
     queryFn: () => fetchBudgetDetails(toValue(code)),
-    retry: shouldRetryBudgetQuery,
+    retry: shouldRetryQuery,
   })
 }

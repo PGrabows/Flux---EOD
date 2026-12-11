@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
-import { BUDGET_CARD_CLASS, BUDGET_CARD_TITLE_CLASS } from '../styles'
+import { EOD_CARD_CLASS } from '@/shared/styles/eod'
+
+import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { PurchaseOrder } from '../types'
 import { formatBudgetAmount, formatBudgetCurrency } from '../utils/format'
 
@@ -11,7 +13,7 @@ const titleId = useId()
 </script>
 
 <template>
-  <section :aria-labelledby="titleId" :class="[BUDGET_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
+  <section :aria-labelledby="titleId" :class="[EOD_CARD_CLASS, 'flex flex-col gap-3.5 p-5']">
     <h2 :id="titleId" :class="BUDGET_CARD_TITLE_CLASS">Powiązane zamówienia PO</h2>
     <p v-if="orders.length === 0" class="text-xs leading-4 text-eod-muted-foreground">
       Brak zamówień powiązanych z tym budżetem.

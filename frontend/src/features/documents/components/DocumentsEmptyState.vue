@@ -2,8 +2,7 @@
 import { SearchXIcon, XIcon } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
-
-import { EOD_OUTLINE_BUTTON_CLASS } from '../styles'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
 defineProps<{
   title: string
@@ -34,7 +33,7 @@ const emit = defineEmits<{ clear: [] }>()
       :class="EOD_OUTLINE_BUTTON_CLASS"
       @click="emit('clear')"
     >
-      <XIcon class="size-3.5 text-eod-primary" aria-hidden="true" />
+      <XIcon class="size-3.5 text-eod-primary-text" aria-hidden="true" />
       Wyczyść filtry
     </Button>
   </div>

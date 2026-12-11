@@ -18,7 +18,10 @@ afterEach(() => {
 async function mountSidebar(path = '/dashboard', defaultOpen = true) {
   const router = await createTestRouter(path)
   const Harness = defineComponent(
-    () => () => h(SidebarProvider, { defaultOpen }, () => h(AppSidebar, { user })),
+    () => () =>
+      h(SidebarProvider, { defaultOpen }, () =>
+        h(AppSidebar, { user, permissions: ['documents:view'] }),
+      ),
   )
   wrapper = mount(Harness, { global: { plugins: [router] }, attachTo: document.body })
   await flushPromises()
@@ -34,6 +37,13 @@ function navLinks(w: ReturnType<typeof mount>) {
 }
 
 describe('AppSidebar', () => {
+  it('udostępnia przełącznik motywu w nagłówku', async () => {
+    const { wrapper } = await mountSidebar()
+    const toggle = wrapper.get('[data-slot="sidebar-header"] button[aria-label="Zmień motyw"]')
+
+    expect(toggle.classes()).toContain('text-sidebar-muted-foreground')
+  })
+
   it('renderuje linki nawigacji w kolejności z Figmy', async () => {
     const { wrapper } = await mountSidebar()
     const links = navLinks(wrapper)

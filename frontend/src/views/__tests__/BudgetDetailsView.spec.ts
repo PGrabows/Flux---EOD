@@ -49,6 +49,9 @@ describe('BudgetDetailsView', () => {
     expect(text(w.get('[data-testid="usage-legend-limit"]').text())).toBe('120 000,00 PLN')
     expect(w.findAll('[data-testid="monthly-bar"]')).toHaveLength(11)
     expect(w.findAll('[data-testid="budget-document-row"]')).toHaveLength(4)
+    // Tylko dokument z EOD linkuje do szczegółów; pozostałe są bez linku.
+    const links = w.findAll('[data-testid="budget-document-link"]')
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/documents/doc-00183'])
     expect(w.findAll('[data-testid="purchase-order-row"]')).toHaveLength(2)
     expect(w.text()).toContain('Anna Kowalska')
     expect(w.text()).toContain('W normie')

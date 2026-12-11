@@ -1,23 +1,18 @@
 <script setup lang="ts">
 import { CircleAlertIcon, PlusIcon } from '@lucide/vue'
-import { toast } from 'vue-sonner'
+import { computed } from 'vue'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useCurrentUser } from '@/features/auth'
 import { DocumentsListPanel, useDocumentsQuery } from '@/features/documents'
-import { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/features/documents/styles'
+import { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
 
 const { data, isPending, isError, refetch } = useDocumentsQuery()
 
-// TODO: formularz dodawania dokumentu – osobne zadanie.
-function onAddDocument() {
-  toast.info('Dodawanie dokumentów będzie dostępne wkrótce.')
-}
-
-// TODO: przejście do widoku szczegółów (np. trasa `/documents/:id`) – osobne zadanie.
-function onDetails() {
-  toast.info('Szczegóły dokumentu będą dostępne wkrótce.')
-}
+/** Tylko UX – rejestrację autoryzuje serwer. */
+const { user } = useCurrentUser()
+const canUpload = computed(() => user.value.permissions.includes('documents:upload'))
 </script>
 
 <template>
@@ -29,9 +24,11 @@ function onDetails() {
           Przeglądaj, wyszukuj i zarządzaj dokumentami w obiegu akceptacji.
         </p>
       </div>
-      <Button :class="EOD_PRIMARY_BUTTON_CLASS" @click="onAddDocument">
-        <PlusIcon class="size-3.5" :stroke-width="1.75" aria-hidden="true" />
-        Dodaj dokument
+      <Button v-if="canUpload" as-child :class="EOD_PRIMARY_BUTTON_CLASS">
+        <RouterLink :to="{ name: 'document-new' }">
+          <PlusIcon class="size-3.5" :stroke-width="1.75" aria-hidden="true" />
+          Dodaj dokument
+        </RouterLink>
       </Button>
     </div>
 
@@ -62,6 +59,6 @@ function onDetails() {
       </Button>
     </section>
 
-    <DocumentsListPanel v-else :documents="data ?? []" @details="onDetails" />
+    <DocumentsListPanel v-else :documents="data ?? []" />
   </div>
 </template>

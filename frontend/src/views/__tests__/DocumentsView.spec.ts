@@ -1,26 +1,51 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { documentListSchema } from '@/features/documents/schemas'
+import { createTestRouter } from '@/test/router'
 import DocumentsView from '@/views/DocumentsView.vue'
 
 vi.mock('vue-sonner', () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 }))
 
+/** Nadpisanie uprawnień mocka użytkownika (null – domyślne uprawnienia SysAdmina). */
+const permissionsOverride = vi.hoisted(() => ({ value: null as string[] | null }))
+
+vi.mock('@/features/auth/composables/useCurrentUser', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/auth/composables/useCurrentUser')>()
+  return {
+    useCurrentUser: () => {
+      const { user } = actual.useCurrentUser()
+      return {
+        user: computed(() =>
+          permissionsOverride.value
+            ? { ...user.value, permissions: permissionsOverride.value }
+            : user.value,
+        ),
+      }
+    },
+  }
+})
+
 let wrapper: ReturnType<typeof mount> | undefined
 
 let queryClient: QueryClient
 
-function mountView() {
+async function mountView() {
+  const router = await createTestRouter('/documents')
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  wrapper = mount(DocumentsView, { global: { plugins: [[VueQueryPlugin, { queryClient }]] } })
+  wrapper = mount(DocumentsView, {
+    global: { plugins: [router, [VueQueryPlugin, { queryClient }]] },
+  })
   return wrapper
 }
 
 afterEach(() => {
+  permissionsOverride.value = null
   wrapper?.unmount()
   wrapper = undefined
   vi.restoreAllMocks()
@@ -29,7 +54,7 @@ afterEach(() => {
 
 describe('DocumentsView', () => {
   it('pokazuje szkielet podczas wczytywania, a potem listę dokumentów', async () => {
-    const w = mountView()
+    const w = await mountView()
 
     expect(w.find('[data-testid="documents-loading"]').attributes('aria-busy')).toBe('true')
     await flushPromises()
@@ -40,17 +65,32 @@ describe('DocumentsView', () => {
     expect(w.findAll('[data-testid="document-row"]')).toHaveLength(5)
   })
 
-  it('„Dodaj dokument” i „Szczegóły” pokazują informację o niedostępnej akcji', async () => {
-    const w = mountView()
+  it('„Dodaj dokument” jest linkiem do formularza nowego dokumentu', async () => {
+    const w = await mountView()
     await flushPromises()
 
-    const add = w.findAll('button').find((button) => button.text() === 'Dodaj dokument')
-    await add!.trigger('click')
-    expect(toast.info).toHaveBeenLastCalledWith('Dodawanie dokumentów będzie dostępne wkrótce.')
-    await w.get('[data-testid="document-row"] button').trigger('click')
+    const add = w.findAll('a').find((link) => link.text() === 'Dodaj dokument')
+    expect(add?.attributes('href')).toBe('/documents/new')
+    expect(w.findAll('button').some((button) => button.text() === 'Dodaj dokument')).toBe(false)
+  })
 
-    expect(toast.info).toHaveBeenCalledTimes(2)
-    expect(toast.info).toHaveBeenLastCalledWith('Szczegóły dokumentu będą dostępne wkrótce.')
+  it('bez documents:upload nie pokazuje „Dodaj dokument”', async () => {
+    permissionsOverride.value = ['documents:view']
+    const w = await mountView()
+    await flushPromises()
+
+    expect(w.text()).not.toContain('Dodaj dokument')
+  })
+
+  it('„Szczegóły” w wierszu prowadzi do widoku szczegółów dokumentu', async () => {
+    const w = await mountView()
+    await flushPromises()
+
+    const link = w.get('[data-testid="document-row"] a[aria-label^="Szczegóły dokumentu"]')
+    expect(link.text()).toBe('Szczegóły')
+    expect(link.attributes('aria-label')).toBe('Szczegóły dokumentu DOC-2026-00184')
+    expect(link.attributes('href')).toBe('/documents/doc-00184')
+    expect(toast.info).not.toHaveBeenCalled()
   })
 
   it('przy błędzie pokazuje komunikat i pozwala ponowić', async () => {
@@ -58,7 +98,7 @@ describe('DocumentsView', () => {
     vi.spyOn(documentListSchema, 'parse').mockImplementationOnce(() => {
       throw new Error('boom')
     })
-    const w = mountView()
+    const w = await mountView()
     await flushPromises()
 
     expect(w.get('[role="alert"]').text()).toContain('Nie udało się wczytać dokumentów.')
@@ -72,7 +112,7 @@ describe('DocumentsView', () => {
   })
 
   it('błąd odświeżenia nie chowa już wczytanej listy', async () => {
-    const w = mountView()
+    const w = await mountView()
     await flushPromises()
 
     vi.spyOn(documentListSchema, 'parse').mockImplementationOnce(() => {
