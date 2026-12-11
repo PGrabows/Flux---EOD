@@ -15,24 +15,36 @@ export interface ErpRequestFormComponentProps {
 export interface ErpRequestFormDefinition {
   label: string
   /** Brak – formularz jeszcze niedostępny (widok pokazuje komunikat „wkrótce”). */
-  component?: () => Promise<Component>
+  component?: () => Promise<{ default: Component }>
 }
 
 /**
- * Rejestr formularzy wniosków – `Record` wymusza wpis dla każdego rodzaju. Nowy formularz:
- * `component: () => import('./components/LeaveRequestForm.vue')` (osobny chunk).
- * TODO(ERP): formularze wniosków – dostarczy osobne zadanie.
+ * Rejestr formularzy wniosków – `Record` wymusza wpis dla każdego rodzaju. Formularz to
+ * katalog `request-forms/<rodzaj>/` z komponentem ładowanym leniwie (osobny chunk), np.
+ * `component: () => import('./leave/LeaveRequestForm.vue')`. Komponent renderuje całą stronę
+ * przez `ErpRequestFormLayout` (nagłówek z akcjami, sekcje, panel boczny); rodzaje bez
+ * komponentu – komunikat „wkrótce” w `ErpRequestFormView`.
+ * TODO(ERP): pozostałe formularze wniosków (urlop na żądanie/okolicznościowy, kadrowe, korekta).
  */
 export const ERP_REQUEST_FORMS: Record<ErpRequestFormType, ErpRequestFormDefinition> = {
-  leave: { label: 'Wniosek urlopowy' },
+  leave: {
+    label: 'Wniosek urlopowy',
+    component: () => import('./leave/LeaveRequestForm.vue'),
+  },
   'on-demand-leave': { label: 'Urlop na żądanie' },
   'special-leave': { label: 'Urlop okolicznościowy' },
-  'personal-data': { label: 'Zmiana danych osobowych' },
+  'personal-data': {
+    label: 'Zmiana danych osobowych',
+    component: () => import('./personal-data/PersonalDataRequestForm.vue'),
+  },
   'emergency-contact': { label: 'Powiadomienie osoby bliskiej' },
   'family-member': { label: 'Rejestracja członka rodziny' },
   certificate: { label: 'Zaświadczenie' },
-  'bhp-alert': { label: 'Alert BHP' },
-  ideabox: { label: 'IdeaBox' },
+  'bhp-alert': {
+    label: 'Alert BHP',
+    component: () => import('./bhp-alert/BhpAlertRequestForm.vue'),
+  },
+  ideabox: { label: 'IdeaBox', component: () => import('./ideabox/IdeaBoxRequestForm.vue') },
   'work-time-correction': { label: 'Korekta czasu pracy' },
 }
 

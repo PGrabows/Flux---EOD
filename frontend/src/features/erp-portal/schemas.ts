@@ -76,6 +76,19 @@ export const ERP_DATE_RANGE_ERROR = {
   path: ['to'],
 }
 
+/**
+ * Dzień (lub kilka dni) ustawowo wolny, np. Boże Narodzenie 25–26 gru. Wspólne dane demo:
+ * `mocks/holidays.json` (Nieobecności – kalendarz, formularz urlopu – liczba dni roboczych).
+ */
+export const erpHolidaySchema = z
+  .object({
+    id: erpIdSchema,
+    name: z.string().min(1).max(100),
+    from: erpIsoDateSchema,
+    to: erpIsoDateSchema,
+  })
+  .refine(isErpDateRangeValid, ERP_DATE_RANGE_ERROR)
+
 /* ── Wnioski ── */
 
 /** Status wniosku/nieobecności (etykiety: `ERP_REQUEST_STATUS_LABELS`). */
@@ -163,6 +176,7 @@ export type ErpRequestStatus = z.infer<typeof erpRequestStatusSchema>
 export type ErpRequestCategory = z.infer<typeof erpRequestCategorySchema>
 export type ErpAbsenceType = z.infer<typeof erpAbsenceTypeSchema>
 export type ErpLeaveBalance = z.infer<typeof erpLeaveBalanceSchema>
+export type ErpHoliday = z.infer<typeof erpHolidaySchema>
 export type ErpWorkTimeStatus = z.infer<typeof erpWorkTimeStatusSchema>
 export type ErpContactStatus = z.infer<typeof erpContactStatusSchema>
 export type ErpWorkDay = z.infer<typeof erpWorkDaySchema>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/vue-query'
 
 import { shouldRetryQuery } from '@/api/retry'
 
+import rawHolidays from '../mocks/holidays.json'
 import { erpQueryKey } from '../query'
 import rawAbsences from './mocks/absences.json'
 import { absencesDataSchema } from './schemas'
@@ -17,7 +18,8 @@ export const erpAbsencesQueryKey = erpQueryKey('absences')
  * Saldo urlopu liczy serwer (kadry); zakres danych wynika z uprawnień sprawdzanych na serwerze.
  */
 export async function fetchErpAbsences(): Promise<AbsencesData> {
-  return absencesDataSchema.parse(rawAbsences)
+  // Dni ustawowo wolne – wspólne dane demo z formularzem urlopu (`../mocks/holidays.json`).
+  return absencesDataSchema.parse({ ...rawAbsences, holidays: rawHolidays })
 }
 
 export function useErpAbsencesQuery() {

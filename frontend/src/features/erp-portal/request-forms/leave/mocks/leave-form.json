@@ -1,0 +1,22 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "balance": {
+    "year": 2026,
+    "availableDays": 14
+  },
+  "leaveTypes": [
+    { "id": "annual", "label": "Urlop wypoczynkowy" },
+    { "id": "childcare", "label": "Opieka nad dzieckiem" },
+    { "id": "unpaid", "label": "Urlop bezpłatny" }
+  ],
+  "substitutes": [
+    { "id": "emp-00517", "label": "Piotr Nowak", "department": "Finanse" },
+    { "id": "emp-00544", "label": "Katarzyna Wiśniewska", "department": "Finanse" },
+    { "id": "emp-00391", "label": "Marek Zieliński", "department": "Księgowość" }
+  ],
+  "approver": { "id": "emp-00105", "label": "Anna Kowalska", "department": "Finanse" },
+  "approvalSteps": [
+    { "actor": "Anna Kowalska", "role": "przełożony", "description": "akceptacja, ok. 1 dzień" },
+    { "actor": "Dział kadr", "role": "potwierdzenie", "description": "ok. 1 dzień" }
+  ]
+}

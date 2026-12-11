@@ -2,7 +2,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import rawAbsences from '@/features/erp-portal/absences/mocks/absences.json'
+import { fetchErpAbsences } from '@/features/erp-portal/absences/api'
 import { absencesDataSchema } from '@/features/erp-portal/absences/schemas'
 import { createTestRouter } from '@/test/router'
 import ErpAbsencesView from '@/views/ErpAbsencesView.vue'
@@ -110,7 +110,7 @@ describe('ErpAbsencesView', () => {
     expect(calendar.get('[data-kind="holiday"]').text()).toContain('Nowy Rok')
   })
 
-  it('linki prowadzą do wniosków (formularz urlopowy – TODO)', async () => {
+  it('linki prowadzą do formularza urlopowego i listy wniosków', async () => {
     const wrapper = await mountView()
     await flushPromises()
 
@@ -125,7 +125,7 @@ describe('ErpAbsencesView', () => {
   })
 
   it('puste listy pokazują komunikaty', async () => {
-    const data = absencesDataSchema.parse(rawAbsences)
+    const data = await fetchErpAbsences()
     vi.spyOn(absencesDataSchema, 'parse').mockReturnValueOnce({
       ...data,
       absences: [],

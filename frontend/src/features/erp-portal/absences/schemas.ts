@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   ERP_DATE_RANGE_ERROR,
   erpAbsenceTypeSchema,
+  erpHolidaySchema,
   erpIdSchema,
   erpIsoDateSchema,
   erpIsoDateTimeSchema,
@@ -29,16 +30,6 @@ export const absenceSchema = z
   })
   .refine(isErpDateRangeValid, ERP_DATE_RANGE_ERROR)
 
-/** Dzień (lub kilka dni) ustawowo wolny, np. Boże Narodzenie 25–26 gru. */
-export const absenceHolidaySchema = z
-  .object({
-    id: erpIdSchema,
-    name: z.string().min(1).max(100),
-    from: erpIsoDateSchema,
-    to: erpIsoDateSchema,
-  })
-  .refine(isErpDateRangeValid, ERP_DATE_RANGE_ERROR)
-
 export const absencesDataSchema = z.object({
   /** Chwila serwera – względem niej podział na zaplanowane i historię oraz „dziś” w kalendarzu. */
   asOf: erpIsoDateTimeSchema,
@@ -52,5 +43,5 @@ export const absencesDataSchema = z.object({
       }),
   }),
   absences: z.array(absenceSchema).max(200),
-  holidays: z.array(absenceHolidaySchema).max(100),
+  holidays: z.array(erpHolidaySchema).max(100),
 })

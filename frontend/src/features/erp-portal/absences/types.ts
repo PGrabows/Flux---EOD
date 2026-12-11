@@ -1,11 +1,13 @@
 import type { z } from 'zod'
 
+import type { ErpHoliday } from '../schemas'
 import type { ErpKpiItem, ErpListEntry } from '../types'
-import type { absenceHolidaySchema, absenceSchema, absencesDataSchema } from './schemas'
+import type { absenceSchema, absencesDataSchema } from './schemas'
 
 export type AbsencesData = z.infer<typeof absencesDataSchema>
 export type Absence = z.infer<typeof absenceSchema>
-export type AbsenceHoliday = z.infer<typeof absenceHolidaySchema>
+/** Dzień (lub kilka dni) ustawowo wolny – wspólny typ portalu. */
+export type AbsenceHoliday = ErpHoliday
 
 /**
  * Rodzaj dnia w kalendarzu (kolejność ważności): `holiday` – dzień ustawowo wolny,

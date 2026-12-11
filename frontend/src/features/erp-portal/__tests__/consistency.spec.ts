@@ -7,6 +7,13 @@ import { selectRecentRequests } from '../dashboard/utils'
 import { fetchErpPayroll } from '../payroll/api'
 import { getLastPayslip, getYearPayouts } from '../payroll/utils'
 import { fetchErpProfile } from '../profile/api'
+import rawEmployee from '../mocks/employee.json'
+import rawProfile from '../profile/mocks/profile.json'
+import { fetchErpRequestCatalog } from '../request-catalog/api'
+import { fetchBhpAlertFormContext } from '../request-forms/bhp-alert/api'
+import { fetchIdeaBoxFormContext } from '../request-forms/ideabox/api'
+import { fetchLeaveFormContext } from '../request-forms/leave/api'
+import { fetchPersonalDataFormContext } from '../request-forms/personal-data/api'
 import { fetchErpRequests } from '../requests/api'
 import { countErpPendingRequests } from '../utils/status'
 import { sortTimesheet } from '../work-time/utils'
@@ -72,6 +79,22 @@ describe('Portal ERP – spójność danych demo', () => {
       usedDays: leave.usedDays,
     })
     expect(profile.employment.annualLeaveDays).toBe(leave.entitlementDays)
+  })
+
+  it('formularz urlopu: saldo = Nieobecności, akceptujący = przełożony z „Moich danych”', async () => {
+    const [{ absences, profile }, leaveForm] = await Promise.all([
+      loadAll(),
+      fetchLeaveFormContext(),
+    ])
+    expect(leaveForm.asOf).toBe(absences.asOf)
+    expect(leaveForm.balance).toEqual({
+      year: absences.leave.year,
+      availableDays: absences.leave.availableDays,
+    })
+    expect(leaveForm.holidays).toEqual(absences.holidays)
+    expect(leaveForm.approver.label).toBe(profile.employment.supervisorName)
+    expect(leaveForm.approver.department).toBe(profile.employment.department)
+    expect(leaveForm.approvalSteps[0]?.actor).toBe(profile.employment.supervisorName)
   })
 
   it('nadchodzący urlop na Pulpicie = zaplanowana nieobecność', async () => {
@@ -155,5 +178,71 @@ describe('Portal ERP – spójność danych demo', () => {
       0,
     )
     expect(monthWorked).toBe(workTime.summary.workedMinutes)
+  })
+  it('pracownik formularzy (autor, zgłaszający) = „Moje dane”; formularze z tą samą chwilą', async () => {
+    const [profile, ideaBox, bhp, personalData, leave] = await Promise.all([
+      fetchErpProfile(),
+      fetchIdeaBoxFormContext(),
+      fetchBhpAlertFormContext(),
+      fetchPersonalDataFormContext(),
+      fetchLeaveFormContext(),
+    ])
+    expect(rawEmployee.name).toBe(profile.personal.fullName)
+    expect(profile.employment.employeeNumber).toBe(`P-${rawEmployee.id.slice(-5)}`)
+    expect(ideaBox.author).toEqual(rawEmployee)
+    expect(bhp.reporter).toEqual(rawEmployee)
+    expect(personalData.current.lastName).toBe(rawEmployee.name.split(' ').at(-1))
+    for (const form of [ideaBox, bhp, personalData, leave]) expect(form.asOf).toBe(profile.asOf)
+  })
+
+  it('formularz zmiany danych: obecne dane = „Moje dane”, czas obsługi = katalog', async () => {
+    const [context, catalog] = await Promise.all([
+      fetchPersonalDataFormContext(),
+      fetchErpRequestCatalog(),
+    ])
+    const personal = rawProfile.personal
+    expect(context.current.residentialAddress).toEqual(personal.residentialAddress)
+    expect(context.current.correspondenceAddress).toEqual(personal.correspondenceAddress)
+    expect(context.current.phone).toBe(personal.phone)
+    expect(context.current.email).toBe(personal.email)
+    expect(context.current.bankAccount).toBe(personal.bankAccount)
+    expect(personal.fullName.endsWith(` ${context.current.lastName}`)).toBe(true)
+
+    // Czas obsługi w katalogu „Nowy wniosek” (dział kadr, 3 dni) = krok obiegu formularza.
+    const entry = catalog.items.find((item) => item.type === 'personal-data')
+    expect(entry?.process).toMatchObject({ actor: 'hr', sla: { kind: 'days', days: 3 } })
+    expect(context.approvalSteps.at(-1)?.description).toBe('ok. 3 dni')
+  })
+
+  it('formularz IdeaBox: ostatni krok oceny = komisja z katalogu (cykl miesięczny)', async () => {
+    const [context, catalog] = await Promise.all([
+      fetchIdeaBoxFormContext(),
+      fetchErpRequestCatalog(),
+    ])
+    const process = catalog.items.find((item) => item.type === 'ideabox')?.process
+    expect(process).toMatchObject({
+      kind: 'review',
+      actor: 'ideabox-committee',
+      sla: { kind: 'monthly-cycle' },
+    })
+    expect(context.evaluationSteps.at(-1)).toMatchObject({
+      actor: 'Komisja IdeaBox',
+      description: 'posiedzenie raz w miesiącu',
+    })
+  })
+
+  it('formularz Alert BHP: osoby jak zastępcy w urlopie, obszar ostatniego alertu w słowniku', async () => {
+    const [context, leave, requests] = await Promise.all([
+      fetchBhpAlertFormContext(),
+      fetchLeaveFormContext(),
+      fetchErpRequests(),
+    ])
+    for (const person of leave.substitutes) {
+      expect(context.people).toContainEqual({ id: person.id, label: person.label })
+    }
+    // Ostatni alert w Wnioskach (BHP-2026-00057) – obszar „Hala B” istnieje w słowniku.
+    const lastBhp = requests.requests.find((item) => item.number === 'BHP-2026-00057')
+    expect(lastBhp?.subject.kind === 'text' && lastBhp.subject.title).toBe('Hala B')
+    expect(context.areas.map((area) => area.label)).toContain('Hala B')
   })
 })

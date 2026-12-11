@@ -1,6 +1,13 @@
 /** Widoki (zakładki) Portalu ERP z własnymi danymi. */
 export type ErpQueryView =
-  'dashboard' | 'requests' | 'request-catalog' | 'absences' | 'work-time' | 'payroll' | 'profile'
+  | 'dashboard'
+  | 'requests'
+  | 'request-catalog'
+  | 'request-forms'
+  | 'absences'
+  | 'work-time'
+  | 'payroll'
+  | 'profile'
 
 /**
  * Klucze zapytań TanStack Query Portalu ERP: `['erp-portal', <widok>, …]`, np.
