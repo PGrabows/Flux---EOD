@@ -7,8 +7,7 @@ import { createTestRouter } from '@/test/router'
 describe('PlaceholderView', () => {
   it.each([
     ['/dashboard', 'Pulpit'],
-    ['/processes', 'Procesy'],
-    ['/erp-portal', 'Portal ERP'],
+    ['/erp-portal/help', 'Pomoc i dokumentacja'],
     ['/settings', 'Ustawienia'],
   ])('%s renderuje niewidoczny nagłówek „%s”', async (path, title) => {
     const router = await createTestRouter(path)

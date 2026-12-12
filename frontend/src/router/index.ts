@@ -9,14 +9,20 @@ import {
 import { isDemoMode } from '@/config/demo'
 
 import AppLayout from '@/layouts/AppLayout.vue'
+import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
 
 import { installRouteAccessGuard } from './access'
 import type { AppRouteName } from './types'
 
 const PlaceholderView = () => import('@/views/PlaceholderView.vue')
 
-function placeholderRoute(path: string, name: AppRouteName, title: string): RouteRecordRaw {
-  return { path, name, component: PlaceholderView, meta: { title } }
+function placeholderRoute(
+  path: string,
+  name: AppRouteName,
+  title: string,
+  meta: RouteRecordRaw['meta'] = {},
+): RouteRecordRaw {
+  return { path, name, component: PlaceholderView, meta: { title, ...meta } }
 }
 
 export const routes: RouteRecordRaw[] = [
@@ -25,6 +31,34 @@ export const routes: RouteRecordRaw[] = [
     name: 'login' satisfies AppRouteName,
     component: () => import('@/views/LoginView.vue'),
     meta: { title: 'Logowanie' },
+  },
+  {
+    // Portal ERP – własny układ (nagłówek z zakładkami, bez sidebara EOD).
+    path: '/erp-portal',
+    component: ErpPortalLayout,
+    meta: { requiresAuth: true },
+    children: [
+      // `erp-portal` – nazwa używana przez link w sidebarze EOD; prowadzi na pulpit portalu.
+      { path: '', name: 'erp-portal' satisfies AppRouteName, redirect: { name: 'erp-dashboard' } },
+      placeholderRoute('dashboard', 'erp-dashboard', 'Pulpit', {
+        permission: 'erp:dashboard:view',
+      }),
+      // TODO(RBAC): brak jednoznacznego uprawnienia dla wniosków w RBAC Matrix.
+      placeholderRoute('requests', 'erp-requests', 'Wnioski'),
+      placeholderRoute('absences', 'erp-absences', 'Nieobecności', {
+        permission: 'erp:leave:view',
+      }),
+      placeholderRoute('work-time', 'erp-work-time', 'Czas pracy', {
+        permission: 'erp:work-hours:view',
+      }),
+      // TODO(RBAC): brak uprawnień dla wynagrodzeń, danych własnych i pomocy w RBAC Matrix.
+      placeholderRoute('payroll', 'erp-payroll', 'Wynagrodzenia'),
+      placeholderRoute('profile', 'erp-profile', 'Moje dane'),
+      placeholderRoute('settings', 'erp-settings', 'Ustawienia', {
+        permission: 'erp:settings:manage',
+      }),
+      placeholderRoute('help', 'erp-help', 'Pomoc i dokumentacja'),
+    ],
   },
   {
     path: '/',
@@ -79,8 +113,14 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/MyCenterView.vue'),
         meta: { title: 'Moje centrum' },
       },
-      placeholderRoute('processes', 'processes', 'Procesy'),
-      placeholderRoute('erp-portal', 'erp-portal', 'Portal ERP'),
+      // TODO(RBAC): brak uprawnienia do podglądu definicji procesów w RBAC Matrix
+      // i `@/config/permissions` – po dopisaniu (np. `processes:view`) dodać `meta.permission`.
+      {
+        path: 'processes',
+        name: 'processes' satisfies AppRouteName,
+        component: () => import('@/views/ProcessesView.vue'),
+        meta: { title: 'Procesy' },
+      },
       placeholderRoute('settings', 'settings', 'Ustawienia'),
       {
         path: ':pathMatch(.*)*',

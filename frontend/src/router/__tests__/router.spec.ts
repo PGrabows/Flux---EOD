@@ -4,6 +4,8 @@ import type { RouteMeta } from 'vue-router'
 import { navFeatureFlags } from '@/config/features'
 
 import AppLayout from '@/layouts/AppLayout.vue'
+import ErpPortalLayout from '@/layouts/ErpPortalLayout.vue'
+import PlaceholderView from '@/views/PlaceholderView.vue'
 import { routes } from '@/router'
 import { canAccessRoute, type RouteAccessContext } from '@/router/access'
 import { createTestRouter } from '@/test/router'
@@ -33,7 +35,6 @@ describe('router', () => {
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
       '/my-center': 'Moje centrum',
       '/processes': 'Procesy',
-      '/erp-portal': 'Portal ERP',
       '/settings': 'Ustawienia',
     }
     for (const [path, title] of Object.entries(expected)) {
@@ -49,6 +50,14 @@ describe('router', () => {
     expect(router.currentRoute.value.name).toBe('document-details')
     expect(router.currentRoute.value.params.id).toBe('doc-00183')
     expect(router.currentRoute.value.query.tab).toBe('history')
+  })
+
+  it('/processes ładuje widok procesów zamiast placeholdera', async () => {
+    const router = await createTestRouter('/processes')
+    const component = router.currentRoute.value.matched.at(-1)?.components?.default
+    expect(router.currentRoute.value.name).toBe('processes')
+    expect(component).not.toBe(PlaceholderView)
+    expect(component).toBe((await import('@/views/ProcessesView.vue')).default)
   })
 
   it('nieznany adres trafia do not-found', async () => {
@@ -80,6 +89,59 @@ describe('router', () => {
       expect(resolved.meta.requiresAuth, path).toBe(true)
     }
     expect(router.resolve('/login').meta.requiresAuth).toBeUndefined()
+  })
+})
+
+describe('trasy Portalu ERP', () => {
+  it('/erp-portal (nazwa erp-portal z sidebara EOD) przekierowuje na pulpit portalu', async () => {
+    const router = await createTestRouter('/erp-portal')
+    expect(router.currentRoute.value.name).toBe('erp-dashboard')
+    expect(router.currentRoute.value.path).toBe('/erp-portal/dashboard')
+
+    await router.push('/documents')
+    await router.push({ name: 'erp-portal' })
+    expect(router.currentRoute.value.name).toBe('erp-dashboard')
+  })
+
+  it('trasy portalu są w ErpPortalLayout (bez AppLayout), z tytułami i requiresAuth', async () => {
+    const router = await createTestRouter()
+    const expected = {
+      '/erp-portal/dashboard': ['erp-dashboard', 'Pulpit'],
+      '/erp-portal/requests': ['erp-requests', 'Wnioski'],
+      '/erp-portal/absences': ['erp-absences', 'Nieobecności'],
+      '/erp-portal/work-time': ['erp-work-time', 'Czas pracy'],
+      '/erp-portal/payroll': ['erp-payroll', 'Wynagrodzenia'],
+      '/erp-portal/profile': ['erp-profile', 'Moje dane'],
+      '/erp-portal/settings': ['erp-settings', 'Ustawienia'],
+      '/erp-portal/help': ['erp-help', 'Pomoc i dokumentacja'],
+    }
+    for (const [path, [name, title]] of Object.entries(expected)) {
+      const resolved = router.resolve(path)
+      expect(resolved.name, path).toBe(name)
+      expect(resolved.meta.title, path).toBe(title)
+      expect(resolved.meta.requiresAuth, path).toBe(true)
+      expect(resolved.matched[0]?.components?.default, path).toBe(ErpPortalLayout)
+    }
+  })
+
+  it('domyślny kontekst (mock użytkownika) przepuszcza wszystkie trasy portalu', async () => {
+    const router = await createTestRouter('/erp-portal/dashboard')
+    for (const path of ['/erp-portal/absences', '/erp-portal/work-time', '/erp-portal/settings']) {
+      await router.push(path)
+      expect(router.currentRoute.value.name, path).not.toBe('not-found')
+    }
+  })
+
+  it('bez uprawnienia erp:* trasa portalu renderuje not-found bez zmiany adresu', async () => {
+    const router = await createTestRouter('/dashboard', () => ({
+      flags: { budgets: true },
+      permissions: [],
+    }))
+    await router.push('/erp-portal/settings')
+    expect(router.currentRoute.value.name).toBe('not-found')
+    expect(router.currentRoute.value.fullPath).toBe('/erp-portal/settings')
+    await router.push('/erp-portal/requests')
+    expect(router.currentRoute.value.name).toBe('erp-requests')
   })
 })
 
