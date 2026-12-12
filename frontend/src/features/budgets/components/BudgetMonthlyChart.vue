@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 
+import { formatPlCurrency } from '@/lib/format'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
 import { BUDGET_CARD_TITLE_CLASS } from '../styles'
 import type { BudgetDetails } from '../types'
 import { getMonthlyBars } from '../utils/budget'
-import {
-  formatBudgetCurrency,
-  formatMonthName,
-  formatMonthShort,
-  formatThousands,
-} from '../utils/format'
+import { formatMonthName, formatMonthShort, formatThousands } from '../utils/format'
 
 const props = defineProps<{ budget: BudgetDetails }>()
 
@@ -42,7 +38,7 @@ const bars = computed(() => getMonthlyBars(props.budget))
           data-testid="monthly-bar"
         >
           <span class="sr-only">
-            {{ formatMonthName(bar.month) }}: {{ formatBudgetCurrency(bar.amount) }}
+            {{ formatMonthName(bar.month) }}: {{ formatPlCurrency(bar.amount) }}
             {{ bar.isCurrent ? '(bieżący miesiąc)' : '' }}
           </span>
           <span

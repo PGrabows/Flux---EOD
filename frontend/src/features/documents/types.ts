@@ -66,8 +66,8 @@ export interface FilterOption<T extends string = string> {
   label: string
 }
 
-/** Numer strony albo wielokropek w miejscu pominiętych stron. */
-export type PaginationItem = number | 'ellipsis'
+/** Numer strony albo wielokropek w miejscu pominiętych stron (wspólna paginacja list). */
+export type { PaginationItem } from '@/lib/pagination'
 
 /** Budżet do wyboru w formularzu – kwoty w PLN (P2). */
 export interface BudgetOption {

@@ -13,6 +13,7 @@ export function useCurrentUser() {
   const user = ref<CurrentUser>({
     id: 'mock-user',
     fullName: 'Jan Kowalski',
+    email: 'jan.kowalski@fluxis.pl',
     roleLabel: 'Administrator',
     roles: ['SysAdmin'],
     permissions: [
@@ -39,6 +40,11 @@ export function useCurrentUser() {
       'workflow:approve',
       'workflow:reject',
       'workflow:history:view',
+      // Portal ERP (demo): bez nich guard tras ukryłby pulpit, nieobecności, czas pracy i ustawienia.
+      'erp:dashboard:view',
+      'erp:leave:view',
+      'erp:work-hours:view',
+      'erp:settings:manage',
     ],
   })
 

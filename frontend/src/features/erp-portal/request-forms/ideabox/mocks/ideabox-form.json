@@ -1,0 +1,102 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "categories": [
+    {
+      "id": "processes",
+      "label": "Procesy i organizacja"
+    },
+    {
+      "id": "tools",
+      "label": "Narzędzia i systemy IT"
+    },
+    {
+      "id": "costs",
+      "label": "Koszty i oszczędności"
+    },
+    {
+      "id": "safety",
+      "label": "Bezpieczeństwo i BHP"
+    },
+    {
+      "id": "workplace",
+      "label": "Miejsce pracy"
+    },
+    {
+      "id": "other",
+      "label": "Inne"
+    }
+  ],
+  "audiences": [
+    {
+      "id": "team-purchasing",
+      "label": "Dział zakupów"
+    },
+    {
+      "id": "team-finance",
+      "label": "Finanse"
+    },
+    {
+      "id": "group-approvers",
+      "label": "Osoby akceptujące"
+    },
+    {
+      "id": "team-accounting",
+      "label": "Księgowość"
+    },
+    {
+      "id": "team-hr",
+      "label": "Dział kadr"
+    },
+    {
+      "id": "team-it",
+      "label": "Dział IT"
+    },
+    {
+      "id": "group-all",
+      "label": "Wszyscy pracownicy"
+    }
+  ],
+  "effects": [
+    {
+      "id": "time-saving",
+      "label": "Oszczędność czasu"
+    },
+    {
+      "id": "cost-saving",
+      "label": "Oszczędność kosztów"
+    },
+    {
+      "id": "quality",
+      "label": "Wyższa jakość"
+    },
+    {
+      "id": "safety",
+      "label": "Większe bezpieczeństwo"
+    },
+    {
+      "id": "comfort",
+      "label": "Wygoda pracowników"
+    },
+    {
+      "id": "other",
+      "label": "Inny"
+    }
+  ],
+  "evaluationSteps": [
+    {
+      "actor": "Koordynator IdeaBox",
+      "role": "wstępna ocena",
+      "description": "ok. 5 dni roboczych"
+    },
+    {
+      "actor": "Komisja IdeaBox",
+      "role": "decyzja",
+      "description": "posiedzenie raz w miesiącu"
+    }
+  ],
+  "notes": [
+    "Najlepsze pomysły są nagradzane w kwartalnym konkursie IdeaBox.",
+    "Zgłoszenie możesz uzupełnić po wysłaniu, dopóki nie trafi do oceny komisji."
+  ],
+  "anonymousNote": "Koordynator i komisja nie zobaczą Twojego imienia i nazwiska."
+}

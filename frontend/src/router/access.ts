@@ -1,36 +1,42 @@
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router'
 
-import { type NavFeatureFlags, navFeatureFlags } from '@/config/features'
+import { navFeatureFlags } from '@/config/features'
 import { useCurrentUser } from '@/features/auth'
 
-/** Flagi funkcji i uprawnienia bieżącego użytkownika – wejście guarda tras. */
-export interface RouteAccessContext {
-  flags: Readonly<NavFeatureFlags>
-  permissions: readonly string[]
-}
+import { canAccessRoute, type RouteAccessContext, resolveLandingTarget } from './routeAccess'
 
-/**
- * Czy trasa jest dostępna: każdy dopasowany rekord (rodzic i dziecko) musi mieć włączoną
- * flagę `meta.feature` i uprawnienie `meta.permission`, jeśli je deklaruje.
- */
-export function canAccessRoute(
-  route: Pick<RouteLocationNormalized, 'matched'>,
-  ctx: RouteAccessContext,
-): boolean {
-  return route.matched.every(
-    ({ meta }) =>
-      (!meta.feature || ctx.flags[meta.feature]) &&
-      (!meta.permission || ctx.permissions.includes(meta.permission)),
-  )
-}
+export {
+  canAccessRoute,
+  canAccessTarget,
+  type RouteAccessContext,
+  resolveLandingTarget,
+} from './routeAccess'
 
 function getDefaultAccessContext(): RouteAccessContext {
   return { flags: navFeatureFlags, permissions: useCurrentUser().user.value.permissions }
 }
 
 /**
- * Guard UX: niedostępną trasę (wyłączona funkcja albo brak uprawnienia) renderuje jako
- * „Nie znaleziono” bez zmiany adresu – nie zdradza, że strona istnieje.
+ * „Nie znaleziono” właściwe dla układu trasy (np. not-found Portalu ERP w jego layoucie),
+ * z zachowaniem adresu: `pathMatch` to część ścieżki za prefiksem układu.
+ */
+function notFoundLocation(to: RouteLocationNormalized): RouteLocationRaw {
+  const name = to.meta.notFoundRoute ?? 'not-found'
+  const prefix = to.matched.find((record) => record.meta.notFoundRoute)?.path ?? ''
+  return {
+    name,
+    params: { pathMatch: to.path.slice(prefix.length).split('/').slice(1) },
+    query: to.query,
+    hash: to.hash,
+  }
+}
+
+/**
+ * Guard UX:
+ * - trasę-wejście (`meta.landing`, np. `/erp-portal`) przekierowuje na pierwszą dostępną
+ *   zakładkę;
+ * - niedostępną trasę (wyłączona funkcja albo brak uprawnienia) renderuje jako
+ *   „Nie znaleziono” właściwego układu bez zmiany adresu – nie zdradza, że strona istnieje.
  *
  * To wyłącznie UX, nie zabezpieczenie: autoryzację każdej operacji i odczytu danych
  * zawsze egzekwuje serwer.
@@ -40,12 +46,14 @@ export function installRouteAccessGuard(
   getContext: () => RouteAccessContext = getDefaultAccessContext,
 ): void {
   router.beforeEach((to): true | RouteLocationRaw => {
-    if (to.name === 'not-found' || canAccessRoute(to, getContext())) return true
-    return {
-      name: 'not-found',
-      params: { pathMatch: to.path.split('/').slice(1) },
-      query: to.query,
-      hash: to.hash,
+    if (to.name === (to.meta.notFoundRoute ?? 'not-found')) return true
+    const ctx = getContext()
+    if (to.meta.landing) {
+      const target = resolveLandingTarget(router, to, ctx)
+      if (target) return { ...target, query: to.query, hash: to.hash, replace: true }
+    } else if (canAccessRoute(to, ctx)) {
+      return true
     }
+    return notFoundLocation(to)
   })
 }

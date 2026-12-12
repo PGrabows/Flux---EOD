@@ -1,0 +1,75 @@
+{
+  "items": [
+    {
+      "type": "leave",
+      "category": "leave",
+      "title": "Wniosek urlopowy",
+      "description": "Urlop wypoczynkowy, bezpłatny lub na opiekę nad dzieckiem.",
+      "process": { "kind": "approval", "actor": "supervisor", "sla": { "kind": "days", "days": 1 } }
+    },
+    {
+      "type": "on-demand-leave",
+      "category": "leave",
+      "title": "Urlop na żądanie",
+      "description": "Do 4 dni w roku, zgłoszenie najpóźniej w dniu rozpoczęcia urlopu.",
+      "process": { "kind": "approval", "actor": "supervisor", "sla": { "kind": "same-day" } }
+    },
+    {
+      "type": "special-leave",
+      "category": "leave",
+      "title": "Urlop okolicznościowy",
+      "description": "Ślub, urodzenie dziecka lub pogrzeb — z załączonym dokumentem.",
+      "process": { "kind": "approval", "actor": "hr", "sla": { "kind": "days", "days": 2 } }
+    },
+    {
+      "type": "personal-data",
+      "category": "personal-data",
+      "title": "Zmiana danych osobowych",
+      "description": "Adres, nazwisko, dane kontaktowe i numer rachunku bankowego.",
+      "process": { "kind": "approval", "actor": "hr", "sla": { "kind": "days", "days": 3 } }
+    },
+    {
+      "type": "emergency-contact",
+      "category": "personal-data",
+      "title": "Powiadomienie osoby bliskiej",
+      "description": "Kontakt awaryjny na wypadek zdarzenia losowego w pracy.",
+      "process": { "kind": "approval", "actor": "hr", "sla": { "kind": "days", "days": 1 } }
+    },
+    {
+      "type": "family-member",
+      "category": "personal-data",
+      "title": "Rejestracja członka rodziny",
+      "description": "Dodanie dziecka lub małżonka do ubezpieczenia i benefitów.",
+      "process": { "kind": "approval", "actor": "hr", "sla": { "kind": "days", "days": 3 } }
+    },
+    {
+      "type": "certificate",
+      "category": "hr",
+      "title": "Zaświadczenia",
+      "description": "Zaświadczenie o zatrudnieniu, zarobkach lub wymiarze urlopu.",
+      "process": { "kind": "fulfilment", "actor": "hr", "sla": { "kind": "days", "days": 2 } }
+    },
+    {
+      "type": "bhp-alert",
+      "category": "bhp",
+      "title": "Alert BHP",
+      "description": "Zgłoś zagrożenie, niebezpieczną sytuację lub usterkę w miejscu pracy.",
+      "process": {
+        "kind": "notification",
+        "actor": "bhp-inspector",
+        "sla": { "kind": "immediate" }
+      }
+    },
+    {
+      "type": "ideabox",
+      "category": "ideabox",
+      "title": "IdeaBox",
+      "description": "Podziel się pomysłem na usprawnienie pracy lub procesów w firmie.",
+      "process": {
+        "kind": "review",
+        "actor": "ideabox-committee",
+        "sla": { "kind": "monthly-cycle" }
+      }
+    }
+  ]
+}

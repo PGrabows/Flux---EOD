@@ -1,0 +1,90 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "changeKinds": [
+    {
+      "id": "residential-address",
+      "label": "Adres zamieszkania",
+      "documentRequired": false
+    },
+    {
+      "id": "correspondence-address",
+      "label": "Adres do korespondencji",
+      "documentRequired": false
+    },
+    {
+      "id": "last-name",
+      "label": "Nazwisko",
+      "documentRequired": true,
+      "documentHint": "Dołącz odpis aktu małżeństwa lub inny dokument urzędowy potwierdzający zmianę nazwiska."
+    },
+    {
+      "id": "bank-account",
+      "label": "Numer rachunku bankowego",
+      "documentRequired": false,
+      "documentHint": "Możesz dołączyć potwierdzenie z banku, że jesteś właścicielem rachunku."
+    },
+    {
+      "id": "phone",
+      "label": "Numer telefonu",
+      "documentRequired": false
+    },
+    {
+      "id": "email",
+      "label": "Adres e-mail",
+      "documentRequired": false
+    }
+  ],
+  "countries": [
+    {
+      "id": "PL",
+      "label": "Polska"
+    },
+    {
+      "id": "CZ",
+      "label": "Czechy"
+    },
+    {
+      "id": "DE",
+      "label": "Niemcy"
+    },
+    {
+      "id": "LT",
+      "label": "Litwa"
+    },
+    {
+      "id": "SK",
+      "label": "Słowacja"
+    },
+    {
+      "id": "UA",
+      "label": "Ukraina"
+    },
+    {
+      "id": "GB",
+      "label": "Wielka Brytania"
+    }
+  ],
+  "current": {
+    "lastName": "Kowalski",
+    "residentialAddress": {
+      "street": "ul. Leśna 12/4",
+      "postalCode": "30-001",
+      "city": "Kraków"
+    },
+    "correspondenceAddress": null,
+    "phone": "+48 600 123 456",
+    "email": "jan.kowalski@fluxis.pl",
+    "bankAccount": "PL61 1090 •••• •••• •••• 1234"
+  },
+  "approvalSteps": [
+    {
+      "actor": "Dział kadr",
+      "role": "weryfikacja zmiany",
+      "description": "ok. 3 dni"
+    }
+  ],
+  "tips": [
+    "Zmiana adresu nie wymaga dokumentu. Zmiana nazwiska wymaga odpisu aktu małżeństwa lub innego dokumentu urzędowego.",
+    "Po akceptacji dane zaktualizują się automatycznie w zakładce „Moje dane”."
+  ]
+}
