@@ -1,8 +1,9 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
-import DocumentsPagination from '../components/DocumentsPagination.vue'
-import type { PaginationItem } from '../types'
+import type { PaginationItem } from '@/lib/pagination'
+
+import ListPagination from '../ListPagination.vue'
 
 function mountPagination(
   page: number,
@@ -10,10 +11,17 @@ function mountPagination(
   canPrev: boolean,
   canNext: boolean,
 ) {
-  return mount(DocumentsPagination, { props: { page, items, canPrev, canNext } })
+  return mount(ListPagination, {
+    props: { label: 'Paginacja listy testowej', page, items, canPrev, canNext },
+  })
 }
 
-describe('DocumentsPagination', () => {
+describe('ListPagination', () => {
+  it('nazywa nawigację etykietą z propsa', () => {
+    const w = mountPagination(1, [1], false, false)
+    expect(w.get('nav').attributes('aria-label')).toBe('Paginacja listy testowej')
+  })
+
   it('oznacza bieżącą stronę przez aria-current i blokuje „Poprzednia” na początku', () => {
     const w = mountPagination(1, [1, 2, 3, 'ellipsis', 26], false, true)
 

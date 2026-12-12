@@ -78,6 +78,11 @@
   --color-eod-violet-foreground: var(--eod-violet-foreground);
   --color-eod-tab-inactive: var(--eod-tab-inactive);
   --color-eod-tab-count-active: var(--eod-tab-count-active);
+  --color-eod-destructive-text: var(--eod-destructive-text);
+  --color-eod-chart-track: var(--eod-chart-track);
+  --color-eod-subtle-foreground: var(--eod-subtle-foreground);
+  --color-eod-calendar-holiday: var(--eod-calendar-holiday);
+  --color-eod-calendar-holiday-foreground: var(--eod-calendar-holiday-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -186,6 +191,21 @@
    */
   --eod-tab-inactive: #edf1f7;
   --eod-tab-count-active: #e0e9ff;
+  /* Tekst akcji destrukcyjnych (np. „Wyloguj” w menu użytkownika Portalu ERP). */
+  --eod-destructive-text: #b91c1c;
+  /*
+   * Tor/pusty słupek wykresów Portalu ERP (dzień bez pracy, święto). W Light = --eod-border
+   * (Figma #e3e8ef); w Dark obramowanie (10% bieli) byłoby niewidoczne na surface.
+   */
+  --eod-chart-track: #e3e8ef;
+  /*
+   * Tekst nieaktywny/poboczny – dni spoza miesiąca w kalendarzu nieobecności (Figma #9aa5b6;
+   * elementy nieinteraktywne i dublujące treść sąsiedniego miesiąca).
+   */
+  --eod-subtle-foreground: #9aa5b6;
+  /* Dzień wolny/święto w kalendarzu nieobecności (Figma): tło i tekst (6.4:1). */
+  --eod-calendar-holiday: #e8eef6;
+  --eod-calendar-holiday-foreground: #4b5568;
 }
 
 .dark {
@@ -248,6 +268,18 @@
   /* Nieaktywna zakładka = neutralne tło (jak w Light ≈ --eod-neutral); licznik aktywnej – akcent 22%. */
   --eod-tab-inactive: #262626;
   --eod-tab-count-active: rgb(37 99 235 / 22%);
+  /* Jasny czerwony (red-300) – kontrast ≥ 4.5:1 na surface i --eod-neutral. */
+  --eod-destructive-text: #fca5a5;
+  /* Tor wykresów Portalu ERP – jak --eod-disabled (≥ 1.5:1 na surface, odróżnialny od słupków). */
+  --eod-chart-track: #404040;
+  /* Dni spoza miesiąca – 4.5:1 na surface (#171717). */
+  --eod-subtle-foreground: #808080;
+  /*
+   * Święto w kalendarzu: tło 3.3:1 względem karty (wyróżnienie widoczne bez koloru tekstu),
+   * tekst 5.2:1 na tym tle.
+   */
+  --eod-calendar-holiday: #5f6b7d;
+  --eod-calendar-holiday-foreground: #f8fafc;
 }
 
 @layer base {

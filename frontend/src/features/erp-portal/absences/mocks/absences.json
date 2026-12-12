@@ -1,0 +1,71 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "leave": {
+    "year": 2026,
+    "entitlementDays": 26,
+    "availableDays": 14,
+    "usedDays": 12,
+    "onDemand": {
+      "usedDays": 1,
+      "limitDays": 4
+    }
+  },
+  "absences": [
+    {
+      "id": "abs-2026-12-03",
+      "type": "annual",
+      "from": "2026-12-03",
+      "to": "2026-12-09",
+      "workdays": 5,
+      "status": "awaiting-approval"
+    },
+    {
+      "id": "abs-2026-07-14",
+      "type": "annual",
+      "from": "2026-07-14",
+      "to": "2026-07-23",
+      "workdays": 8,
+      "status": "approved"
+    },
+    {
+      "id": "abs-2026-10-06",
+      "type": "on-demand",
+      "from": "2026-10-06",
+      "to": "2026-10-06",
+      "workdays": 1,
+      "status": "approved"
+    },
+    {
+      "id": "abs-2026-03-16",
+      "type": "annual",
+      "from": "2026-03-16",
+      "to": "2026-03-18",
+      "workdays": 3,
+      "status": "approved"
+    },
+    {
+      "id": "abs-2026-09-07",
+      "type": "childcare",
+      "from": "2026-09-07",
+      "to": "2026-09-08",
+      "workdays": 2,
+      "status": "approved"
+    },
+    {
+      "id": "abs-2026-08-10",
+      "type": "occasional",
+      "from": "2026-08-10",
+      "to": "2026-08-11",
+      "workdays": 2,
+      "status": "approved"
+    },
+    {
+      "id": "abs-2026-03-23",
+      "type": "childcare",
+      "from": "2026-03-23",
+      "to": "2026-03-23",
+      "workdays": 1,
+      "status": "approved"
+    }
+  ]
+}

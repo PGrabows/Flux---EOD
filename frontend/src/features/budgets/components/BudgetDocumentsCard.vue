@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
+import { formatPlMoney } from '@/lib/format'
 import { EOD_CARD_CLASS, EOD_LINK_CLASS } from '@/shared/styles/eod'
 
 import { BUDGET_CARD_TITLE_CLASS, BUDGET_DOCUMENT_COLUMNS } from '../styles'
 import type { BudgetBadgeTone, BudgetDocument, BudgetDocumentStatus } from '../types'
-import { formatBudgetAmount } from '../utils/format'
 import BudgetBadge from './BudgetBadge.vue'
 
 defineProps<{ documents: readonly BudgetDocument[] }>()
@@ -82,8 +82,7 @@ const STATUS_TONES: Record<BudgetDocumentStatus, BudgetBadgeTone> = {
               <span class="sr-only">Kontrahent: </span>{{ document.contractor }}
             </span>
             <span :class="[BUDGET_DOCUMENT_COLUMNS.amount, 'font-semibold tabular-nums']">
-              <span class="sr-only">Kwota brutto: </span
-              >{{ formatBudgetAmount(document.grossAmount) }}
+              <span class="sr-only">Kwota brutto: </span>{{ formatPlMoney(document.grossAmount) }}
             </span>
             <div :class="BUDGET_DOCUMENT_COLUMNS.status">
               <span class="sr-only">Status: </span>

@@ -33,6 +33,11 @@ export interface SidebarNavItem {
 export interface NavVisibilityContext {
   flags: Readonly<NavFeatureFlags>
   permissions: readonly string[]
+  /**
+   * Czy trasa docelowa pozycji jest dostępna (wymagania z meta tras, np. czy Portal ERP
+   * ma jakąkolwiek dostępną zakładkę). Brak – sprawdzane tylko flagi i uprawnienia pozycji.
+   */
+  canAccessTarget?: (to: SidebarNavItem['to']) => boolean
 }
 
 export interface SidebarNavSection {
@@ -90,6 +95,8 @@ export const sidebarNavSections: readonly SidebarNavSection[] = [
     id: 'erp',
     label: 'Portal ERP',
     items: [
+      // Widoczna, gdy użytkownik ma dostęp do co najmniej jednej zakładki portalu
+      // (`canAccessTarget` – wymagania z meta tras portalu).
       { id: 'erp-portal', label: 'Portal ERP', to: { name: 'erp-portal' }, icon: Building2 },
       // TODO: pozycja „Administracja” – dojdzie tutaj, pod Portalem ERP, z `requiredPermission`
       // (np. 'users:view' / 'roles:manage' wg RBAC Matrix), gdy backend udostępni uprawnienia
@@ -111,7 +118,8 @@ export function getVisibleNavItems(
   return items.filter(
     (item) =>
       (!item.feature || ctx.flags[item.feature]) &&
-      (!item.requiredPermission || ctx.permissions.includes(item.requiredPermission)),
+      (!item.requiredPermission || ctx.permissions.includes(item.requiredPermission)) &&
+      (!ctx.canAccessTarget || ctx.canAccessTarget(item.to)),
   )
 }
 
