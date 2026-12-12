@@ -1,0 +1,10 @@
+{
+  "normMinutes": 1920,
+  "days": [
+    { "date": "2026-11-09", "workedMinutes": 480 },
+    { "date": "2026-11-10", "workedMinutes": 450 },
+    { "date": "2026-11-11", "workedMinutes": null, "holiday": "Święto Niepodległości" },
+    { "date": "2026-11-12", "workedMinutes": 360 },
+    { "date": "2026-11-13", "workedMinutes": null }
+  ]
+}

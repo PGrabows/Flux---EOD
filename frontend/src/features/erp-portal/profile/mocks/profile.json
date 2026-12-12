@@ -1,0 +1,55 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "personal": {
+    "fullName": "Jan Kowalski",
+    "birthDate": "1988-03-14",
+    "pesel": "880314•••••",
+    "residentialAddress": {
+      "street": "ul. Leśna 12/4",
+      "postalCode": "30-001",
+      "city": "Kraków"
+    },
+    "correspondenceAddress": null,
+    "email": "jan.kowalski@fluxis.pl",
+    "phone": "+48 600 123 456",
+    "bankAccount": "PL61 1090 •••• •••• •••• 1234",
+    "maritalStatus": "żonaty"
+  },
+  "employment": {
+    "position": "Specjalista ds. rozliczeń",
+    "department": "Finanse",
+    "supervisorName": "Anna Kowalska",
+    "hiredOn": "2019-06-01",
+    "contractType": "employment-indefinite",
+    "fte": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "employeeNumber": "P-00482",
+    "location": "Kraków, ul. Długa 5",
+    "annualLeaveDays": 26
+  },
+  "emergencyContact": {
+    "id": "ec-1",
+    "fullName": "Ewa Kowalska",
+    "relationship": "spouse",
+    "phone": "+48 601 222 333",
+    "status": "current"
+  },
+  "familyMembers": [
+    {
+      "id": "fm-1",
+      "fullName": "Ewa Kowalska",
+      "relationship": "spouse",
+      "birthDate": null,
+      "insured": true
+    },
+    {
+      "id": "fm-2",
+      "fullName": "Zuzanna Kowalska",
+      "relationship": "child",
+      "birthDate": "2018-05-20",
+      "insured": true
+    }
+  ]
+}

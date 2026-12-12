@@ -1,3 +1,6 @@
+import { format, parseISO } from 'date-fns'
+import { pl } from 'date-fns/locale'
+
 /** Twarda spacja – separator tysięcy i odstęp przed walutą (nie łamie się w wierszu). */
 export const NBSP = '\u00a0'
 
@@ -43,4 +46,25 @@ export function pluralizePl(
 /** „Wyświetlanie 1–5 z 126” (półpauza U+2013). */
 export function formatResultsRange(start: number, end: number, total: number): string {
   return `Wyświetlanie ${start}–${end} z ${total}`
+}
+
+/** Minus typograficzny (U+2212) – kwoty ujemne w zestawieniach finansowych (Figma). */
+export const MINUS_SIGN = '\u2212'
+
+/**
+ * Kwota w zestawieniach finansowych – zawsze dwa miejsca po przecinku i minus U+2212:
+ * „120 000,00”, „−1 340,00” (twarde spacje). Budżety, wynagrodzenia Portalu ERP.
+ */
+export function formatPlMoney(amount: number): string {
+  return formatPlAmount(amount, { fixedFraction: true, minusSign: MINUS_SIGN })
+}
+
+/** Kwota z walutą: „6 120,00 PLN” (twarde spacje). */
+export function formatPlCurrency(amount: number, currency = 'PLN'): string {
+  return `${formatPlMoney(amount)}${NBSP}${currency}`
+}
+
+/** Data ISO (`yyyy-MM-dd` lub z godziną) jako „18 lis 2026”. */
+export function formatPlDate(iso: string): string {
+  return format(parseISO(iso), 'd MMM yyyy', { locale: pl })
 }

@@ -1,0 +1,82 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "leave": {
+    "year": 2026,
+    "entitlementDays": 26,
+    "availableDays": 14,
+    "usedDays": 12
+  },
+  "workTime": {
+    "month": "2026-11",
+    "workedMinutes": 3750,
+    "normToDateMinutes": 3840
+  },
+  "lastPayout": {
+    "period": "2026-10",
+    "paidOn": "2026-11-10",
+    "netMinor": 612000,
+    "currency": "PLN"
+  },
+  "requestsInProgress": {
+    "awaitingApproval": 1,
+    "drafts": 1
+  },
+  "recentRequests": [
+    {
+      "id": "req-00412",
+      "number": "WNI-2026-00412",
+      "title": "Wniosek urlopowy",
+      "category": "leave",
+      "status": "awaiting-approval",
+      "updatedOn": "2026-11-10"
+    },
+    {
+      "id": "req-00231",
+      "number": "KAD-2026-00231",
+      "title": "Zmiana danych osobowych",
+      "category": "personal-data",
+      "status": "approved",
+      "updatedOn": "2026-11-06"
+    },
+    {
+      "id": "req-00057",
+      "number": "BHP-2026-00057",
+      "title": "Alert BHP – śliska podłoga",
+      "category": "bhp",
+      "status": "in-progress",
+      "updatedOn": "2026-11-03"
+    }
+  ],
+  "upcomingAbsences": [
+    {
+      "kind": "leave",
+      "id": "abs-2026-12-03",
+      "type": "annual",
+      "from": "2026-12-03",
+      "to": "2026-12-09",
+      "workdays": 5,
+      "status": "awaiting-approval"
+    },
+    {
+      "kind": "public-holiday",
+      "id": "hol-2026-12-24",
+      "name": "Wigilia",
+      "date": "2026-12-24"
+    }
+  ],
+  "news": [
+    {
+      "id": "news-bhp-hala-b",
+      "kind": "alert",
+      "title": "Alert BHP: oblodzone dojście do hali B",
+      "publishedAt": "2026-11-12T12:30:00"
+    },
+    {
+      "id": "news-urlopy-grudzien",
+      "kind": "announcement",
+      "title": "Nowe zasady rozliczania urlopów od 1 grudnia",
+      "publishedAt": "2026-11-11T15:30:00",
+      "source": "HR"
+    }
+  ]
+}

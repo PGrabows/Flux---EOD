@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import {
   Sidebar,
@@ -13,6 +13,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { navFeatureFlags } from '@/config/features'
+import { canAccessTarget } from '@/router/routeAccess'
 
 import AppSidebarBrand from './AppSidebarBrand.vue'
 import AppSidebarNavItem from './AppSidebarNavItem.vue'
@@ -30,9 +31,14 @@ const props = withDefaults(
   { permissions: () => [] },
 )
 
-const sections = computed(() =>
-  getVisibleNavSections({ flags: navFeatureFlags, permissions: props.permissions }),
-)
+const router = useRouter()
+const sections = computed(() => {
+  const ctx = { flags: navFeatureFlags, permissions: props.permissions }
+  return getVisibleNavSections({
+    ...ctx,
+    canAccessTarget: (to) => canAccessTarget(router, to, ctx),
+  })
+})
 const { counters } = useSidebarCounters()
 
 // Prymityw nie reaguje na nawigację – na mobile zamykamy Sheet po zmianie trasy.

@@ -2,6 +2,8 @@
 export interface CurrentUser {
   id: string
   fullName: string
+  /** Adres e-mail (opcjonalny – np. w menu użytkownika Portalu ERP). */
+  email?: string
   /**
    * Nazwa roli do wyświetlenia (po polsku). Docelowo z backendu albo z mapowania
    * kodów `roles` na etykiety.

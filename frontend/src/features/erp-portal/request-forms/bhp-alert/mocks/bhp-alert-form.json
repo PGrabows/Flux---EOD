@@ -1,0 +1,118 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "eventTypes": [
+    {
+      "id": "hazard",
+      "label": "Zagrożenie / niebezpieczna sytuacja"
+    },
+    {
+      "id": "near-miss",
+      "label": "Zdarzenie potencjalnie wypadkowe"
+    },
+    {
+      "id": "accident",
+      "label": "Wypadek przy pracy"
+    },
+    {
+      "id": "equipment",
+      "label": "Uszkodzenie maszyny lub urządzenia"
+    },
+    {
+      "id": "fire",
+      "label": "Zagrożenie pożarowe"
+    },
+    {
+      "id": "chemical",
+      "label": "Wyciek lub kontakt z substancją niebezpieczną"
+    },
+    {
+      "id": "other",
+      "label": "Inne"
+    }
+  ],
+  "areas": [
+    {
+      "id": "hall-a",
+      "label": "Hala A"
+    },
+    {
+      "id": "hall-b",
+      "label": "Hala B"
+    },
+    {
+      "id": "hall-c",
+      "label": "Hala C"
+    },
+    {
+      "id": "warehouse",
+      "label": "Magazyn główny"
+    },
+    {
+      "id": "office",
+      "label": "Biurowiec"
+    },
+    {
+      "id": "parking",
+      "label": "Parking"
+    },
+    {
+      "id": "outdoor",
+      "label": "Teren zewnętrzny"
+    }
+  ],
+  "people": [
+    {
+      "id": "emp-00517",
+      "label": "Piotr Nowak"
+    },
+    {
+      "id": "emp-00544",
+      "label": "Katarzyna Wiśniewska"
+    },
+    {
+      "id": "emp-00391",
+      "label": "Marek Zieliński"
+    },
+    {
+      "id": "emp-00105",
+      "label": "Anna Kowalska"
+    }
+  ],
+  "priorities": {
+    "low": {
+      "description": "uwaga, brak bezpośredniego zagrożenia",
+      "examples": "np. brak oznakowania, nieporządek na stanowisku, przepalona żarówka",
+      "reactionTime": "do 14 dni"
+    },
+    "medium": {
+      "description": "ryzyko drobnego urazu lub szkody",
+      "examples": "np. luźny przewód na podłodze, uszkodzony uchwyt, niestabilny regał bez ładunku",
+      "reactionTime": "do 5 dni"
+    },
+    "high": {
+      "description": "realne ryzyko urazu, wymaga szybkiej reakcji",
+      "examples": "np. śliska nawierzchnia w ciągu komunikacyjnym, uszkodzona osłona maszyny",
+      "reactionTime": "do 24 godzin"
+    },
+    "critical": {
+      "description": "bezpośrednie zagrożenie zdrowia lub życia",
+      "examples": "np. pożar, wyciek substancji niebezpiecznej, osoba poszkodowana",
+      "reactionTime": "natychmiast"
+    }
+  },
+  "emergency": {
+    "alarmNumber": "112",
+    "inspectorExtension": "120"
+  },
+  "processSteps": [
+    {
+      "actor": "Inspektor BHP",
+      "role": "powiadomienie",
+      "description": "natychmiast"
+    },
+    {
+      "actor": "Działania naprawcze",
+      "description": "odpowiedzialny i termin wg priorytetu"
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "asOf": "2026-11-12T14:30:00",
+  "currency": "PLN",
+  "nextPayout": {
+    "date": "2026-12-10",
+    "period": "2026-11"
+  },
+  "payslips": [
+    {
+      "id": "pay-2026-10",
+      "period": "2026-10",
+      "paidOn": "2026-11-10",
+      "grossMinor": 845000,
+      "netMinor": 612000,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 65000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 115850
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 65624
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 51526
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-09",
+      "period": "2026-09",
+      "paidOn": "2026-10-10",
+      "grossMinor": 845000,
+      "netMinor": 612000,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 65000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 115850
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 65624
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 51526
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-08",
+      "period": "2026-08",
+      "paidOn": "2026-09-10",
+      "grossMinor": 845000,
+      "netMinor": 612000,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 65000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 115850
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 65624
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 51526
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-07",
+      "period": "2026-07",
+      "paidOn": "2026-08-10",
+      "grossMinor": 845000,
+      "netMinor": 612000,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 65000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 115850
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 65624
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 51526
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-06",
+      "period": "2026-06",
+      "paidOn": "2026-07-10",
+      "grossMinor": 920000,
+      "netMinor": 664000,
+      "note": "Premia kwartalna",
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 65000
+        },
+        {
+          "id": "e3",
+          "label": "Premia kwartalna",
+          "kind": "earning",
+          "amountMinor": 75000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 126132
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 71448
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 58420
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-05",
+      "period": "2026-05",
+      "paidOn": "2026-06-10",
+      "grossMinor": 830000,
+      "netMinor": 601600,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 50000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 113793
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 64459
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 50148
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-04",
+      "period": "2026-04",
+      "paidOn": "2026-05-10",
+      "grossMinor": 830000,
+      "netMinor": 601600,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 50000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 113793
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 64459
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 50148
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-03",
+      "period": "2026-03",
+      "paidOn": "2026-04-10",
+      "grossMinor": 830000,
+      "netMinor": 601600,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 50000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 113793
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 64459
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 50148
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-02",
+      "period": "2026-02",
+      "paidOn": "2026-03-10",
+      "grossMinor": 830000,
+      "netMinor": 601600,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 50000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 113793
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 64459
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 50148
+        }
+      ]
+    },
+    {
+      "id": "pay-2026-01",
+      "period": "2026-01",
+      "paidOn": "2026-02-10",
+      "grossMinor": 830000,
+      "netMinor": 601600,
+      "note": null,
+      "components": [
+        {
+          "id": "e1",
+          "label": "Wynagrodzenie zasadnicze",
+          "kind": "earning",
+          "amountMinor": 780000
+        },
+        {
+          "id": "e2",
+          "label": "Dodatek funkcyjny",
+          "kind": "earning",
+          "amountMinor": 50000
+        },
+        {
+          "id": "d1",
+          "label": "Składki ZUS (pracownik)",
+          "kind": "deduction",
+          "amountMinor": 113793
+        },
+        {
+          "id": "d2",
+          "label": "Składka zdrowotna",
+          "kind": "deduction",
+          "amountMinor": 64459
+        },
+        {
+          "id": "d3",
+          "label": "Zaliczka na PIT",
+          "kind": "deduction",
+          "amountMinor": 50148
+        }
+      ]
+    }
+  ],
+  "taxDocuments": [
+    {
+      "id": "pit-11-2025",
+      "title": "PIT-11 za 2025 rok",
+      "publishedOn": "2026-01-31"
+    },
+    {
+      "id": "annual-2025",
+      "title": "Roczne zestawienie wynagrodzeń 2025",
+      "publishedOn": "2026-01-15"
+    }
+  ]
+}

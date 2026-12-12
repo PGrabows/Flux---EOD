@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 
 import { Separator } from '@/components/ui/separator'
+import ListPagination from '@/shared/components/ListPagination.vue'
 
 import { useDocumentList } from '../composables/useDocumentList'
 import type { DocumentListItem } from '../types'
@@ -12,7 +13,6 @@ import DocumentListHeader from './DocumentListHeader.vue'
 import DocumentListToolbar from './DocumentListToolbar.vue'
 import DocumentRow from './DocumentRow.vue'
 import DocumentsEmptyState from './DocumentsEmptyState.vue'
-import DocumentsPagination from './DocumentsPagination.vue'
 
 const props = defineProps<{ documents: readonly DocumentListItem[] }>()
 
@@ -107,7 +107,8 @@ const {
           {{ formatResultsRange(rangeStart, rangeEnd, total) }}
         </p>
         <div class="flex-1" />
-        <DocumentsPagination
+        <ListPagination
+          label="Paginacja listy dokumentów"
           :page="page"
           :items="paginationItems"
           :can-prev="canPrev"
