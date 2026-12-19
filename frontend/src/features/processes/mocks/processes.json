@@ -1,0 +1,167 @@
+{
+  "processes": [
+    {
+      "id": "cost-invoice",
+      "name": "Faktura kosztowa",
+      "appliesTo": ["Faktura kosztowa", "faktura korygująca"],
+      "version": "3.2",
+      "owner": "Dział księgowości",
+      "updatedAt": "2026-10-02",
+      "activeDocuments": 14,
+      "steps": [
+        { "name": "Rejestracja", "role": "Pracownik rejestrujący", "slaDays": null },
+        { "name": "Opisanie", "role": "Odbiorca w firmie", "slaDays": 2 },
+        { "name": "Akceptacja HoD", "role": "Kierownik działu", "slaDays": 2 },
+        {
+          "name": "Akceptacja dyrektora",
+          "role": "Dyrektor",
+          "condition": "kwota brutto > 10 000 PLN",
+          "slaDays": 3
+        },
+        { "name": "Akceptacja księgowości", "role": "Dział księgowości", "slaDays": 2 },
+        { "name": "Realizacja", "role": "Dział realizujący", "slaDays": 5 }
+      ],
+      "conditions": [
+        "Wymagane pola: rodzaj, numer dokumentu, kontrahenci, wartości netto, VAT i brutto, termin płatności.",
+        "Przypisany budżet — przekroczenie wymaga uzasadnienia i dodatkowej akceptacji.",
+        "Numer zamówienia PO obowiązkowy dla faktur powyżej 5 000 PLN netto.",
+        "Załącznik z oryginałem faktury (PDF) jest obowiązkowy.",
+        "Dekretacja musi być wykonana przed akceptacją księgowości."
+      ],
+      "thresholds": {
+        "basis": "Wg kwoty brutto",
+        "entries": [
+          { "range": "do 5 000 PLN", "approvers": "HoD, księgowość" },
+          { "range": "5 000 – 10 000 PLN", "approvers": "HoD, księgowość" },
+          { "range": "powyżej 10 000 PLN", "approvers": "HoD, dyrektor, księgowość" },
+          { "range": "powyżej 50 000 PLN", "approvers": "+ Zarząd" }
+        ]
+      }
+    },
+    {
+      "id": "contract",
+      "name": "Umowa",
+      "appliesTo": ["Umowa o świadczenie usług", "umowa najmu", "umowa ramowa"],
+      "version": "2.1",
+      "owner": "Dział prawny",
+      "updatedAt": "2026-09-14",
+      "activeDocuments": 6,
+      "steps": [
+        { "name": "Rejestracja", "role": "Pracownik rejestrujący", "slaDays": null },
+        { "name": "Opisanie", "role": "Osoba odpowiedzialna za umowę", "slaDays": 2 },
+        { "name": "Akceptacja prawna", "role": "Dział prawny", "slaDays": 5 },
+        {
+          "name": "Akceptacja dyrektora",
+          "role": "Dyrektor",
+          "condition": "wartość > 20 000 PLN",
+          "slaDays": 3
+        },
+        { "name": "Podpisanie i realizacja", "role": "Dział realizujący", "slaDays": 5 }
+      ],
+      "conditions": [
+        "Wymagane pola: rodzaj, strony umowy z numerem NIP, okres obowiązywania, wartość.",
+        "Projekt umowy (PDF lub DOCX) w załączeniu jest obowiązkowy.",
+        "Umowy o wartości powyżej 100 000 PLN wymagają akceptacji Zarządu.",
+        "Zmiany treści po akceptacji prawnej wymagają ponownej akceptacji.",
+        "Podpisana wersja trafia do rejestru umów po zakończeniu procesu."
+      ],
+      "thresholds": {
+        "basis": "Wg wartości umowy",
+        "entries": [
+          { "range": "do 20 000 PLN", "approvers": "Dział prawny, HoD" },
+          { "range": "20 000 – 100 000 PLN", "approvers": "Dział prawny, HoD, dyrektor" },
+          { "range": "powyżej 100 000 PLN", "approvers": "+ Zarząd" }
+        ]
+      }
+    },
+    {
+      "id": "contract-annex",
+      "name": "Aneks do umowy",
+      "appliesTo": ["Aneks do umowy", "porozumienie zmieniające"],
+      "version": "1.4",
+      "owner": "Dział prawny",
+      "updatedAt": "2026-08-21",
+      "activeDocuments": 2,
+      "steps": [
+        { "name": "Rejestracja", "role": "Pracownik rejestrujący", "slaDays": null },
+        { "name": "Opisanie", "role": "Osoba odpowiedzialna za umowę", "slaDays": 2 },
+        { "name": "Akceptacja prawna", "role": "Dział prawny", "slaDays": 3 },
+        {
+          "name": "Akceptacja dyrektora",
+          "role": "Dyrektor",
+          "condition": "zmiana wartości > 20 000 PLN",
+          "slaDays": 3
+        }
+      ],
+      "conditions": [
+        "Wymagane pola: rodzaj, numer umowy bazowej, zakres zmian, data wejścia w życie.",
+        "Aneks musi być powiązany z umową zarejestrowaną w EOD.",
+        "Projekt aneksu (PDF lub DOCX) w załączeniu jest obowiązkowy.",
+        "Zmiana wartości umowy wymaga ponownego sprawdzenia progów akceptacji."
+      ],
+      "thresholds": {
+        "basis": "Wg zmiany wartości umowy",
+        "entries": [
+          { "range": "bez zmiany wartości", "approvers": "Dział prawny" },
+          { "range": "do 20 000 PLN", "approvers": "Dział prawny, HoD" },
+          { "range": "powyżej 20 000 PLN", "approvers": "Dział prawny, HoD, dyrektor" }
+        ]
+      }
+    },
+    {
+      "id": "internal-document",
+      "name": "Dokument wewnętrzny",
+      "appliesTo": ["Notatka służbowa", "wniosek wewnętrzny", "polecenie służbowe"],
+      "version": "1.1",
+      "owner": "Sekretariat",
+      "updatedAt": "2026-06-05",
+      "activeDocuments": 3,
+      "steps": [
+        { "name": "Rejestracja", "role": "Pracownik rejestrujący", "slaDays": null },
+        { "name": "Akceptacja HoD", "role": "Kierownik działu", "slaDays": 2 },
+        { "name": "Realizacja", "role": "Adresat dokumentu", "slaDays": 5 }
+      ],
+      "conditions": [
+        "Wymagane pola: rodzaj, tytuł, dział wnioskujący, adresat.",
+        "Treść dokumentu w opisie lub załącznik (PDF) jest obowiązkowy.",
+        "Zobowiązania finansowe obsługują procesy faktury kosztowej i umowy."
+      ],
+      "thresholds": {
+        "basis": "Bez progów kwotowych",
+        "entries": [{ "range": "wszystkie dokumenty", "approvers": "HoD" }]
+      }
+    },
+    {
+      "id": "acceptance-protocol",
+      "name": "Protokół odbioru",
+      "appliesTo": ["Protokół odbioru usług", "protokół odbioru dostawy"],
+      "version": "1.0",
+      "owner": "Dział zakupów",
+      "updatedAt": "2026-07-30",
+      "activeDocuments": 1,
+      "steps": [
+        { "name": "Rejestracja", "role": "Pracownik rejestrujący", "slaDays": null },
+        { "name": "Potwierdzenie odbioru", "role": "Odbiorca w firmie", "slaDays": 2 },
+        {
+          "name": "Akceptacja HoD",
+          "role": "Kierownik działu",
+          "condition": "wartość odbioru > 10 000 PLN",
+          "slaDays": 2
+        }
+      ],
+      "conditions": [
+        "Wymagane pola: rodzaj, numer umowy lub zamówienia PO, data odbioru, zakres odbioru.",
+        "Protokół musi być powiązany z umową lub zamówieniem PO.",
+        "Podpisany protokół (PDF) w załączeniu jest obowiązkowy.",
+        "Zastrzeżenia do odbioru należy wpisać w komentarzu przed akceptacją."
+      ],
+      "thresholds": {
+        "basis": "Wg wartości odbioru",
+        "entries": [
+          { "range": "do 10 000 PLN", "approvers": "Odbiorca w firmie" },
+          { "range": "powyżej 10 000 PLN", "approvers": "Odbiorca w firmie, HoD" }
+        ]
+      }
+    }
+  ]
+}
