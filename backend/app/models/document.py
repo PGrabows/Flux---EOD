@@ -1,6 +1,8 @@
-from app.extensions import db
-from datetime import datetime, timezone
 from uuid import uuid4
+
+from app.extensions import db
+from app.models.types import UtcDateTime
+from app.utils.clock import utcnow
 
 
 class Document(db.Model):
@@ -14,8 +16,8 @@ class Document(db.Model):
     uploaded_by = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     status_id = db.Column(db.String(36), db.ForeignKey("document_statuses.id"))
     type_id = db.Column(db.String(36), db.ForeignKey("document_types.id"))
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
+    updated_at = db.Column(UtcDateTime, default=utcnow, onupdate=utcnow)
 
     # OCR extracted fields
     document_number = db.Column(db.String(100))
@@ -35,7 +37,7 @@ class DocumentVersion(db.Model):
     document_id = db.Column(db.String(36), db.ForeignKey("documents.id"), nullable=False)
     version_number = db.Column(db.Integer, nullable=False)
     storage_path = db.Column(db.String(500), nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
 
     document = db.relationship("Document", back_populates="versions")
 
@@ -64,7 +66,7 @@ class OcrJob(db.Model):
     status = db.Column(db.String(20), nullable=False, default="pending")  # pending, processing, completed, failed
     extracted_text = db.Column(db.Text)
     error_message = db.Column(db.String(500))
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    completed_at = db.Column(db.DateTime)
+    created_at = db.Column(UtcDateTime, default=utcnow)
+    completed_at = db.Column(UtcDateTime)
 
     document = db.relationship("Document", back_populates="ocr_jobs")
