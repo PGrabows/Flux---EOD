@@ -38,8 +38,18 @@ def create_app(config_name: str = "default", config_overrides: Mapping[str, Any]
 
     register_error_handlers(app)
 
+    from app.services import password_service
+
+    password_service.init_app(app)
     if not app.testing:
         _configure_logging()
+
+    from app.cli import auth_cli, ops_cli
+    from app.security.auth import init_auth
+
+    init_auth(app)
+    app.cli.add_command(auth_cli)
+    app.cli.add_command(ops_cli)
 
     # Register blueprints
     from app.routes.auth import auth_bp

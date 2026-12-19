@@ -1,10 +1,15 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from sqlalchemy import select
 
 from app import create_app
 from app.extensions import db
+from app.models.user import Role, User, UserRole
+from app.services import password_service, rbac_service
 from app.utils.clock import CLOCK_EXTENSION
+
+TEST_PASSWORD = "Correct-Horse-Battery-42"
 
 
 class FakeClock:
@@ -40,3 +45,33 @@ def clock(app):
     fake = FakeClock(datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc))
     app.extensions[CLOCK_EXTENSION] = fake
     return fake
+
+
+@pytest.fixture
+def rbac(app):
+    rbac_service.seed_rbac()
+    db.session.commit()
+
+
+@pytest.fixture
+def make_user(app, rbac):
+    def factory(username="jan.kowalski", *, roles=("Viewer",), password=TEST_PASSWORD, **fields):
+        user = User(
+            username=username,
+            display_name=fields.pop("display_name", username.replace(".", " ").title()),
+            password_hash=password_service.hash_password(password) if password else None,
+            **fields,
+        )
+        db.session.add(user)
+        db.session.flush()
+        for role_name in roles:
+            role = db.session.scalar(select(Role).where(Role.name == role_name))
+            db.session.add(UserRole(user_id=user.id, role_id=role.id))
+        db.session.commit()
+        return user
+
+    return factory
+
+
+def login(client, username="jan.kowalski", password=TEST_PASSWORD, **extra):
+    return client.post("/api/auth/login", json={"username": username, "password": password, **extra})
