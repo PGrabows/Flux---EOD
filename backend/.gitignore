@@ -1,0 +1,7 @@
+# Lokalne bazy SQLite (dev: backend/instance/fluxis.db) wraz z plikami WAL.
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field
+from datetime import date
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentUploadSchema(BaseModel):
@@ -7,22 +9,11 @@ class DocumentUploadSchema(BaseModel):
 
 
 class DocumentUpdateSchema(BaseModel):
+    """The only fields a client may change; anything else (storage_path, uploaded_by, id...) is 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
     document_number: str | None = Field(None, max_length=100)
-    document_date: str | None = None  # ISO format date
+    document_date: date | None = None  # ISO 8601 date
     seller: str | None = Field(None, max_length=255)
     amount: float | None = None
-
-
-class LoginSchema(BaseModel):
-    username: str = Field(..., min_length=1, max_length=100)
-    password: str = Field(..., min_length=1)
-
-
-class CreateUserSchema(BaseModel):
-    username: str = Field(..., min_length=1, max_length=100)
-    email: str = Field(..., min_length=1)
-    password: str = Field(..., min_length=8)
-
-
-class AssignRoleSchema(BaseModel):
-    role_id: str = Field(...)

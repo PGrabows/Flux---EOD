@@ -12,3 +12,7 @@
 **/*.log
 backend/storage
 backend/uploads
+backend/instance
+backend/*.db
+**/.pytest_cache
+backend/tests

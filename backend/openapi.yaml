@@ -1,0 +1,634 @@
+openapi: 3.1.0
+info:
+  title: Fluxis EOD API
+  version: 0.1.0
+  description: |
+    Hand-written contract (docs/AUTH_BACKEND_PLAN.md §5). Keep in sync with app/routes.
+    Authentication: server-side session in the HttpOnly cookie `fluxis_session`
+    (name configurable via AUTH_COOKIE_NAME, Path=/api, SameSite=Lax, Secure in production,
+    no Max-Age). No token is ever returned in a response body. State-changing requests with a
+    session send the CSRF token from the login/me response in `X-CSRF-Token`.
+servers:
+  - url: /
+tags:
+  - name: health
+  - name: auth
+  - name: users
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      summary: Liveness check (public, used by Docker and deploy health checks)
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with username and password
+      description: |
+        Creates a new session (a new token on every login) and sets the session cookie. A valid
+        session already held by this browser is revoked.
+        A wrong password and an unknown username return an identical 401.
+        Decision order: per-IP throttle (429) -> lockout (423, same response for any password
+        and for unknown usernames, not counted) -> password check (401, counted) -> inactive
+        account (403, only after a correct password) -> success. An `Origin` header, when sent,
+        must be in ALLOWED_ORIGINS (else 403 csrf_failed); no CSRF token is needed.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=<opaque token>; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+        "403":
+          $ref: "#/components/responses/AccountInactiveOrCsrf"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "423":
+          $ref: "#/components/responses/AccountLocked"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Log out (revoke the current session and clear the cookie)
+      operationId: logout
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "204":
+          description: Logged out; the cookie is cleared (Max-Age=0)
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=; Max-Age=0; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/CsrfFailed"
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Current session (SPA bootstrap; returns the CSRF token after a reload)
+      operationId: getCurrentSession
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Current user, permissions and session
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+  /api/auth/password:
+    post:
+      tags: [auth]
+      summary: Change the own password (local accounts)
+      description: |
+        A wrong current password returns 422 on `currentPassword` and counts as a failed login
+        for the account lockout (a policy error on `newPassword` does not count). Success
+        revokes ALL sessions of the user (also the current one) and starts a new session for
+        this browser: new cookie and a new CSRF token in the response body.
+      operationId: changePassword
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Password changed; new session (same body as login)
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=<new opaque token>; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          description: "csrf_failed, or permission_denied for directory (LDAP) accounts"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "423":
+          $ref: "#/components/responses/AccountLocked"
+  /api/users:
+    get:
+      tags: [users]
+      summary: List users with lock state (requires users:view)
+      description: Also served at /api/users/ (no redirect). Ordered by username.
+      operationId: listUsers
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Page of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    post:
+      tags: [users]
+      summary: Create a local account (requires users:create; roles also need roles:assign)
+      operationId: createUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}:
+    get:
+      tags: [users]
+      summary: User details with lock state (requires users:view)
+      operationId: getUser
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [users]
+      summary: Update display name, e-mail or active flag (users:edit; changing isActive also users:delete)
+      description: Deactivation revokes all sessions of the user. The username cannot be changed.
+      operationId: updateUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}/roles:
+    post:
+      tags: [users]
+      summary: Assign a role (requires roles:assign); revokes the user's sessions
+      description: Assigning a role the user already has changes nothing.
+      operationId: assignRole
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRoleRequest"
+      responses:
+        "200":
+          description: User with the new role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}/unlock:
+    post:
+      tags: [users]
+      summary: Remove a temporary or permanent login lock (requires users:edit)
+      operationId: unlockUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "204":
+          description: Unlocked (also when the account was not locked)
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: fluxis_session
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  headers:
+    NoStore:
+      description: All /api/auth/* responses are not cacheable
+      schema:
+        type: string
+        const: no-store
+    RetryAfter:
+      description: Seconds until the next attempt is possible
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: "firstname.lastname; trimmed and lower-cased by the server"
+          examples: [jan.kowalski]
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+        remember:
+          type: boolean
+          default: false
+          description: Accepted and ignored (the cookie is always a session cookie)
+      additionalProperties: true
+    AuthUser:
+      type: object
+      required: [id, username, displayName, email, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: [string, "null"]
+        roles:
+          type: array
+          description: Role codes, e.g. SysAdmin, TeamCoordinator
+          items:
+            type: string
+    AuthSession:
+      type: object
+      required: [user, permissions, csrfToken, sessionExpiresAt]
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        permissions:
+          type: array
+          description: Permission keys from docs/RBAC_Permissions_Matrix.md (UX only)
+          items:
+            type: string
+        csrfToken:
+          type: string
+        sessionExpiresAt:
+          type: string
+          format: date-time
+          description: Idle expiry (UTC, ISO 8601); slides with activity
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+        newPassword:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+          description: "Min. 12 characters, must not contain the username or its parts, must differ from the current one"
+    User:
+      type: object
+      required: [id, username, displayName, email, authSource, isActive, roles, lastLoginAt, isLocked, lockedAt, lockedUntil]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: [string, "null"]
+        authSource:
+          type: string
+          enum: [local, ldap]
+        isActive:
+          type: boolean
+        roles:
+          type: array
+          items:
+            type: string
+        lastLoginAt:
+          type: [string, "null"]
+          format: date-time
+        isLocked:
+          type: boolean
+        lockedAt:
+          type: [string, "null"]
+          format: date-time
+          description: Set for a permanent lock (cleared only by an admin)
+        lockedUntil:
+          type: [string, "null"]
+          format: date-time
+          description: Set while a temporary lock is active
+    CreateUserRequest:
+      type: object
+      required: [username, displayName, password]
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          maxLength: 64
+          description: "firstname.lastname; Polish letters are transliterated (Łukasz.Żak -> lukasz.zak)"
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        email:
+          type: [string, "null"]
+          maxLength: 255
+        password:
+          type: string
+          format: password
+          maxLength: 1024
+          description: "Min. 12 characters, must not contain the username or its parts"
+        roles:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+          description: Role codes, e.g. Author, TeamCoordinator
+    UpdateUserRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        email:
+          type: [string, "null"]
+          maxLength: 255
+          description: null clears the e-mail
+        isActive:
+          type: boolean
+    AssignRoleRequest:
+      type: object
+      required: [role]
+      additionalProperties: false
+      properties:
+        role:
+          type: string
+          description: Role code, e.g. HR
+    UserList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              description: |
+                Domain codes (app/errors.py) plus generic HTTP errors (snake_case of the HTTP
+                status name, e.g. 413 request_entity_too_large).
+              enum:
+                - invalid_credentials
+                - session_expired
+                - not_authenticated
+                - csrf_failed
+                - account_inactive
+                - permission_denied
+                - not_found
+                - account_temporarily_locked
+                - account_locked
+                - too_many_requests
+                - validation_error
+                - internal_error
+                - bad_request
+                - method_not_allowed
+                - request_entity_too_large
+                - unsupported_media_type
+                - not_implemented
+            message:
+              type: string
+            details:
+              description: Only for validation_error
+              oneOf:
+                - type: "null"
+                - type: array
+                  items:
+                    type: object
+                    required: [field, message]
+                    properties:
+                      field:
+                        type: string
+                      message:
+                        type: string
+  responses:
+    PermissionDenied:
+      description: permission_denied
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: not_found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidCredentials:
+      description: "invalid_credentials (same for a wrong password and an unknown username)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotAuthenticated:
+      description: "not_authenticated (no cookie) or session_expired (cookie sent, session expired/revoked)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    AccountInactiveOrCsrf:
+      description: "account_inactive (correct password, inactive account) or csrf_failed (foreign Origin)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    CsrfFailed:
+      description: csrf_failed (missing or wrong X-CSRF-Token)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ValidationError:
+      description: validation_error with details
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    AccountLocked:
+      description: "account_temporarily_locked (with Retry-After) or account_locked (permanent, no Retry-After)"
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: too_many_requests (per-IP throttling)
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

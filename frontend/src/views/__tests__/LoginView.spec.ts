@@ -3,6 +3,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { http } from '@/api/http'
+import { createMockSession } from '@/features/auth/mocks/session'
+import { useSessionStore } from '@/features/auth/stores/session'
 import LoginView from '@/views/LoginView.vue'
 import { createTestRouter } from '@/test/router'
 
@@ -27,9 +29,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function mountView(router: Awaited<ReturnType<typeof createTestRouter>>) {
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  wrapper = mount(LoginView, {
+    global: { plugins: [router, [VueQueryPlugin, { queryClient }]] },
+  })
+  return wrapper
+}
+
 async function submitWithRedirect(redirect?: string) {
-  vi.spyOn(http, 'post').mockResolvedValue({ data: {} })
-  const router = await createTestRouter('/dashboard')
+  vi.spyOn(http, 'post').mockResolvedValue({ data: createMockSession() })
+  const router = await createTestRouter('/login')
+  useSessionStore().clear()
   await router.push({ path: '/login', query: redirect === undefined ? {} : { redirect } })
 
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -46,6 +57,17 @@ async function submitWithRedirect(redirect?: string) {
 }
 
 describe('LoginView', () => {
+  it('po wygaśnięciu sesji pokazuje komunikat', async () => {
+    const router = await createTestRouter('/login?reason=session-expired')
+    const view = mountView(router)
+    expect(view.get('[data-testid="session-expired"]').text()).toContain('Sesja wygasła')
+  })
+
+  it('bez powodu nie pokazuje komunikatu o wygaśnięciu sesji', async () => {
+    const router = await createTestRouter('/login')
+    expect(mountView(router).find('[data-testid="session-expired"]').exists()).toBe(false)
+  })
+
   it('po zalogowaniu przechodzi na poprawny wewnętrzny redirect', async () => {
     const router = await submitWithRedirect('/documents')
     expect(router.currentRoute.value.fullPath).toBe('/documents')
