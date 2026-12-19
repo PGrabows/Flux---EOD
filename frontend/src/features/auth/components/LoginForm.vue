@@ -14,10 +14,10 @@ import { toast } from 'vue-sonner'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { toLoginError, useLoginMutation } from '@/features/auth/api/auth'
+import { toLoginError } from '@/features/auth/api/auth'
+import { useLoginMutation } from '@/features/auth/composables/useLoginMutation'
 import { toTypedSchema } from '@/lib/zod-typed-schema'
 
 const emit = defineEmits<{ success: [] }>()
@@ -26,21 +26,20 @@ const emit = defineEmits<{ success: [] }>()
 const DEFAULT_LOCK_SECONDS = 15 * 60
 
 const schema = z.object({
-  username: z.string().trim().min(1, 'Wpisz login.'),
-  password: z.string().min(1, 'Wpisz hasło.'),
-  remember: z.boolean(),
+  // Limity z backendu (`LoginRequest`): login 1–64 znaki po obcięciu spacji, hasło 1–1024.
+  username: z.string().trim().min(1, 'Wpisz login.').max(64, 'Login może mieć najwyżej 64 znaki.'),
+  password: z.string().min(1, 'Wpisz hasło.').max(1024, 'Hasło może mieć najwyżej 1024 znaki.'),
 })
 
 type LoginFormValues = z.infer<typeof schema>
 
 const { defineField, errors, handleSubmit, resetField, submitCount } = useForm<LoginFormValues>({
   validationSchema: toTypedSchema(schema),
-  initialValues: { username: '', password: '', remember: false },
+  initialValues: { username: '', password: '' },
 })
 
 const [username, usernameAttrs] = defineField('username')
 const [password, passwordAttrs] = defineField('password')
-const [remember] = defineField('remember')
 
 const showPassword = ref(false)
 const credentialsRejected = ref(false)
@@ -89,7 +88,7 @@ const onSubmit = handleSubmit(async (values) => {
         id: 'login-status',
         description: 'Login lub hasło są nieprawidłowe. Sprawdź dane i spróbuj ponownie.',
       })
-    } else if (loginError.kind === 'locked') {
+    } else if (loginError.kind === 'temporarily-locked') {
       const seconds = loginError.retryAfterSeconds ?? DEFAULT_LOCK_SECONDS
       const minutes = Math.max(1, Math.ceil(seconds / 60))
       lock(seconds)
@@ -97,6 +96,33 @@ const onSubmit = handleSubmit(async (values) => {
         id: 'login-status',
         description: `Ze względów bezpieczeństwa logowanie zostało chwilowo wstrzymane. Spróbuj ponownie za ${minutes} min lub skontaktuj się z administratorem.`,
         duration: 10_000,
+      })
+    } else if (loginError.kind === 'account-locked') {
+      // Trwała blokada – bez odliczania, odblokowuje tylko administrator.
+      resetField('password')
+      toast.error('Nie udało się zalogować', {
+        id: 'login-status',
+        description: 'Konto zablokowane – skontaktuj się z administratorem.',
+        duration: 10_000,
+      })
+    } else if (loginError.kind === 'account-inactive') {
+      resetField('password')
+      toast.error('Nie udało się zalogować', {
+        id: 'login-status',
+        description: 'Konto nieaktywne. Skontaktuj się z administratorem.',
+        duration: 10_000,
+      })
+    } else if (loginError.kind === 'request-rejected') {
+      toast.error('Nie udało się zalogować', {
+        id: 'login-status',
+        description:
+          'Serwer odrzucił żądanie ze względów bezpieczeństwa. Odśwież stronę i spróbuj ponownie; jeśli problem się powtarza, skontaktuj się z administratorem.',
+        duration: 10_000,
+      })
+    } else if (loginError.kind === 'invalid-request') {
+      toast.error('Nie udało się zalogować', {
+        id: 'login-status',
+        description: 'Login lub hasło mają niepoprawny format. Sprawdź dane i spróbuj ponownie.',
       })
     } else {
       toast.error('Nie udało się zalogować', {
@@ -148,7 +174,7 @@ function onForgotPassword() {
             autocomplete="username"
             autocapitalize="none"
             spellcheck="false"
-            placeholder="np. akowalska"
+            placeholder="np. jan.kowalski"
             class="h-11 rounded-[10px] pl-10 text-sm"
             :aria-invalid="usernameInvalid || undefined"
             :aria-describedby="usernameError ? 'login-username-error' : undefined"
@@ -213,11 +239,8 @@ function onForgotPassword() {
         </p>
       </div>
 
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <Checkbox id="login-remember" v-model="remember" name="remember" class="size-4.5" />
-          <Label for="login-remember" class="text-[13px] font-medium">Zapamiętaj mnie</Label>
-        </div>
+      <!-- „Zapamiętaj mnie” ukryte: backend ignoruje `remember` (decyzja D1, AUTH_BACKEND_PLAN.md). -->
+      <div class="flex items-center justify-end gap-3">
         <Button
           type="button"
           variant="link"

@@ -9,6 +9,7 @@ import {
 } from 'vue-router'
 
 import { isDemoMode } from '@/config/demo'
+import { installAuthGuard } from '@/features/auth'
 import { ERP_REQUEST_FORM_TYPES } from '@/features/erp-portal/request-form-types'
 
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -116,7 +117,6 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: AppLayout,
-    // Tylko znacznik – bez guarda (patrz `RouteMeta.requiresAuth` w ./types).
     meta: { requiresAuth: true },
     children: [
       { path: '', redirect: { name: 'dashboard' satisfies AppRouteName } },
@@ -202,4 +202,6 @@ export const router = createRouter({
   scrollBehavior,
 })
 
+// Kolejność ma znaczenie: najpierw sesja (`GET /api/auth/me`), potem uprawnienia z sesji.
+installAuthGuard(router)
 installRouteAccessGuard(router)

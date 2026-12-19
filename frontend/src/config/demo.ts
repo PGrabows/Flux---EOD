@@ -5,7 +5,8 @@
  * i obraz Dockera go nie ustawiają. Funkcja zamiast stałej, żeby testy mogły
  * podmieniać zmienną przez `vi.stubEnv`.
  *
- * TODO(Faza 2): usunąć razem z bypassem logowania po wdrożeniu backend auth.
+ * Logowanie w demo (mock sesji bez backendu) sprawdza zmienną inline w `features/auth`,
+ * żeby w buildzie produkcyjnym gałąź demo była usuwana przy minifikacji.
  */
 export function isDemoMode(): boolean {
   return import.meta.env.VITE_DEMO_MODE === 'true'
