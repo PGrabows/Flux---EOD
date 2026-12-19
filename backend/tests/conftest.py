@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app import create_app
+from app.config import Settings
 from app.extensions import db
 from app.models.user import Role, User, UserRole
 from app.services import password_service, rbac_service
@@ -21,6 +22,14 @@ class FakeClock:
 
     def advance(self, **kwargs) -> None:
         self.now += timedelta(**kwargs)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_environment(monkeypatch):
+    """Tests that build the config from os.environ must not see a developer's backend/.env,
+    which app.config loads with load_dotenv() at import (e.g. AUTH_COOKIE_SECURE=false)."""
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture
