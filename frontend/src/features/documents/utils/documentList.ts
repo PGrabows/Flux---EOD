@@ -26,7 +26,7 @@ import { formatAmountRange, formatFilterDateRange } from './format'
 
 /**
  * NIP bez spacji, myślników (także półpauzy) i prefiksu VAT-UE „PL” –
- * „123-456-78-90” → „1234567890”, „PL 113 245 67 98” → „1132456798”.
+ * „123-456-78-90” → „1234567890”, „PL 113 245 67 95” → „1132456795”.
  */
 export function normalizeNip(value: string): string {
   return value.replace(/[\s\-\u2010-\u2015]/g, '').replace(/^pl/i, '')

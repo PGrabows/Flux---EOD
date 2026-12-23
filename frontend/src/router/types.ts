@@ -41,6 +41,7 @@ export type AppRouteName =
   | 'documents'
   | 'document-new'
   | 'document-details'
+  | 'document-edit'
   | 'budgets'
   | 'budget-details'
   | 'my-center'

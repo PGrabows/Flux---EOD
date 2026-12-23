@@ -113,7 +113,7 @@ export function formatDateLong(iso: string): string {
   return formatIso(iso, 'd MMM yyyy')
 }
 
-/** NIP z separatorami: „5213456789” → „521-345-67-89”; inny format bez zmian. */
+/** NIP z separatorami: „5213456784” → „521-345-67-84”; inny format bez zmian. */
 export function formatNip(nip: string): string {
   const match = /^(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(nip)
   return match ? match.slice(1).join('-') : nip

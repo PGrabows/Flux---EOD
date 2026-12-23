@@ -2,7 +2,7 @@
 
 > Scope: registering, storing, indexing/searching and editing documents (Phase 3 in `docs/.ARCHITECTURE.md` §10).
 > Aligned with `docs/.AGENTS.md`, `docs/.ARCHITECTURE.md` (§4, §5, §7) and `docs/RBAC_Permissions_Matrix.md`. If this plan conflicts with them, they win.
-> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-5 are implemented on `backend/documentIndexing`.
+> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-7 are implemented on `backend/documentIndexing`.
 
 **Out of scope:** the OCR worker and Gemini calls (Phase 4), approval workflow (Phase 5), budgets and purchase orders as modules, comments, management UI for document types, ERP documents. §10 lists what this module prepares for them.
 
@@ -136,7 +136,7 @@ Differences from the current mock list: `q` matches words in any order (the mock
 **Validation**
 
 - Unknown fields are rejected (`extra="forbid"`). Limits equal `frontend/src/features/documents/schemas.ts`.
-- The subtype must belong to the type; the recipient must be an active user; NIP must have a valid checksum. None of the NIPs in the frontend mocks passes it.
+- The subtype must belong to the type; the recipient must be an active user; NIP must have a valid checksum. The NIPs in the frontend mocks pass it since step 7.
 - Finance data is required for `invoice` and optional otherwise. Gross is computed on the server.
 - `poCode` and `budgetCode` are stored but not checked, because those modules have no backend yet.
 
@@ -176,14 +176,26 @@ Each step is one reviewable PR with tests and an updated `backend/openapi.yaml`.
 | 4 | **Files (done)**: storage service, validation, versions, preview, download, limits | `storage_service.py`, `attachment_service.py`, `nginx.conf`, `compose.yaml` | Spoofed type, path traversal, 16 MB file and failed commit are tested; upload works through nginx |
 | 5 | **Index and list (done)**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
 | 6 | **Frontend: list and details (done)** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
-| 7 | **Frontend: create and edit**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
+| 7 | **Frontend: create and edit (done)**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
 | 8 | **Hardening**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
 
-**State after step 6.** The backend API in §6 is complete. The document list, filters, details, history and files use it; registering and editing documents in the frontend is step 7.
+**State after step 7.** The backend API in §6 is complete and the frontend uses it for the list, details, history, files, registration and editing. Step 8 is left.
+
+Step 7 details:
+
+- The form no longer asks for the number and registration date. It adds an optional title, the issuer's number and the issue date.
+- Required for every type: type, subtype, archive number, recipient, description. Invoices also need amounts, PO, payment date and both parties, as in the original design. The server is less strict (it requires only the amounts), so this can be relaxed in `getRequiredFields`.
+- Budgets have no backend, so outside demo mode the budget is an optional code and the justification is optional.
+- Party roles follow the type: lessor/lessee for a lease, contractor/client for other contracts, seller/buyer otherwise. An edited document keeps its roles until its type changes.
+- Companies can be added to the dictionary from the form. It is shared by everyone and has no editing or merging screen yet.
+- Data is saved first, then files one after another. Failed files can be retried without registering again. After a lost connection the form checks whether the file was already saved.
+- Editing sends only changed fields. On 409 `stale_version` the user's input stays, untouched fields get the current values, and fields changed by both people are listed.
+- Files can be added, replaced and removed in the edit form. Deleting a document has an API but no button.
+- "Zapisz wersję roboczą" is shown only in demo mode, because the server has no incomplete drafts.
+- Mock documents are no longer part of the production bundle. Budgets and "Moje centrum" still use mocks.
 
 Step 6 details:
 
-- Outside demo mode the "Dodaj dokument" button is hidden and `/documents/new` shows a notice, because the form still saves only in browser memory. Remove both conditions in step 7 (`DocumentsView.vue`, `DocumentCreateView.vue`).
 - The main "Pobierz" button downloads the only file, or opens the attachments tab when there are several.
 - Budget name and remaining amount are not shown for real documents, because budgets have no backend.
 - Links from budgets and "Moje centrum" still point to mock documents, so outside demo mode they show "Nie znaleziono dokumentu". The sidebar counters are mock values too.
@@ -206,11 +218,11 @@ Details:
 
 **Open:** the catalog has no "PO" (purchase order) document type, because the frontend has none. Add it when the processes per type are defined (D3).
 
-Frontend changes (all except the number field done in step 6):
+Frontend changes (done in steps 6 and 7):
 
 - document ids are UUIDs (`doc-NNNNN` only in demo mode);
 - `workflow` may be empty and departments may be missing;
-- the number field disappears from the form (D2);
+- the number field is gone from the form (D2);
 - approve, reject and comment stay hidden outside demo mode until their backend exists;
 - `build:demo` keeps using mocks, because the public demo has no backend.
 

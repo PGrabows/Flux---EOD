@@ -1,145 +1,70 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useQuery } from '@tanstack/vue-query'
 
+import { http } from '@/api/http'
 import { shouldRetryQuery } from '@/api/retry'
 
-import { createDocumentFormSchema, type DocumentFormValues } from '../documentFormSchema'
-import { DocumentActionError } from '../errors'
 import {
-  addMockDocument,
-  DEMO_ACTOR_DEPARTMENT,
-  DEMO_ACTOR_NAME,
-  getMockDetailsRecord,
-  getMockDocuments,
-  nextMockDocumentId,
-} from '../mocks/documentStore'
-import {
-  documentDetailsExtraSchema,
-  documentDetailsSchema,
-  documentListItemBaseSchema,
-  documentListSchema,
-  documentPartySchema,
-} from '../schemas'
+  apiDocumentDetailsSchema,
+  contractorResponseSchema,
+  formDictionariesSchema,
+} from '../apiSchemas'
+import type { DocumentFormValues } from '../documentFormSchema'
+import { createMockDocument, getMockDictionaries } from '../mocks/documentCreate'
 import type { BudgetOption, DocumentDetails } from '../types'
-import {
-  type AttachmentDraft,
-  buildNewDocument,
-  type ContractorEntry,
-  getContractorDirectory,
-  getRecipientDirectory,
-  type RecipientEntry,
-} from '../utils/documentCreate'
-import { documentDetailsQueryKey } from './documentDetails'
-import { documentsQueryKey } from './documents'
+import type { ContractorEntry } from '../utils/contractors'
+import type { AttachmentDraft, RecipientEntry } from '../utils/documentCreate'
+import { toDocumentPayload } from '../utils/documentForm'
 
 /*
- * Rejestracja nowego dokumentu – dziś na danych demo w pamięci (`mocks/documentStore`).
- *
- * TODO(Faza 3): kontrakty REST (serwer sprawdza `documents:upload`/`workflow:submit`,
- * waliduje DTO i pliki – rozmiar, rzeczywisty content-type, bezpieczna ścieżka – wylicza
- * kwoty i budżet, uruchamia obieg i zapisuje audit log bez treści dokumentu):
- * - `GET  /documents/form-dictionaries` → 200 `{ recipients, contractors }`;
- * - `POST /documents` (multipart: metadane JSON + pliki) → 201 szczegóły | 403 |
- *   409 (numer zajęty) | 422 (walidacja). Unikalność numeru rozstrzyga serwer.
+ * Słowniki formularza i rejestracja dokumentu. Numer, autora, datę rejestracji, kwoty pochodne
+ * i status ustala serwer; pliki wysyła się potem osobno (`./attachments`).
  */
 
 export interface DocumentFormDictionaries {
   recipients: RecipientEntry[]
   contractors: ContractorEntry[]
-  /**
-   * Artefakt mocka: numery istniejących dokumentów do kontroli unikalności po stronie klienta.
-   * TODO(Faza 3): usunąć `takenNumbers` (stąd i z `DocumentFormContext`) – unikalność
-   * rozstrzyga serwer, a odpowiedź 409 mapujemy na błąd pola `number`.
-   */
-  takenNumbers: string[]
 }
 
 export const documentFormDictionariesQueryKey = ['documents', 'form-dictionaries'] as const
 
-/** Słowniki formularza z magazynu demo (dane niezaufane – walidowane schematami). */
-export async function fetchDocumentFormDictionaries(): Promise<DocumentFormDictionaries> {
-  const documents = documentListSchema.parse(getMockDocuments())
-  const parties = documents.flatMap((document) => {
-    const record = getMockDetailsRecord(document.id) as { parties?: unknown } | undefined
-    const result = documentPartySchema.array().safeParse(record?.parties ?? [])
-    return result.success ? result.data : []
-  })
-  return {
-    recipients: getRecipientDirectory(documents),
-    contractors: getContractorDirectory(parties),
-    takenNumbers: documents.map((document) => document.number),
-  }
+export async function fetchDocumentFormDictionaries(
+  signal?: AbortSignal,
+): Promise<DocumentFormDictionaries> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return getMockDictionaries()
+  const { data } = await http.get<unknown>('/documents/form-dictionaries', { signal })
+  return formDictionariesSchema.parse(data)
 }
 
 export function useDocumentFormDictionariesQuery() {
   return useQuery({
     queryKey: documentFormDictionariesQueryKey,
-    queryFn: fetchDocumentFormDictionaries,
+    queryFn: ({ signal }) => fetchDocumentFormDictionaries(signal),
     retry: shouldRetryQuery,
   })
 }
 
 export interface CreateDocumentInput {
   values: DocumentFormValues
+  contractors: readonly ContractorEntry[]
+  /** Tylko demo: metadane plików i stan budżetu zapisywane razem z rekordem. */
   attachments: readonly AttachmentDraft[]
-  /**
-   * Wybrany budżet ze stanem z chwili wypełniania formularza (mock) – `remaining` pochodzi
-   * od klienta i nie jest wiarygodne.
-   * TODO(Faza 3): klient wysyła tylko `budgetCode`; serwer sam ustala budżet i jego stan
-   * po kodzie (limit, pozostała kwota, przekroczenie).
-   */
-  budget: BudgetOption
+  budget: BudgetOption | null
 }
 
-/** Rejestruje dokument; dane formularza są walidowane ponownie (jak zrobi to serwer). */
-export async function createDocument({
-  values,
-  attachments,
-  budget,
-}: CreateDocumentInput): Promise<DocumentDetails> {
-  const dictionaries = await fetchDocumentFormDictionaries()
-  const schema = createDocumentFormSchema({
-    recipients: dictionaries.recipients.map((recipient) => recipient.name),
-    contractors: dictionaries.contractors.map((contractor) => contractor.name),
-    takenNumbers: dictionaries.takenNumbers,
-    budgets: [budget],
-  })
-  const parsed = schema.safeParse(values)
-  if (!parsed.success) {
-    throw new DocumentActionError('validation', parsed.error.issues[0]?.message)
-  }
-  const find = <T extends { name: string }>(items: readonly T[], name: string) =>
-    items.find((item) => item.name === name)!
-
-  const details = documentDetailsSchema.parse(
-    buildNewDocument(parsed.data, {
-      id: nextMockDocumentId(),
-      now: new Date(),
-      actor: { name: DEMO_ACTOR_NAME, department: DEMO_ACTOR_DEPARTMENT },
-      recipient: find(dictionaries.recipients, parsed.data.recipient),
-      seller: find(dictionaries.contractors, parsed.data.seller),
-      buyer: find(dictionaries.contractors, parsed.data.buyer),
-      budget,
-      attachments,
-    }),
+export async function createDocument(input: CreateDocumentInput): Promise<DocumentDetails> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return createMockDocument(input)
+  const { data } = await http.post<unknown>(
+    '/documents',
+    toDocumentPayload(input.values, input.contractors),
   )
-  addMockDocument(
-    documentListItemBaseSchema.parse(details),
-    documentDetailsExtraSchema.parse(details),
-  )
-  return details
+  return apiDocumentDetailsSchema.parse(data)
 }
 
-/** Po rejestracji: szczegóły w cache, odświeżenie listy i słowników (zajęty numer). */
-export function useCreateDocumentMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: createDocument,
-    onSuccess: async (details) => {
-      queryClient.setQueryData(documentDetailsQueryKey(details.id), details)
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: documentsQueryKey }),
-        queryClient.invalidateQueries({ queryKey: documentFormDictionariesQueryKey }),
-      ])
-    },
-  })
+/** Dodaje firmę do słownika; 409 `already_exists`, gdy NIP (albo nazwa bez NIP) już w nim jest. */
+export async function createContractor(input: {
+  name: string
+  nip: string | null
+}): Promise<ContractorEntry> {
+  const { data } = await http.post<unknown>('/contractors', input)
+  return contractorResponseSchema.parse(data)
 }

@@ -12,7 +12,6 @@ import { apiAttachment, apiDetails, DOCUMENT_ID } from '@/features/documents/__t
 import { downloadBlob } from '@/lib/download'
 import { apiError } from '@/test/http'
 import { createTestRouter } from '@/test/router'
-import DocumentCreateView from '@/views/DocumentCreateView.vue'
 import DocumentDetailsView from '@/views/DocumentDetailsView.vue'
 
 vi.mock('vue-sonner', () => ({
@@ -158,6 +157,18 @@ describe('DocumentDetailsView – dane z API', () => {
   })
 })
 
+describe('DocumentDetailsView – edycja', () => {
+  it('„Edytuj” pokazuje tylko wtedy, gdy pozwala na to serwer', async () => {
+    const editLink = (w: VueWrapper) => w.findAll('a').find((link) => link.text() === 'Edytuj')
+    const { w } = await mountView(serve())
+    expect(editLink(w)?.attributes('href')).toBe(`${DOCUMENT_URL}/edit`)
+    w.unmount()
+
+    const { w: locked } = await mountView(serve(apiDetails({ allowedActions: [] })))
+    expect(editLink(locked)).toBeUndefined()
+  })
+})
+
 describe('DocumentDetailsView – pliki', () => {
   const attachments = { query: '?tab=attachments' }
 
@@ -237,16 +248,5 @@ describe('DocumentDetailsView – pliki', () => {
     await flushPromises()
     expect(router.currentRoute.value.query.tab).toBe('attachments')
     expect(downloadBlob).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('DocumentCreateView poza demo', () => {
-  it('nie pokazuje formularza, który zapisywałby tylko w pamięci przeglądarki', async () => {
-    signInWith('documents:view', 'documents:upload')
-    const router = await createTestRouter('/documents/new')
-    wrapper = mount(DocumentCreateView, { global: { plugins: [router] } })
-
-    expect(wrapper.find('form').exists()).toBe(false)
-    expect(wrapper.get('a').attributes('href')).toBe('/documents')
   })
 })

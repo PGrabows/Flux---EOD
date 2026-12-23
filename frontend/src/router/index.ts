@@ -144,6 +144,14 @@ export const routes: RouteRecordRaw[] = [
         props: true,
         meta: { title: 'Szczegóły dokumentu', permission: 'documents:view' },
       },
+      {
+        // Prawo do edycji konkretnego dokumentu (zakres, status) sprawdza widok i serwer.
+        path: 'documents/:id/edit',
+        name: 'document-edit' satisfies AppRouteName,
+        component: () => import('@/views/DocumentEditView.vue'),
+        props: true,
+        meta: { title: 'Edycja dokumentu', permission: 'documents:edit' },
+      },
       // TODO(RBAC): brak uprawnienia dla budżetów w RBAC Matrix i `@/config/permissions` –
       // po dopisaniu (np. `budgets:view`) dodać `meta.permission` do obu tras budżetów.
       {

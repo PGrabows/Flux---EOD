@@ -131,6 +131,11 @@ function saveDocumentDetails(details: DocumentDetails): DocumentDetails {
   return validated
 }
 
+/** Akcje bez backendu. Warunek wprost przy użyciu, żeby build produkcyjny nie zawierał makiet. */
+function unavailable(): never {
+  throw new DocumentActionError('invalid-state')
+}
+
 function requireDocument(id: string): DocumentDetails {
   const details = loadDocumentDetails(id)
   if (details === null) throw new DocumentActionError('not-found')
@@ -160,6 +165,7 @@ export async function approveDocument({
   id,
   stepId,
 }: ApproveDocumentInput): Promise<DocumentDetails> {
+  if (import.meta.env.VITE_DEMO_MODE !== 'true') return unavailable()
   return saveDocumentDetails(
     applyApproval(requireDecisionOn(id, stepId), DEMO_ACTOR_NAME, new Date()),
   )
@@ -177,6 +183,7 @@ export async function rejectDocument({
   stepId,
   reason,
 }: RejectDocumentInput): Promise<DocumentDetails> {
+  if (import.meta.env.VITE_DEMO_MODE !== 'true') return unavailable()
   const parsed = rejectReasonSchema.safeParse(reason)
   if (!parsed.success) {
     throw new DocumentActionError('validation', parsed.error.issues[0]?.message)
@@ -195,6 +202,7 @@ export async function addDocumentComment({
   id,
   body,
 }: AddDocumentCommentInput): Promise<DocumentDetails> {
+  if (import.meta.env.VITE_DEMO_MODE !== 'true') return unavailable()
   const parsed = commentBodySchema.safeParse(body)
   if (!parsed.success) {
     throw new DocumentActionError('validation', parsed.error.issues[0]?.message)

@@ -114,7 +114,7 @@ describe('dane demo szczegółów dokumentów', () => {
       modifiedAt: '2026-10-28T08:52:00',
       archiveNumber: 'ARCH/2026/FK/00457',
       recipient: { name: 'Michał Zawadzki', department: 'Dział IT' },
-      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
+      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456784' },
       value: { amount: 22693.5, currency: 'PLN' },
     })
     expect(details.parties.map(({ name, role }) => [name, role])).toEqual([

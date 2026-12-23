@@ -41,12 +41,14 @@ async function mountView() {
   return { w: wrapper, router }
 }
 
-// Widok na danych demo (`build:demo`); ścieżkę z API sprawdza DocumentDetailsApi.spec.ts.
+// Widok na danych demo (`build:demo`); ścieżkę z API sprawdza DocumentFormApi.spec.ts.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 7, 9, 30) })
   vi.stubEnv('VITE_DEMO_MODE', 'true')
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   wrapper?.unmount()
   wrapper = undefined
   document.body.innerHTML = ''
@@ -66,6 +68,7 @@ async function next(w: VueWrapper) {
 async function fill(w: VueWrapper, values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) {
     await w.get(`[name="${name}"]`).setValue(value)
+    await w.get(`[name="${name}"]`).trigger('blur')
   }
   await settle()
 }
@@ -74,8 +77,7 @@ async function fillInfo(w: VueWrapper) {
   await fill(w, { type: 'invoice' })
   await fill(w, {
     subtype: 'cost',
-    registeredAt: '2026-11-07',
-    number: 'DOC-2026-00190',
+    title: 'Licencje 2026',
     archiveNumber: 'ARCH/2026/FK/00457',
     recipient: 'Michał Zawadzki',
     description: 'Faktura za licencje oprogramowania.',
@@ -121,7 +123,7 @@ describe('DocumentCreateView', () => {
     expect(typeSelect.attributes('aria-invalid')).toBe('true')
     expect(document.activeElement).toBe(typeSelect.element)
     expect(w.text()).toContain('Wybierz rodzaj dokumentu')
-    expect(w.text()).toContain('Podaj numer dokumentu')
+    expect(w.text()).toContain('Podaj numer archiwalny')
   })
 
   it('przechodzi przez kroki, a „Wstecz” zachowuje wartości', async () => {
@@ -133,7 +135,8 @@ describe('DocumentCreateView', () => {
     expect(stepStates(w)).toEqual(['completed', 'current', 'pending', 'pending'])
     expect(document.activeElement?.textContent?.trim()).toBe('Dane finansowe')
 
-    await fill(w, { netAmount: '18450' })
+    await w.get('[name="netAmount"]').setValue('18450')
+    await settle()
     expect((w.get('[data-testid="gross-amount"]').element as HTMLInputElement).value).toBe(
       `22${NBSP}693,50`,
     )
@@ -143,7 +146,7 @@ describe('DocumentCreateView', () => {
     await settle()
 
     expect(w.get('[data-testid="form-step-counter"]').text()).toBe('Krok 1 z 4')
-    expect((w.get('[name="number"]').element as HTMLInputElement).value).toBe('DOC-2026-00190')
+    expect((w.get('[name="title"]').element as HTMLInputElement).value).toBe('Licencje 2026')
     expect((w.get('select[name="subtype"]').element as HTMLSelectElement).value).toBe('cost')
 
     await next(w)
@@ -204,7 +207,7 @@ describe('DocumentCreateView', () => {
 
     expect(w.find('[data-testid="document-form-summary"]').exists()).toBe(true)
     expect(w.find('[data-testid="form-step"]').exists()).toBe(false)
-    expect(w.get('[data-testid="readiness-count"]').text()).toBe('16 z 16')
+    expect(w.get('[data-testid="readiness-count"]').text()).toBe('14 z 14')
     expect(
       w
         .findAll('[data-testid="registration-readiness"] li')
@@ -214,11 +217,11 @@ describe('DocumentCreateView', () => {
     await w.get('[data-testid="register-document"]').trigger('click')
     await settle()
 
-    expect(toast.success).toHaveBeenCalledWith('Zarejestrowano dokument DOC-2026-00190.')
+    expect(toast.success).toHaveBeenCalledWith('Zarejestrowano dokument DOC-2026-00185.')
     expect(router.currentRoute.value.name).toBe('document-details')
     expect(router.currentRoute.value.params.id).toBe('doc-00185')
     const saved = await fetchDocumentDetails('doc-00185')
-    expect(saved?.title).toBe('Faktura DOC-2026-00190')
+    expect(saved?.title).toBe('Licencje 2026')
     expect(saved?.attachments.map((attachment) => attachment.fileName)).toEqual([
       'FV_10_2026_0457.pdf',
     ])
@@ -235,7 +238,7 @@ describe('DocumentCreateView', () => {
     await next(w)
 
     await fill(w, { buyer: 'Nieznana firma' })
-    expect(w.get('[data-testid="readiness-count"]').text()).toBe('15 z 16')
+    expect(w.get('[data-testid="readiness-count"]').text()).toBe('13 z 14')
 
     await w.get('[data-testid="register-document"]').trigger('click')
     await settle()

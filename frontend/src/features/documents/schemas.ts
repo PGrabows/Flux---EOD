@@ -230,6 +230,9 @@ export const documentPartySchema = z.object({
 
 const financeAmountSchema = z.number().finite().nonnegative().max(MAX_DOCUMENT_AMOUNT)
 
+/** Kod budżetu, np. `FIN-2026-01`. */
+export const budgetCodeSchema = z.string().regex(/^[A-Z]{2,10}-\d{4}-\d{2}$/)
+
 export const documentFinanceSchema = z.object({
   netAmount: financeAmountSchema.nullable(),
   /** Stawka VAT w procentach, np. `23`. */
@@ -247,7 +250,7 @@ export const documentFinanceSchema = z.object({
     .nullable(),
   budget: z
     .object({
-      code: z.string().regex(/^[A-Z]{2,10}-\d{4}-\d{2}$/),
+      code: budgetCodeSchema,
       /** Nazwa i stan są `null`, dopóki budżety nie mają backendu (serwer zna tylko kod). */
       name: z.string().min(1).max(200).nullable(),
       /** Może być ujemne – zaksięgowanie przekroczy budżet. */
@@ -290,6 +293,9 @@ export const COMMENT_MAX_LENGTH = 2000
 export const REJECT_REASON_MAX_LENGTH = 1000
 export const DESCRIPTION_MAX_LENGTH = 2000
 export const ARCHIVE_NUMBER_MAX_LENGTH = 50
+export const EXTERNAL_NUMBER_MAX_LENGTH = 100
+export const TITLE_MAX_LENGTH = 255
+export const CONTRACTOR_NAME_MAX_LENGTH = 200
 
 export const documentCommentSchema = z.object({
   id: z.string().min(1).max(64),
@@ -333,9 +339,11 @@ export const documentDetailsExtraSchema = z.object({
   description: z.string().min(1).max(DESCRIPTION_MAX_LENGTH),
   archiveNumber: z.string().min(1).max(ARCHIVE_NUMBER_MAX_LENGTH).nullable(),
   /** Numer nadany przez wystawcę, np. numer faktury. */
-  externalNumber: z.string().min(1).max(100).nullish(),
+  externalNumber: z.string().min(1).max(EXTERNAL_NUMBER_MAX_LENGTH).nullish(),
   /** Data wystawienia dokumentu. */
   documentDate: z.iso.date().nullish(),
+  /** Serwer pozwala edytować (uprawnienie, zakres i status); w demo brak. */
+  canEdit: z.boolean().optional(),
   parties: z.array(documentPartySchema).max(10),
   finance: documentFinanceSchema.nullable(),
   workflow: z.array(workflowStepSchema).min(1).max(10),

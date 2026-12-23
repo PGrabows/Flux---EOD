@@ -11,11 +11,12 @@ export function apiError(
   code?: string,
   headers: Record<string, string> = {},
   config: Partial<InternalAxiosRequestConfig> = {},
+  details: unknown = null,
 ): AxiosError {
   const requestConfig = { headers: new AxiosHeaders(), ...config } as InternalAxiosRequestConfig
   const response = {
     status,
-    data: code ? { error: { code, message: code, details: null } } : {},
+    data: code ? { error: { code, message: code, details } } : {},
     headers,
     statusText: '',
     config: requestConfig,

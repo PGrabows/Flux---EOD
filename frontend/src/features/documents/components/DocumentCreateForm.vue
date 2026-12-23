@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { isDemoMode } from '@/config/demo'
 import {
   EOD_CARD_CLASS,
   EOD_OUTLINE_BUTTON_CLASS,
@@ -15,6 +16,7 @@ import { useDocumentCreateForm } from '../composables/useDocumentCreateForm'
 import { DOCUMENT_FORM_STEPS } from '../documentFormSchema'
 import { DOCUMENT_FORM_CARD_META_CLASS, DOCUMENT_FORM_CARD_TITLE_CLASS } from '../styles'
 import DocumentBreadcrumb from './DocumentBreadcrumb.vue'
+import DocumentFileQueue from './DocumentFileQueue.vue'
 import DocumentFormAttachmentsSection from './DocumentFormAttachmentsSection.vue'
 import DocumentFormFinanceSection from './DocumentFormFinanceSection.vue'
 import DocumentFormInfoSection from './DocumentFormInfoSection.vue'
@@ -32,10 +34,12 @@ async function focusFirstError() {
 
 const {
   dictionariesQuery,
-  budgetsQuery,
+  budgets,
+  budgetsStatus,
   recipients,
   contractors,
-  budgetOptions,
+  requiredFields,
+  partyRoles,
   gross,
   poRemaining,
   budgetCheck,
@@ -47,9 +51,18 @@ const {
   goBack,
   register,
   isRegistering,
+  registered,
+  queue,
+  retryFiles,
+  addContractor,
 } = useDocumentCreateForm({ onInvalid: focusFirstError })
 
-const contractorNames = computed(() => contractors.value.map((contractor) => contractor.name))
+const { tasks: fileTasks, isRunning: isUploading } = queue
+const isDemo = isDemoMode()
+/** Poza demo obieg nie ma jeszcze backendu – nowy dokument dostaje pierwszy status rodzaju. */
+const afterRegistration = isDemo
+  ? 'Po rejestracji dokument trafi do obiegu akceptacji.'
+  : 'Po rejestracji dokument dostanie numer i status „Wersja robocza”.'
 const isLastStep = computed(() => stepIndex.value === DOCUMENT_FORM_STEPS.length - 1)
 const currentStepId = computed(() => DOCUMENT_FORM_STEPS[stepIndex.value]?.id)
 
@@ -88,16 +101,21 @@ const readinessPercent = computed(() =>
       <div class="flex-1" />
       <div class="flex flex-wrap items-center gap-2">
         <!-- P5: anulowanie bez potwierdzenia. -->
-        <Button as-child variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS">
+        <Button v-if="!registered" as-child variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS">
           <RouterLink :to="{ name: 'documents' }">Anuluj</RouterLink>
         </Button>
-        <Button variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS" @click="onSaveDraft">
+        <Button
+          v-if="isDemo"
+          variant="outline"
+          :class="EOD_OUTLINE_BUTTON_CLASS"
+          @click="onSaveDraft"
+        >
           Zapisz wersję roboczą
         </Button>
         <Button
-          v-if="isSummary"
+          v-if="isSummary && fileTasks.length === 0"
           :class="EOD_PRIMARY_BUTTON_CLASS"
-          :disabled="isRegistering"
+          :disabled="isRegistering || registered !== null"
           :aria-busy="isRegistering ? 'true' : undefined"
           data-testid="register-document"
           @click="register()"
@@ -114,8 +132,17 @@ const readinessPercent = computed(() =>
       </div>
     </div>
 
+    <DocumentFileQueue
+      v-if="registered && fileTasks.length > 0"
+      :title="`Zarejestrowano dokument ${registered.number}`"
+      :tasks="fileTasks"
+      :is-running="isUploading"
+      @retry="retryFiles"
+      @finish="$router.push({ name: 'document-details', params: { id: registered.id } })"
+    />
+
     <section
-      v-if="dictionariesQuery.isPending.value"
+      v-else-if="dictionariesQuery.isPending.value"
       aria-busy="true"
       aria-label="Wczytywanie formularza"
       class="flex flex-col gap-6"
@@ -126,7 +153,7 @@ const readinessPercent = computed(() =>
     </section>
 
     <section
-      v-else-if="dictionariesQuery.isError.value"
+      v-else-if="dictionariesQuery.isError.value && !dictionariesQuery.data.value"
       role="alert"
       class="flex flex-col items-center gap-3 rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface px-6 py-12 text-center"
     >
@@ -156,10 +183,11 @@ const readinessPercent = computed(() =>
         data-testid="document-form-summary"
       >
         <div class="flex min-w-0 flex-col gap-6">
-          <DocumentFormInfoSection :recipients="recipients" />
+          <DocumentFormInfoSection :recipients="recipients" :required="requiredFields" />
           <DocumentFormFinanceSection
-            :budgets="budgetOptions"
-            :budgets-status="budgetsQuery.status.value"
+            :budgets="budgets"
+            :required="requiredFields"
+            :budgets-status="budgetsStatus"
             :gross="gross"
             :po-remaining="poRemaining"
             :budget-check="budgetCheck"
@@ -168,7 +196,14 @@ const readinessPercent = computed(() =>
         </div>
 
         <div class="flex min-w-0 flex-col gap-6">
-          <DocumentFormPartiesSection :contractors="contractorNames" layout="stacked" />
+          <DocumentFormPartiesSection
+            :contractors="contractors"
+            :roles="partyRoles"
+            :required="requiredFields"
+            :can-add-contractor="!isDemo"
+            layout="stacked"
+            @add-contractor="addContractor"
+          />
 
           <section
             :aria-labelledby="readinessTitleId"
@@ -228,7 +263,7 @@ const readinessPercent = computed(() =>
               </li>
             </ul>
             <p class="text-xs leading-4 text-eod-muted-foreground">
-              Po rejestracji dokument trafi do obiegu akceptacji.
+              {{ afterRegistration }}
             </p>
           </section>
         </div>
@@ -237,18 +272,27 @@ const readinessPercent = computed(() =>
       <template v-else>
         <DocumentFormStepper :steps="DOCUMENT_FORM_STEPS" :current="stepIndex" />
 
-        <DocumentFormInfoSection v-if="currentStepId === 'info'" :recipients="recipients" />
+        <DocumentFormInfoSection
+          v-if="currentStepId === 'info'"
+          :recipients="recipients"
+          :required="requiredFields"
+        />
         <DocumentFormFinanceSection
           v-else-if="currentStepId === 'finance'"
-          :budgets="budgetOptions"
-          :budgets-status="budgetsQuery.status.value"
+          :budgets="budgets"
+          :required="requiredFields"
+          :budgets-status="budgetsStatus"
           :gross="gross"
           :po-remaining="poRemaining"
           :budget-check="budgetCheck"
         />
         <DocumentFormPartiesSection
           v-else-if="currentStepId === 'parties'"
-          :contractors="contractorNames"
+          :contractors="contractors"
+          :roles="partyRoles"
+          :required="requiredFields"
+          :can-add-contractor="!isDemo"
+          @add-contractor="addContractor"
         />
         <DocumentFormAttachmentsSection v-else v-model="attachments" />
 
@@ -264,7 +308,7 @@ const readinessPercent = computed(() =>
           </Button>
           <div class="flex-1" />
           <p v-if="isLastStep" class="text-xs leading-4 text-eod-muted-foreground">
-            Po rejestracji dokument trafi do obiegu akceptacji.
+            {{ afterRegistration }}
           </p>
           <!-- P3: krok 4 prowadzi do podsumowania; rejestruje dopiero przycisk w podsumowaniu. -->
           <Button type="submit" :class="EOD_PRIMARY_BUTTON_CLASS" data-testid="form-next">

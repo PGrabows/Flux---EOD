@@ -87,20 +87,6 @@ describe('DocumentsView', () => {
     expect(w.text()).not.toContain('Dodaj dokument')
   })
 
-  it('poza demo „Dodaj dokument” jest ukryte do podłączenia formularza', async () => {
-    vi.stubEnv('VITE_DEMO_MODE', 'false')
-    const w = await mountView()
-
-    expect(w.text()).not.toContain('Dodaj dokument')
-  })
-
-  it('poza demo „Dodaj dokument” jest ukryte do podłączenia formularza', async () => {
-    vi.stubEnv('VITE_DEMO_MODE', 'false')
-    const w = await mountView()
-
-    expect(w.text()).not.toContain('Dodaj dokument')
-  })
-
   it('„Szczegóły” w wierszu prowadzi do widoku szczegółów dokumentu', async () => {
     const w = await mountView()
     await flushPromises()

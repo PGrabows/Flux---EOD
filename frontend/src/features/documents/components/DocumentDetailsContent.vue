@@ -120,6 +120,7 @@ async function onRejectConfirm(reason: string) {
       ref="header"
       :document="document"
       :can-download="canDownloadDocument"
+      :can-edit="document.canEdit === true"
       :can-approve="canApprove"
       :can-reject="canReject"
       :is-acting="isActing"

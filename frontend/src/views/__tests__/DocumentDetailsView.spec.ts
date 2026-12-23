@@ -174,8 +174,8 @@ describe('DocumentDetailsView – doc-00183 (Figma)', () => {
       'Faktura za licencje oprogramowania oraz wsparcie techniczne na IV kwartał 2026. Dotyczy zamówienia PO-2026-0312. Płatność przelewem w terminie 14 dni od daty wystawienia.',
     )
     expect(info.findAll('[data-testid="document-party"]').map(words)).toEqual([
-      'NE Nexora Sp. z o.o. NIP 521-345-67-89 Sprzedawca',
-      'FL Fluxis Sp. z o.o. NIP 583-100-20-30 Nabywca',
+      'NE Nexora Sp. z o.o. NIP 521-345-67-84 Sprzedawca',
+      'FL Fluxis Sp. z o.o. NIP 583-100-20-33 Nabywca',
     ])
   })
 

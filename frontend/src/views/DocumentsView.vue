@@ -3,21 +3,13 @@ import { PlusIcon } from '@lucide/vue'
 import { computed } from 'vue'
 
 import { Button } from '@/components/ui/button'
-import { isDemoMode } from '@/config/demo'
 import { useCurrentUser } from '@/features/auth'
 import { DocumentsListPanel } from '@/features/documents'
 import { EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
 
-/**
- * Tylko UX – rejestrację autoryzuje serwer.
- *
- * TODO: usunąć warunek demo po podłączeniu formularza do API (krok 7 planu
- * `docs/DOCUMENTS_BACKEND_PLAN.md`) – dziś formularz zapisuje tylko w pamięci przeglądarki.
- */
+/** Tylko UX – rejestrację autoryzuje serwer. */
 const { user } = useCurrentUser()
-const canUpload = computed(
-  () => isDemoMode() && user.value.permissions.includes('documents:upload'),
-)
+const canUpload = computed(() => user.value.permissions.includes('documents:upload'))
 </script>
 
 <template>

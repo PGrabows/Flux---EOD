@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
-import { useDocumentFormField } from '../composables/useDocumentCreateForm'
+import { useDocumentFormField } from '../composables/useDocumentForm'
 import { CURRENCY_OPTIONS, VAT_OPTIONS } from '../constants'
+import type { DocumentFormFieldName } from '../documentFormSchema'
 import { REJECT_REASON_MAX_LENGTH } from '../schemas'
 import {
   DATE_PICKER_INDICATOR_CLASS,
@@ -23,7 +24,9 @@ import DocumentFilterSelect from './DocumentFilterSelect.vue'
 import DocumentFormField from './DocumentFormField.vue'
 
 const props = defineProps<{
-  budgets: readonly BudgetOption[]
+  /** `null` – brak listy budżetów (nie mają backendu): kod wpisuje użytkownik. */
+  budgets: readonly BudgetOption[] | null
+  required: ReadonlySet<DocumentFormFieldName>
   budgetsStatus: 'pending' | 'error' | 'success'
   gross: number | null
   poRemaining: number | null
@@ -50,7 +53,7 @@ function onAmountBlur(field: typeof netAmount, event: Event) {
 }
 
 const budgetOptions = computed(() =>
-  props.budgets.map((budget) => ({
+  (props.budgets ?? []).map((budget) => ({
     value: budget.code,
     label: `${budget.code} · ${budget.name}`,
   })),
@@ -59,8 +62,15 @@ const budgetOptions = computed(() =>
 const budgetPlaceholder = computed(() => {
   if (props.budgetsStatus === 'pending') return 'Wczytywanie budżetów…'
   if (props.budgetsStatus === 'error') return 'Nie udało się wczytać budżetów'
-  return props.budgets.length ? 'Wybierz budżet' : 'Brak budżetów na rok daty rejestracji'
+  return props.budgets?.length ? 'Wybierz budżet' : 'Brak budżetów'
 })
+
+/** Bez listy budżetów nie wiemy, czy kwota mieści się w budżecie – uzasadnienie jest opcjonalne. */
+const hasJustification = computed(
+  () =>
+    props.budgetCheck?.exceeded === true ||
+    (props.budgets === null && (budgetCode.value !== '' || overrunJustification.value !== '')),
+)
 
 const autoValue = (amount: number | null) => (amount === null ? '' : formatMoney(amount))
 
@@ -82,7 +92,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Wartość netto"
-        required
+        :required="required.has('netAmount')"
         :error="netAmount.error"
       >
         <Input
@@ -93,7 +103,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           autocomplete="off"
           placeholder="0,00"
           maxlength="20"
-          required
+          :required="required.has('netAmount')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           :class="DOCUMENT_FORM_INPUT_CLASS"
@@ -104,7 +114,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="VAT"
-        required
+        :required="required.has('vatRate')"
         :error="vatRate.error"
       >
         <DocumentFilterSelect
@@ -112,7 +122,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           v-model="vatRate.value"
           name="vatRate"
           :options="VAT_OPTIONS"
-          required
+          :required="required.has('vatRate')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           @blur="vatRate.onBlur"
@@ -132,7 +142,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Waluta"
-        required
+        :required="required.has('currency')"
         :error="currency.error"
       >
         <DocumentFilterSelect
@@ -140,7 +150,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           v-model="currency.value"
           name="currency"
           :options="CURRENCY_OPTIONS"
-          required
+          :required="required.has('currency')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           @blur="currency.onBlur"
@@ -150,7 +160,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Numer PO"
-        required
+        :required="required.has('poCode')"
         :error="poCode.error"
       >
         <Input
@@ -160,7 +170,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           placeholder="PO-2026-0001"
           autocomplete="off"
           maxlength="20"
-          required
+          :required="required.has('poCode')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           :class="DOCUMENT_FORM_INPUT_CLASS"
@@ -171,7 +181,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Wartość PO"
-        required
+        :required="required.has('poAmount')"
         :error="poAmount.error"
       >
         <Input
@@ -182,7 +192,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           autocomplete="off"
           placeholder="0,00"
           maxlength="20"
-          required
+          :required="required.has('poAmount')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           :class="DOCUMENT_FORM_INPUT_CLASS"
@@ -203,7 +213,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Termin płatności"
-        required
+        :required="required.has('paymentDueDate')"
         :error="paymentDueDate.error"
       >
         <div class="relative">
@@ -213,7 +223,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
             name="paymentDueDate"
             type="date"
             max="9999-12-31"
-            required
+            :required="required.has('paymentDueDate')"
             :aria-invalid="invalid"
             :aria-describedby="describedby"
             :class="[DOCUMENT_FORM_INPUT_CLASS, 'relative pr-9', DATE_PICKER_INDICATOR_CLASS]"
@@ -231,18 +241,32 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Budżet"
-        required
+        :required="required.has('budgetCode')"
         hint="dokumenty kosztowe"
         :error="budgetCode.error"
       >
+        <Input
+          v-if="budgets === null"
+          :id="id"
+          v-model="budgetCode.value"
+          name="budgetCode"
+          placeholder="FIN-2026-01"
+          autocomplete="off"
+          maxlength="30"
+          :aria-invalid="invalid"
+          :aria-describedby="describedby"
+          :class="DOCUMENT_FORM_INPUT_CLASS"
+          @blur="budgetCode.onBlur"
+        />
         <DocumentFilterSelect
+          v-else
           :id="id"
           v-model="budgetCode.value"
           name="budgetCode"
           :options="budgetOptions"
           :placeholder="budgetPlaceholder"
           :disabled="budgetsStatus !== 'success' || budgets.length === 0"
-          required
+          :required="required.has('budgetCode')"
           :class="budgetCheck?.exceeded ? '[&_select]:border-destructive' : undefined"
           :aria-invalid="invalid"
           :aria-describedby="describedBy(describedby, budgetCheck !== null && budgetInfoId)"
@@ -276,8 +300,9 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       </p>
     </div>
 
-    <template v-if="budgetCheck?.exceeded">
+    <template v-if="hasJustification">
       <div
+        v-if="budgetCheck?.exceeded"
         role="status"
         class="flex flex-col gap-1 rounded-(--eod-radius-md) border border-eod-chart-warning/40 bg-eod-status-in-approval/40 px-4 py-3"
         data-testid="budget-overrun-alert"
@@ -294,7 +319,10 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
         label="Uzasadnienie przekroczenia"
-        required
+        :hint="
+          required.has('overrunJustification') ? undefined : 'jeśli dokument przekracza budżet'
+        "
+        :required="required.has('overrunJustification')"
         :error="overrunJustification.error"
       >
         <Textarea
@@ -303,7 +331,7 @@ const describedBy = (...ids: (string | undefined | false)[]) =>
           name="overrunJustification"
           rows="4"
           :maxlength="REJECT_REASON_MAX_LENGTH"
-          required
+          :required="required.has('overrunJustification')"
           :aria-invalid="invalid"
           :aria-describedby="describedby"
           :class="DOCUMENT_FORM_TEXTAREA_CLASS"

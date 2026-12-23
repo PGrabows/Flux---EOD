@@ -98,8 +98,8 @@ describe('formatery szczegółów dokumentu', () => {
   })
 
   it('formatNip dodaje separatory tylko dla 10 cyfr', () => {
-    expect(formatNip('5213456789')).toBe('521-345-67-89')
-    expect(formatNip('5831002030')).toBe('583-100-20-30')
+    expect(formatNip('5213456784')).toBe('521-345-67-84')
+    expect(formatNip('5831002033')).toBe('583-100-20-33')
     expect(formatNip('123')).toBe('123')
   })
 

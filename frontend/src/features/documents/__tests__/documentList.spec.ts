@@ -199,8 +199,8 @@ describe('normalizeNip / matchesContractor', () => {
   })
 
   it('usuwa prefiks VAT-UE „PL”', () => {
-    expect(normalizeNip('PL1132456798')).toBe('1132456798')
-    expect(normalizeNip('pl 113-245-67-98')).toBe('1132456798')
+    expect(normalizeNip('PL1132456795')).toBe('1132456795')
+    expect(normalizeNip('pl 113-245-67-95')).toBe('1132456795')
     expect(matchesContractor(contractor, 'PL1234567890')).toBe(true)
     expect(matchesContractor(contractor, 'PL 123-456')).toBe(true)
     expect(matchesContractor(contractor, 'PL9999')).toBe(false)
