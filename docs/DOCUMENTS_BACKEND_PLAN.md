@@ -188,7 +188,8 @@ Step 8 details:
 - `flask ops check-storage --checksums` compares the content of every file with its SHA-256; the plain check sees only presence and size.
 - Security review: all ten roles against another person's document, attachment ids of other documents, missing session, CSRF token or wrong origin, server-set fields, spoofed and oversized files, malformed input, all through nginx. No access outside the scope was found.
 - Fixed: deeply nested JSON gave 500; invisible characters were accepted in names, titles and numbers; search phrases were written to the access logs; a failed OCR job showed the raw exception.
-- Known vulnerabilities in dependencies (OSV and `npm audit`, 2026-12-23): Flask 3.0.3, Flask-CORS 5.0.1, python-dotenv 1.0.1, and Pillow 11.3.0 required by google-genai 0.5.0. The affected features are not used today (CORS is off by default, Pillow never opens user files). Upgrade them separately, and google-genai **before** the OCR phase starts reading files. The npm findings concern build and test tools only.
+- Vulnerable Python dependencies found by the review were upgraded separately on 2026-12-23: Flask 3.0.3 → 3.1.3, Flask-CORS 5.0.1 → 6.0.5, python-dotenv 1.0.1 → 1.2.4, google-genai 0.5.0 → 3.12.0 (it no longer installs Pillow) and pydantic 2.9.2 → 2.12.5 (the lowest version google-genai 3.12.0 accepts). OSV then listed nothing for any installed Python package. The remaining `npm audit` findings concern build and test tools only.
+- For the OCR phase: `genai.upload_file` does not exist in google-genai 3.12.0 either, so OCR still always fails. Since 3.0.0 the client uses the Gemini API `v1` by default instead of `v1beta`; `-latest` aliases and some preview models are not available on `v1`.
 - Accepted: previews are not audited although they show the whole file; no antivirus; no limit on the number of documents or companies one user may add.
 
 Step 7 details:
