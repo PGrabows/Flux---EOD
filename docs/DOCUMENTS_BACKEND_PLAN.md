@@ -2,7 +2,7 @@
 
 > Scope: registering, storing, indexing/searching and editing documents (Phase 3 in `docs/.ARCHITECTURE.md` §10).
 > Aligned with `docs/.AGENTS.md`, `docs/.ARCHITECTURE.md` (§4, §5, §7) and `docs/RBAC_Permissions_Matrix.md`. If this plan conflicts with them, they win.
-> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-4 are implemented on `backend/documentIndexing`.
+> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-5 are implemented on `backend/documentIndexing`.
 
 **Out of scope:** the OCR worker and Gemini calls (Phase 4), approval workflow (Phase 5), budgets and purchase orders as modules, comments, management UI for document types, ERP documents. §10 lists what this module prepares for them.
 
@@ -112,7 +112,7 @@ JSON is camelCase, like the auth and users API. Errors use the common format. **
 | Method and path | Purpose | Success | Specific errors |
 |---|---|---|---|
 | `GET /api/documents` | List `{items, total, limit, offset}` | 200 | 422 |
-| `GET /api/documents/facets` | Status counts and recipients in scope | 200 | |
+| `GET /api/documents/facets` | `{total, statuses: {code: count}, recipients: [{id, name}]}` for everything in scope, independent of filters | 200 | 403 |
 | `GET /api/documents/form-dictionaries` | Active recipients `{id, name, department}`, contractors, types | 200 | 403 |
 | `POST /api/documents` | Register (JSON) | 201 | 403, 422 |
 | `GET /api/documents/{id}` | Details, attachments, `allowedActions` | 200 | 404 |
@@ -129,7 +129,9 @@ JSON is camelCase, like the auth and users API. Errors use the common format. **
 
 Also done in step 1: `POST` and `PUT /api/users` accept `departmentId`, and `DELETE /api/users/{id}/roles/{role}` removes a role. The last active SysAdmin can neither lose the role nor be deactivated (409 `invalid_state`).
 
-**List parameters:** `q`, `status` (repeatable), `type`, `subtype`, `registeredFrom`, `registeredTo`, `recipientId`, `contractor` (name or NIP), `currency`, `valueMin`, `valueMax`, `sort` (`modifiedAt`, `registeredAt`, `number`), `order`, `limit` (max 100), `offset`. Ties sort by `id`. LIKE wildcards in user input are escaped.
+**List parameters:** `q`, `status` (repeatable), `type`, `subtype` (needs `type`), `registeredFrom`, `registeredTo`, `recipientId`, `contractor` (name or NIP of any party), `currency`, `valueMin`, `valueMax` (gross; need `currency`), `sort` (`modifiedAt`, `registeredAt`, `number`), `order`, `limit` (max 100; 0 returns only `total`, for "Pokaż wyniki (N)"), `offset`. Ranges are inclusive, ties sort by `id`, LIKE wildcards in user input are escaped, empty values count as not sent, unknown parameters are 422.
+
+Differences from the current mock list: `q` matches words in any order (the mock needs the exact phrase) and also the issuer's number; `contractor` matches every party, not only the one shown; `currency` alone narrows the list, so the frontend must send it only with an amount.
 
 **Validation**
 
@@ -172,12 +174,16 @@ Each step is one reviewable PR with tests and an updated `backend/openapi.yaml`.
 | 2 | **Schema (done)**: models, migration, seed of types and statuses, server-side numbering, initial status, soft delete, `stale_version` (409) | `models/`, `migrations/versions/`, `cli.py`, `user_service.py`, `backend-entrypoint.sh` | Migration keeps accounts and refuses to run when documents exist |
 | 3 | **Register, read, edit (done)**: numbering, parties, contractors, row version, events, soft delete | `document_service.py`, `contractor_service.py`, `schemas/`, routes | Parallel registrations give unique numbers; a stale edit gives 409 |
 | 4 | **Files (done)**: storage service, validation, versions, preview, download, limits | `storage_service.py`, `attachment_service.py`, `nginx.conf`, `compose.yaml` | Spoofed type, path traversal, 16 MB file and failed commit are tested; upload works through nginx |
-| 5 | **Index and list**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
+| 5 | **Index and list (done)**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
 | 6 | **Frontend: list and details** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
 | 7 | **Frontend: create and edit**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
 | 8 | **Hardening**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
 
-**State after step 4.** The API in §6 works except search, filters, sorting and facets (step 5; the list has only `limit` and `offset`, last changed first). Details:
+**State after step 5.** The backend API in §6 is complete; the frontend still uses mocks (steps 6 and 7).
+
+Measured in step 5 with 50,000 documents on a developer Mac (list with total): 3 ms without filters, up to 130 ms for search, contractor, deep pages and facets. `flask documents reindex` took under 4 s. The number sorts as text, so a year with more than 99,999 documents would sort wrongly.
+
+Details:
 
 - A document is registered as JSON, files are added afterwards. Adding a file returns the document details and raises `rowVersion`.
 - `subtype`, `description` and `recipientId` are required, as in the frontend form. Without a title the server uses "<type name> <number>".

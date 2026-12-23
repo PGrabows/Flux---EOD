@@ -1,6 +1,6 @@
 from flask import Blueprint, g, jsonify, make_response, request, send_file
 
-from app.services import attachment_service, document_event_service, document_service
+from app.services import attachment_service, document_event_service, document_service, search_service
 
 documents_bp = Blueprint("documents", __name__)
 
@@ -14,6 +14,11 @@ def list_documents():
 def create_document():
     document = document_service.create_document(g.current_user, request.get_json(silent=True), request.remote_addr)
     return jsonify(document), 201
+
+
+@documents_bp.route("/facets", methods=["GET"])
+def facets():
+    return jsonify(search_service.facets(g.current_user))
 
 
 @documents_bp.route("/form-dictionaries", methods=["GET"])

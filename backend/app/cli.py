@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from app.errors import NotFoundError, ValidationFailedError
 from app.extensions import db
-from app.services import attachment_service, backup_service, document_catalog_service, password_service, rbac_service, session_service, user_service
+from app.services import attachment_service, backup_service, document_catalog_service, password_service, rbac_service, search_service, session_service, user_service
 from app.utils.clock import get_clock
 from app.utils.usernames import login_key
 
@@ -129,6 +129,13 @@ def seed_documents_command():
     created = document_catalog_service.seed_catalog()
     db.session.commit()
     click.echo(f"Document catalog seed: {created['statuses']} statuses, {created['types']} types created.")
+
+
+@documents_cli.command("reindex")
+def reindex_documents_command():
+    """Rebuild the search index of documents and contractors (idempotent)."""
+    changed = search_service.reindex()
+    click.echo(f"Reindex: {changed['documents']} documents, {changed['contractors']} contractors updated.")
 
 
 ops_cli = AppGroup("ops", help="Operational tasks.")

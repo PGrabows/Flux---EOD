@@ -9,6 +9,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
+from werkzeug.datastructures import MultiDict
+
+from app.errors import ValidationFailedError
 
 MAX_AMOUNT = 10**12
 
@@ -21,6 +24,7 @@ def _text(max_length: int, pattern: str | None = None):
 
 Code = _text(50)
 Id = _text(36)
+Currency = Literal["PLN", "EUR", "USD"]
 Amount = Annotated[Decimal, Field(ge=0, le=MAX_AMOUNT, decimal_places=2)]
 
 
@@ -29,7 +33,7 @@ class _Request(BaseModel):
 
 
 class FinanceInput(_Request):
-    currency: Literal["PLN", "EUR", "USD"]
+    currency: Currency
     net_amount: Amount
     vat_rate: int = Field(ge=0, le=100)
     payment_due_date: date | None = None
@@ -88,8 +92,47 @@ class UpdateDocumentRequest(_Request):
     _check_parties = field_validator("parties")(_unique_roles)
 
 
-class ListDocumentsQuery(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+class ListDocumentsQuery(_Request):
+    """Query string of GET /api/documents. Unknown parameters are 422, because an ignored typo
+    would silently show too many documents."""
 
-    limit: int = Field(50, ge=1, le=100)
-    offset: int = Field(0, ge=0)
+    # Words of the title, number or issuer's number.
+    q: _text(200) | None = None
+    status: list[Code] = Field(default_factory=list, max_length=20)
+    type: Code | None = None
+    subtype: Code | None = None
+    # Inclusive.
+    registered_from: date | None = None
+    registered_to: date | None = None
+    recipient_id: Id | None = None
+    # Part of the name or NIP of any party.
+    contractor: _text(200) | None = None
+    currency: Currency | None = None
+    # Gross amount, inclusive; needs ``currency``.
+    value_min: Amount | None = None
+    value_max: Amount | None = None
+    sort: Literal["modifiedAt", "registeredAt", "number"] = "modifiedAt"
+    order: Literal["asc", "desc"] = "desc"
+    # 0 = only the total.
+    limit: int = Field(50, ge=0, le=100)
+    offset: int = Field(0, ge=0, le=10**9)
+
+    @classmethod
+    def from_args(cls, args: MultiDict) -> "ListDocumentsQuery":
+        """Empty values count as not sent. Only ``status`` may be repeated (else the first counts)."""
+        values = {name: value for name, value in args.items() if value.strip()}
+        if "status" in values:
+            values["status"] = [code for code in args.getlist("status") if code.strip()]
+        query = cls.model_validate(values)
+        query._check_combinations()
+        return query
+
+    def _check_combinations(self) -> None:
+        if self.subtype and not self.type:
+            raise ValidationFailedError("subtype", "Choose the document type first.")
+        if self.registered_from and self.registered_to and self.registered_from > self.registered_to:
+            raise ValidationFailedError("registeredTo", "The end date is before the start date.")
+        if self.currency is None and not (self.value_min is None and self.value_max is None):
+            raise ValidationFailedError("currency", "An amount range needs a currency.")
+        if self.value_min is not None and self.value_max is not None and self.value_min > self.value_max:
+            raise ValidationFailedError("valueMax", "The maximum is lower than the minimum.")

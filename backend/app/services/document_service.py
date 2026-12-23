@@ -7,9 +7,10 @@ sets the number, status, author, registration date and derived amounts.
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.orm.attributes import flag_modified
+from werkzeug.datastructures import MultiDict
 
 from app.errors import InvalidStateError, StaleVersionError, ValidationFailedError
 from app.extensions import db
@@ -28,12 +29,12 @@ from app.services import (
     document_catalog_service,
     document_event_service,
     document_number_service,
+    search_service,
 )
 from app.services.authorization_service import require_permission
 from app.services.department_service import serialize_department
 from app.services.document_access_service import VIEW, applies_to, get_document, scope_condition
 from app.utils.clock import business_today, get_clock
-from app.utils.text import normalize_for_search
 
 # D5 of the plan; processes may later define their own editable statuses.
 EDITABLE_STATUSES = {"draft", "rejected"}
@@ -48,9 +49,10 @@ _PLAIN_FIELDS = ("title", "description", "archive_number", "external_number", "d
 # --- Queries -------------------------------------------------------------------------------------
 
 
-def list_documents(actor: User, query_args: Any) -> dict:
+def list_documents(actor: User, query_args: MultiDict) -> dict:
     condition = scope_condition(actor, VIEW)
-    query = ListDocumentsQuery.model_validate(dict(query_args))
+    query = ListDocumentsQuery.from_args(query_args)
+    condition = and_(condition, *search_service.filter_conditions(query))
     total = db.session.scalar(select(func.count()).select_from(Document).where(condition))
     documents = db.session.scalars(
         select(Document)
@@ -64,7 +66,7 @@ def list_documents(actor: User, query_args: Any) -> dict:
             joinedload(Document.recipient).joinedload(User.department),
             selectinload(Document.parties),
         )
-        .order_by(Document.updated_at.desc(), Document.id)
+        .order_by(*search_service.ordering(query))
         .limit(query.limit)
         .offset(query.offset)
     )
@@ -261,7 +263,7 @@ def _set_parties(doc: Document, parties: list[PartyInput], contractors: dict[str
 
 
 def _refresh_search_text(doc: Document) -> None:
-    doc.search_text = normalize_for_search(" ".join(filter(None, (doc.title, doc.number, doc.external_number))))
+    doc.search_text = search_service.build_search_text(doc.title, doc.number, doc.external_number)
 
 
 def _to_minor(amount: Decimal) -> int:

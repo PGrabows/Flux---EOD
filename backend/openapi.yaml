@@ -441,16 +441,91 @@ paths:
   /api/documents:
     get:
       tags: [documents]
-      summary: List documents the user may view, last changed first (documents:view)
+      summary: Search and list documents the user may view (documents:view)
       operationId: listDocuments
       security:
         - sessionCookie: []
       parameters:
-        - name: limit
+        - name: q
+          in: query
+          description: Words of the title, number or issuer number, in any order; case and diacritics do not matter
+          schema:
+            type: string
+            maxLength: 200
+        - name: status
+          in: query
+          description: May be repeated; any of the statuses
+          schema:
+            type: array
+            items:
+              type: string
+        - name: type
           in: query
           schema:
+            type: string
+        - name: subtype
+          in: query
+          description: Needs type
+          schema:
+            type: string
+        - name: registeredFrom
+          in: query
+          description: Inclusive
+          schema:
+            type: string
+            format: date
+        - name: registeredTo
+          in: query
+          description: Inclusive
+          schema:
+            type: string
+            format: date
+        - name: recipientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: contractor
+          in: query
+          description: Part of the name or NIP of any party
+          schema:
+            type: string
+            maxLength: 200
+        - name: currency
+          in: query
+          schema:
+            type: string
+            enum: [PLN, EUR, USD]
+        - name: valueMin
+          in: query
+          description: Gross amount, inclusive; needs currency
+          schema:
+            type: number
+            minimum: 0
+        - name: valueMax
+          in: query
+          description: Gross amount, inclusive; needs currency
+          schema:
+            type: number
+            minimum: 0
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [modifiedAt, registeredAt, number]
+            default: modifiedAt
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: limit
+          in: query
+          description: 0 returns only the total
+          schema:
             type: integer
-            minimum: 1
+            minimum: 0
             maximum: 100
             default: 50
         - name: offset
@@ -499,6 +574,24 @@ paths:
           $ref: "#/components/responses/PermissionDenied"
         "422":
           $ref: "#/components/responses/ValidationError"
+  /api/documents/facets:
+    get:
+      tags: [documents]
+      summary: Status counts and recipients of all documents the user may view (documents:view)
+      operationId: getDocumentFacets
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentFacets"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
   /api/documents/form-dictionaries:
     get:
       tags: [documents]
@@ -1433,6 +1526,28 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DocumentPartyInput"
+    DocumentFacets:
+      type: object
+      required: [total, statuses, recipients]
+      properties:
+        total:
+          type: integer
+        statuses:
+          type: object
+          description: Status code -> number of documents (0 included)
+          additionalProperties:
+            type: integer
+        recipients:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
     DocumentHistory:
       type: object
       required: [items]
