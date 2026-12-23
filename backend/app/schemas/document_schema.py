@@ -7,18 +7,20 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 from werkzeug.datastructures import MultiDict
 
 from app.errors import ValidationFailedError
+from app.utils.text import clean_line, clean_multiline
 
 MAX_AMOUNT = 10**12
 
 
-def _text(max_length: int, pattern: str | None = None):
+def _text(max_length: int, pattern: str | None = None, clean=clean_line):
+    """Text without invisible characters; the limits apply to the cleaned value."""
     return Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length, pattern=pattern)
+        str, AfterValidator(clean), StringConstraints(min_length=1, max_length=max_length, pattern=pattern)
     ]
 
 
@@ -41,7 +43,7 @@ class FinanceInput(_Request):
     po_amount: Amount | None = None
     budget_code: _text(30, r"^[A-Z]{2,10}-\d{4}-\d{2}$") | None = None
     # Justification for exceeding the budget.
-    budget_note: _text(1000) | None = None
+    budget_note: _text(1000, clean=clean_multiline) | None = None
 
 
 class PartyInput(_Request):
@@ -62,7 +64,7 @@ class CreateDocumentRequest(_Request):
     subtype: Code
     # Default: "<type name> <number>".
     title: _text(255) | None = None
-    description: _text(2000)
+    description: _text(2000, clean=clean_multiline)
     recipient_id: Id
     archive_number: _text(50) | None = None
     external_number: _text(100) | None = None
@@ -81,7 +83,7 @@ class UpdateDocumentRequest(_Request):
     type: Code = None
     subtype: Code = None
     title: _text(255) = None
-    description: _text(2000) = None
+    description: _text(2000, clean=clean_multiline) = None
     recipient_id: Id = None
     archive_number: _text(50) | None = None
     external_number: _text(100) | None = None

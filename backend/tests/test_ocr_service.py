@@ -45,3 +45,17 @@ def test_call_gemini_retries_connection_errors(app, tmp_path, monkeypatch):
 
     assert result == '{"ok": true}'
     assert len(calls) == 3
+
+
+def test_failed_job_does_not_reveal_the_exception(app, make_user, make_document, monkeypatch):
+    actor = make_user(roles=("DocManager",))
+    document = make_document(actor)
+
+    def fail(_doc):
+        raise RuntimeError("/app/storage/secret")
+
+    monkeypatch.setattr(ocr_module, "first_file_path", fail)
+
+    job = OcrService(client=object()).start_ocr(actor, document.id)
+
+    assert (job["status"], job["error_message"]) == ("failed", "OCR failed.")

@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from flask import Flask
+from flask.json.provider import DefaultJSONProvider
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -15,9 +16,19 @@ from app.extensions import db, migrate
 MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "migrations")
 
 
+class _JSONProvider(DefaultJSONProvider):
+    def loads(self, s, **kwargs):
+        try:
+            return super().loads(s, **kwargs)
+        except RecursionError:  # deeply nested body: invalid input, not a server error
+            raise ValueError("JSON is nested too deeply.") from None
+
+
 def create_app(config_name: str = "default", config_overrides: Mapping[str, Any] | None = None) -> Flask:
     # No static files: the API is the only thing served (nginx serves the SPA).
     app = Flask(__name__, static_folder=None)
+
+    app.json = _JSONProvider(app)
 
     # Validated at startup: raises ConfigError on missing/invalid values.
     app.config.from_mapping(build_config(config_name, config_overrides))

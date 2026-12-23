@@ -367,7 +367,7 @@ The VPS currently gets only a static demo build over SCP (`deploy.yml`). No back
 
 ### 9.7 Backup and restore
 - Cron on the VPS (daily): `docker compose exec -T backend flask ops backup-db --out /app/backups` and `flask auth purge-sessions`.
-- Copy backups off the VPS (at least weekly).
+- Copy backups off the VPS. Since the documents module: database and files daily, `infrastructure/README.md` §7.
 - Restore procedure documented in `infrastructure/README.md`: stop backend, replace `/app/data/fluxis.db` from a backup, delete `-wal`/`-shm` files, start backend. Test the restore once.
 
 ## 10. Logging and audit rules

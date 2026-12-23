@@ -1,8 +1,9 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, field_validator
 
 from app.utils.nip import is_valid_nip, normalize_nip
+from app.utils.text import clean_line
 
 
 class CreateContractorRequest(BaseModel):
@@ -10,7 +11,7 @@ class CreateContractorRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    name: Annotated[str, AfterValidator(clean_line), StringConstraints(min_length=1, max_length=200)]
     nip: Annotated[str, StringConstraints(max_length=30)] | None = None
 
     @field_validator("nip")

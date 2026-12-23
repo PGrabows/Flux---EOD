@@ -229,71 +229,89 @@ To czynności administracyjne wykonywane ręcznie, nie z crona. Na koniec ustaw 
 
 ## 7. Kopie zapasowe
 
-Kopia bazy jest robiona w trakcie pracy aplikacji (`sqlite3` `Connection.backup()`), komendą `flask ops backup-db`, która zostawia 14 ostatnich plików w `/app/backups` (wolumen `fluxis_backend-backups`).
+Kopia to **baza i pliki razem**. Robi ją skrypt `infrastructure/scripts/backup.sh <katalog>` w trakcie pracy aplikacji:
+
+1. kopia bazy (`flask ops backup-db`, 14 ostatnich plików w wolumenie `fluxis_backend-backups`) i jej skopiowanie do `<katalog>/db/`,
+2. **potem** pliki dokumentów do `<katalog>/files/`. Aplikacja nigdy nie zmienia ani nie usuwa plików, więc każdy plik wpisany w kopii bazy jest też w kopii plików, a kolejne uruchomienia kopiują tylko nowe pliki.
 
 Crontab użytkownika wdrożeniowego (`crontab -e`):
 
 ```cron
-# Codziennie 02:15 – kopia bazy; 02:30 – usunięcie wygasłych sesji
-15 2 * * * cd /srv/fluxis && docker compose exec -T backend flask ops backup-db --out /app/backups >> "$HOME/fluxis-cron.log" 2>&1
-30 2 * * * cd /srv/fluxis && docker compose exec -T backend flask auth purge-sessions >> "$HOME/fluxis-cron.log" 2>&1
+# Codziennie 02:15 – kopia bazy i plików; 02:45 – usunięcie wygasłych sesji
+15 2 * * * /srv/fluxis/infrastructure/scripts/backup.sh "$HOME/fluxis-backup" >> "$HOME/fluxis-cron.log" 2>&1
+45 2 * * * cd /srv/fluxis && docker compose exec -T backend flask auth purge-sessions >> "$HOME/fluxis-cron.log" 2>&1
+# Niedziela 03:30 – sumy kontrolne wszystkich plików
+30 3 * * 0 cd /srv/fluxis && docker compose exec -T backend flask ops check-storage --checksums >> "$HOME/fluxis-cron.log" 2>&1
 ```
 
-Pliki dokumentów (wolumen storage) nigdy nie są zmieniane ani usuwane przez aplikację, więc kopiuj je **po** kopii bazy: wtedy każdy plik wpisany w kopii bazy jest też w kopii plików. Spójność sprawdza polecenie (tylko odczyt; kod wyjścia 1, gdy brakuje pliku lub ma zły rozmiar):
+Nikt nie dostaje powiadomienia, gdy kopia się nie uda. Raz w tygodniu sprawdź w `~/fluxis-cron.log`, czy ostatnia linia kopii to `Kopia gotowa: …`.
+
+**Kopia poza VPS** jest konieczna: katalog na tym samym serwerze zniknie razem z nim. Wybierz jeden wariant:
 
 ```bash
-docker compose exec -T backend flask ops check-storage
+# A. Z innej maszyny pobierz gotowy katalog (na VPS pliki zajmują dwa razy tyle miejsca)
+rsync -av <user>@<vps>:fluxis-backup/ ./fluxis-backup/
+# B. Uruchom skrypt na innej maszynie (repozytorium + klient Dockera); na VPS nic dodatkowego nie zostaje
+DOCKER_HOST=ssh://<user>@<vps> infrastructure/scripts/backup.sh ./fluxis-backup
 ```
 
-Kopie poza VPS (gdy w systemie są prawdziwe dokumenty: codziennie, wcześniej co najmniej raz w tygodniu) – wolumen kopii zapasowych znika razem z serwerem:
+W wariancie A nie dodawaj `--delete`: usunięcie kopii na VPS usunęłoby też tę drugą. W wariancie B maszyna z kopią ma dostęp do Dockera na VPS, czyli uprawnienia roota.
+
+Kopie zawierają dane osobowe, dokumenty i skróty haseł. Skrypt tworzy pliki z prawami `600`; maszyna z kopią powinna mieć szyfrowany dysk. Kopii nie umieszczaj w repozytorium. Skrypt **nie** kopiuje `backend/.env` – przechowuj go osobno, np. w menedżerze haseł.
+
+Kontrola plików (tylko odczyt; kod wyjścia 1, gdy brakuje pliku lub jest uszkodzony):
 
 ```bash
-# na VPS: kopie bazy do katalogu użytkownika
-mkdir -p ~/fluxis-offsite && docker compose -f /srv/fluxis/compose.yaml cp backend:/app/backups/. ~/fluxis-offsite/db/
-# na VPS: archiwum plików (wolumen storage)
-docker run --rm -v fluxis_backend-storage:/data:ro -v ~/fluxis-offsite:/out alpine \
-  tar czf "/out/storage-$(date +%F).tar.gz" -C /data .
-# z innej maszyny: pobranie
-rsync -av <user>@<vps>:fluxis-offsite/ ./fluxis-offsite/
+docker compose exec -T backend flask ops check-storage              # obecność i rozmiar
+docker compose exec -T backend flask ops check-storage --checksums  # także zawartość (SHA-256), wolniej
 ```
 
-Katalog `~/fluxis-offsite` zawiera dane osobowe – trzymaj go z prawami `700` i nie umieszczaj w repozytorium.
+`no database row` to tylko ostrzeżenie: plik bez wpisu w bazie, np. po przywróceniu starszej kopii.
 
-## 8. Przywracanie bazy z kopii
+## 8. Przywracanie z kopii
 
-Przetestuj tę procedurę raz po pierwszym wdrożeniu (np. na kopii serwera lub lokalnie).
+Procedura przećwiczona lokalnie 2026-12-23 (utrata bazy i wszystkich plików). Powtórz ją raz na VPS po pierwszym wdrożeniu.
+
+Zmiany zrobione po wykonaniu kopii przepadają, a numery `DOC-…` nadane w tym czasie zostaną użyte ponownie. Wracają też hasła, role i aktywność kont z chwili kopii: sprawdź konta wyłączone później.
 
 ```bash
-cd /srv/fluxis
+cd /srv/fluxis            # nowy serwer: najpierw §2 (razem z backend/.env) i `docker compose build`
+COPY=~/fluxis-backup
+ls "$COPY/db"
+BACKUP=<nazwa-pliku-fluxis-….db>
 
-# 1. Lista kopii
-docker compose run --rm --no-deps --entrypoint ls backend -l /app/backups
-
-# 2. Zatrzymaj backend (nginx zostaje, /api zwraca 502 do czasu startu)
+# 1. Zatrzymaj backend (nginx zostaje, /api zwraca 502 do czasu startu)
 docker compose stop backend
 
-# 3. Sprawdź kopię, zachowaj bieżącą bazę i podmień plik; usuń pliki -wal/-shm
-BACKUP=<nazwa-pliku-z-kroku-1>
-docker compose run --rm --no-deps -e BACKUP="$BACKUP" --entrypoint sh backend -c '
+# 2. Wgraj wybraną kopię bazy do wolumenu kopii
+docker compose run --rm --no-deps -T -e BACKUP="$BACKUP" --entrypoint sh backend \
+  -c 'umask 077; cat > "/app/backups/$BACKUP"' < "$COPY/db/$BACKUP"
+
+# 3. Sprawdź kopię, odłóż bieżącą bazę (z plikami -wal/-shm) jako pre-restore-* i wstaw kopię
+docker compose run --rm --no-deps -T -e BACKUP="$BACKUP" --entrypoint sh backend -c '
   set -eu
   src="/app/backups/$BACKUP"
   test -f "$src"
   python -c "import sqlite3,sys; r=sqlite3.connect(sys.argv[1]).execute(\"pragma integrity_check\").fetchone()[0]; print(r); sys.exit(r != \"ok\")" "$src"
   ts=$(date +%Y%m%d-%H%M%S)
   for f in fluxis.db fluxis.db-wal fluxis.db-shm; do
-    if [ -f "/app/data/$f" ]; then cp "/app/data/$f" "/app/data/pre-restore-$ts-$f"; fi
+    if [ -f "/app/data/$f" ]; then mv "/app/data/$f" "/app/data/pre-restore-$ts-$f"; fi
   done
   cp "$src" /app/data/fluxis.db.restore
   mv /app/data/fluxis.db.restore /app/data/fluxis.db
-  rm -f /app/data/fluxis.db-wal /app/data/fluxis.db-shm
-'
+' < /dev/null
 
-# 4. Start (entrypoint dociągnie migracje, jeśli kopia ma starszy schemat)
+# 4. Wgraj pliki. Istniejące zostaną zastąpione tymi z kopii, dodatkowe nie są usuwane.
+tar -C "$COPY/files" -cf - . | docker compose run --rm --no-deps -T --entrypoint tar backend \
+  -C /app/storage/uploads -xf -
+
+# 5. Start (entrypoint dociągnie migracje, jeśli kopia ma starszy schemat) i kontrola
 docker compose up -d --wait
 curl -fsS http://127.0.0.1:8080/api/health
+docker compose exec -T backend flask ops check-storage --checksums   # oczekiwane: 0 missing, 0 damaged
 ```
 
-Po potwierdzeniu, że wszystko działa, usuń pliki `pre-restore-*` z `/app/data`. Pliki (storage) przywraca się analogicznie z archiwum `tar` do wolumenu `fluxis_backend-storage` przy zatrzymanym backendzie.
+Gdy popsuła się tylko baza, pomiń krok 4; gdy tylko pliki – kroki 2 i 3. Po potwierdzeniu, że wszystko działa, usuń pliki `pre-restore-*` z `/app/data`.
 
 ## 9. Wycofanie wersji
 
@@ -303,7 +321,7 @@ git checkout <poprzedni-sha>
 docker compose up -d --build --wait
 ```
 
-Migracje nie są cofane automatycznie. Jeśli nowsza wersja zmieniła schemat, przywróć bazę z kopii sprzed wdrożenia (§8). Następny automatyczny deploy wraca na `main` (`git checkout main` + fast-forward).
+Migracje nie są cofane automatycznie. Jeśli nowsza wersja zmieniła schemat, przywróć bazę z kopii sprzed wdrożenia (§8). Deploy nie robi kopii sam, więc przed wdrożeniem ze zmianą schematu uruchom `backup.sh` (§7). Następny automatyczny deploy wraca na `main` (`git checkout main` + fast-forward).
 
 ## 10. Rozwiązywanie problemów
 

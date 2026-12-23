@@ -24,6 +24,12 @@ def test_create_normalizes_name_and_nip(create):
     assert response.get_json()["name"] == "Alfa Sp. z o.o." and response.get_json()["nip"] == "5260250995"
 
 
+def test_invisible_characters_cannot_fake_a_name(create):
+    assert create(name="Alfa\u202e S\u200b.A.\x00").get_json()["name"] == "Alfa S.A."
+    assert create(name="Alfa S.A.").status_code == 409
+    assert create(name="\u200b\u202e").status_code == 422
+
+
 def test_duplicates_are_409(create):
     create(name="Alfa", nip="5260250995")
     create(name="Łódź S.A.")

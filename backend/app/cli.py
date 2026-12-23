@@ -155,13 +155,14 @@ def backup_db_command(out_dir: Path, keep: int):
 
 
 @ops_cli.command("check-storage")
-def check_storage_command():
+@click.option("--checksums", is_flag=True, help="Also read every file and compare its SHA-256 (slower).")
+def check_storage_command(checksums: bool):
     """Compare uploaded files with the database. Reports only, never deletes. Fails when a file
-    is missing or has a wrong size; files without a database row are only a warning."""
-    missing, damaged, orphans = attachment_service.check_storage()
-    for label, keys in (("missing", missing), ("wrong size", damaged), ("no database row", orphans)):
+    is missing or damaged; files without a database row are only a warning."""
+    missing, damaged, orphans = attachment_service.check_storage(checksums=checksums)
+    for label, keys in (("missing", missing), ("damaged", damaged), ("no database row", orphans)):
         for key in keys:
             click.echo(f"{label}: {key}")
-    click.echo(f"Storage check: {len(missing)} missing, {len(damaged)} wrong size, {len(orphans)} without a row.")
+    click.echo(f"Storage check: {len(missing)} missing, {len(damaged)} damaged, {len(orphans)} without a row.")
     if missing or damaged:
         raise SystemExit(1)

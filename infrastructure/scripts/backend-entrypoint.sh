@@ -17,10 +17,12 @@ echo "[entrypoint] flask documents seed"
 flask documents seed
 
 echo "[entrypoint] starting gunicorn"
+# Log żądań bez parametrów adresu: zawierają szukane frazy (nazwy firm, NIP).
 exec gunicorn \
     --bind 0.0.0.0:5000 \
     --workers "${GUNICORN_WORKERS:-2}" \
     --timeout "${GUNICORN_TIMEOUT:-60}" \
     --access-logfile - \
+    --access-logformat '%(h)s %(t)s "%(m)s %(U)s %(H)s" %(s)s %(b)s' \
     --error-logfile - \
     run:app

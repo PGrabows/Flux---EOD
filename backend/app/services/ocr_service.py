@@ -1,3 +1,5 @@
+import logging
+
 from flask import current_app
 from google import genai
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
@@ -9,6 +11,9 @@ from app.models.user import User
 from app.services.attachment_service import first_file_path
 from app.services.document_access_service import get_document
 from app.utils.clock import utcnow
+
+
+logger = logging.getLogger("fluxis.ocr")
 
 
 class OcrServiceNotConfigured(RuntimeError):
@@ -65,9 +70,11 @@ class OcrService:
             job.status = "completed"
             job.extracted_text = extracted_text
             job.completed_at = utcnow()
-        except Exception as e:
+        except Exception as exc:
+            # The message may contain paths or a part of the document, so only its type is logged.
+            logger.error("OCR failed for document %s: %s", doc.id, type(exc).__name__)
             job.status = "failed"
-            job.error_message = str(e)
+            job.error_message = "OCR failed."
 
         db.session.commit()
         return self._serialize_job(job)

@@ -95,10 +95,12 @@ def get_download(actor: User, document_id: str, attachment_id: str, ip_address: 
     return content
 
 
-def check_storage() -> tuple[list[str], list[str], list[str]]:
-    """Missing files, files with a wrong size, and files without a database row."""
-    rows = db.session.execute(select(DocumentVersion.storage_key, DocumentVersion.size_bytes)).all()
-    return storage_service.check((row.storage_key, row.size_bytes) for row in rows)
+def check_storage(*, checksums: bool = False) -> tuple[list[str], list[str], list[str]]:
+    """Missing files, damaged files, and files without a database row."""
+    rows = db.session.execute(
+        select(DocumentVersion.storage_key, DocumentVersion.size_bytes, DocumentVersion.sha256)
+    ).all()
+    return storage_service.check((tuple(row) for row in rows), checksums=checksums)
 
 
 def _active(doc: Document) -> list[DocumentAttachment]:

@@ -77,3 +77,9 @@ def test_unexpected_error_returns_500_without_details(error_client):
     assert response.status_code == 500
     assert response.get_json()["error"]["code"] == "internal_error"
     assert "internal detail" not in response.get_data(as_text=True)
+
+
+def test_deeply_nested_json_is_not_a_server_error(client):
+    response = client.post("/api/auth/login", data=b"[" * 100_000, content_type="application/json")
+
+    assert response.status_code < 500

@@ -29,15 +29,14 @@ def create_contractor(actor: User, data: Any, ip_address: str | None = None) -> 
     """409 when the NIP is taken, or for the same name when neither entry has a NIP."""
     require_permission(actor, "documents:upload")
     request = CreateContractorRequest.model_validate(data)
-    name = " ".join(request.name.split())
-    name_normalized = normalize_for_search(name)
+    name_normalized = normalize_for_search(request.name)
     if request.nip is not None:
         duplicate = Contractor.nip == request.nip
     else:
         duplicate = Contractor.nip.is_(None) & (Contractor.name_normalized == name_normalized)
     if db.session.scalar(select(Contractor.id).where(duplicate).limit(1)) is not None:
         raise AlreadyExistsError("This contractor already exists.")
-    contractor = Contractor(name=name, name_normalized=name_normalized, nip=request.nip, created_by=actor.id)
+    contractor = Contractor(name=request.name, name_normalized=name_normalized, nip=request.nip, created_by=actor.id)
     db.session.add(contractor)
     try:
         db.session.flush()

@@ -382,5 +382,18 @@ def test_check_storage_reports_and_deletes_nothing(app, api, upload_dir):
     stored[0].unlink()
     stored[1].write_bytes(b"cut")
     broken = runner.invoke(args=["ops", "check-storage"])
-    assert broken.exit_code == 1 and "1 missing, 1 wrong size, 1 without a row" in broken.output
+    assert broken.exit_code == 1 and "1 missing, 1 damaged, 1 without a row" in broken.output
     assert orphan.exists() and recent.exists()
+
+
+def test_check_storage_checksums_find_changed_content(app, api, upload_dir):
+    runner = app.test_cli_runner()
+    api.upload()
+    stored = _files(upload_dir)[0]
+    assert runner.invoke(args=["ops", "check-storage", "--checksums"]).exit_code == 0
+
+    stored.write_bytes(PDF[:-1] + b"X")  # same size
+
+    assert runner.invoke(args=["ops", "check-storage"]).exit_code == 0
+    result = runner.invoke(args=["ops", "check-storage", "--checksums"])
+    assert result.exit_code == 1 and f"damaged: {stored.relative_to(upload_dir).as_posix()}" in result.output

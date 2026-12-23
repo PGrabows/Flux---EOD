@@ -2,7 +2,7 @@
 
 > Scope: registering, storing, indexing/searching and editing documents (Phase 3 in `docs/.ARCHITECTURE.md` §10).
 > Aligned with `docs/.AGENTS.md`, `docs/.ARCHITECTURE.md` (§4, §5, §7) and `docs/RBAC_Permissions_Matrix.md`. If this plan conflicts with them, they win.
-> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-7 are implemented on `backend/documentIndexing`.
+> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-8 are implemented on `backend/documentIndexing`.
 
 **Out of scope:** the OCR worker and Gemini calls (Phase 4), approval workflow (Phase 5), budgets and purchase orders as modules, comments, management UI for document types, ERP documents. §10 lists what this module prepares for them.
 
@@ -103,7 +103,7 @@ Every service method checks the permission key first and then the scope. A docum
 - Editing also requires an editable status (D5), otherwise 409 `invalid_state`.
 - Delete: `documents:delete` (SysAdmin, DocManager).
 - OCR and workflow routes are closed in step 1 with `ocr:*` / `workflow:*` keys plus document scope. Workflow decisions also require being the step's assignee.
-- Recipient visibility and the HoD edit scope are interpretations of `⊘`; add them to the matrix once confirmed.
+- Recipient visibility and the HoD edit scope are interpretations of `⊘`. The matrix describes them as defaults waiting for confirmation.
 
 ## 6. API
 
@@ -153,8 +153,8 @@ Differences from the current mock list: `q` matches words in any order (the mock
   - the frontend container's `/tmp` is 128 MB with a 192 MB memory limit, because nginx buffers uploads and downloads there. It holds about 7 full-size transfers at once, so nginx checks the session before reading a body and allows 4 parallel uploads per session. Many slow downloads by logged-in users can still fill it;
   - the TLS proxy on the VPS host needs `client_max_body_size 17m` too (changed by hand, `infrastructure/README.md` §5).
 - **Disk:** uploads return 507 when free space falls below `STORAGE_MIN_FREE_MB` (default 500), because the database may share the disk.
-- **Consistency:** `flask ops check-storage` reports missing and orphaned files and never deletes them.
-- **Backup:** `infrastructure/README.md` backs up the database daily but files only weekly. Files are never changed or removed, so back up the database first and the storage volume right after it, daily.
+- **Consistency:** `flask ops check-storage` reports missing, damaged and orphaned files and never deletes them; `--checksums` also compares the content.
+- **Backup:** daily with `infrastructure/scripts/backup.sh` (`infrastructure/README.md` §7-§8). Files are never changed or removed, so it copies the database first, then only new files.
 - **Not covered:** antivirus scanning. ClamAV needs more memory than the current container limits; accept the risk or decide separately.
 
 ## 8. Concurrency and consistency
@@ -177,9 +177,19 @@ Each step is one reviewable PR with tests and an updated `backend/openapi.yaml`.
 | 5 | **Index and list (done)**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
 | 6 | **Frontend: list and details (done)** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
 | 7 | **Frontend: create and edit (done)**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
-| 8 | **Hardening**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
+| 8 | **Hardening (done)**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
 
-**State after step 7.** The backend API in §6 is complete and the frontend uses it for the list, details, history, files, registration and editing. Step 8 is left.
+**State after step 8.** All steps are done. The backend API in §6 is complete and the frontend uses it for the list, details, history, files, registration and editing.
+
+Step 8 details:
+
+- `infrastructure/scripts/backup.sh` copies the database and then new files out of Docker, also from another machine (`DOCKER_HOST=ssh://...`). It replaces the daily full archive, which would have filled the disk.
+- Rehearsed on 2026-12-23 on a separate local stack: all volumes removed, then restored with the commands from `infrastructure/README.md` §8. Documents, history and file checksums were identical. Not rehearsed on the VPS yet.
+- `flask ops check-storage --checksums` compares the content of every file with its SHA-256; the plain check sees only presence and size.
+- Security review: all ten roles against another person's document, attachment ids of other documents, missing session, CSRF token or wrong origin, server-set fields, spoofed and oversized files, malformed input, all through nginx. No access outside the scope was found.
+- Fixed: deeply nested JSON gave 500; invisible characters were accepted in names, titles and numbers; search phrases were written to the access logs; a failed OCR job showed the raw exception.
+- Known vulnerabilities in dependencies (OSV and `npm audit`, 2026-12-23): Flask 3.0.3, Flask-CORS 5.0.1, python-dotenv 1.0.1, and Pillow 11.3.0 required by google-genai 0.5.0. The affected features are not used today (CORS is off by default, Pillow never opens user files). Upgrade them separately, and google-genai **before** the OCR phase starts reading files. The npm findings concern build and test tools only.
+- Accepted: previews are not audited although they show the whole file; no antivirus; no limit on the number of documents or companies one user may add.
 
 Step 7 details:
 

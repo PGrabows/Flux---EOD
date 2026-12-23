@@ -100,15 +100,19 @@ def discard(key: str) -> None:
         current_app.logger.warning("Could not remove the unused file %s", key)
 
 
-def check(expected: Iterable[tuple[str, int]]) -> tuple[list[str], list[str], list[str]]:
-    """Compare stored files with ``(key, size)`` from the database; read-only.
-    Returns keys that are missing, keys with a wrong size, and files without a row."""
+def check(
+    expected: Iterable[tuple[str, int, str]], *, checksums: bool = False
+) -> tuple[list[str], list[str], list[str]]:
+    """Compare stored files with ``(key, size, sha256)`` from the database; read-only.
+    Returns keys that are missing, keys whose size (with ``checksums``: or content) differs, and
+    files without a row. ``checksums`` reads every file."""
     root = _root()
     known, missing, damaged = set(), [], []
-    for key, size in expected:
+    for key, size, sha256 in expected:
         known.add(key)
         try:
-            if path_of(key).stat().st_size != size:
+            path = path_of(key)
+            if path.stat().st_size != size or (checksums and _sha256(path) != sha256):
                 damaged.append(key)
         except FileNotFoundError:
             missing.append(key)
@@ -124,6 +128,11 @@ def check(expected: Iterable[tuple[str, int]]) -> tuple[list[str], list[str], li
 
 def _root() -> Path:
     return Path(current_app.config["UPLOAD_FOLDER"]).resolve()
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
 
 
 def _require_free_space(root: Path) -> None:

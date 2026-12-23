@@ -41,10 +41,29 @@ The roles reflect a typical Polish corporate document approval chain:
 
 **Notes:**
 - Finance, Controlling, and FinDirector can view **all** documents (cross-department visibility for financial oversight).
-- HoD can view documents within their department only (`⊘`).
+- HoD can view documents within their department only (`⊘`), plus documents they created or are the recipient of.
 - HR can view and upload ERP-related documents across teams (`⊘`), but cannot delete documents.
 - Team Coordinator can view and upload ERP-related documents within their team scope (`⊘`).
 - Author and Viewer have ownership-based restrictions (`⊘`).
+
+**What `⊘` means in the documents module** (implemented in `backend/app/services/document_access_service.py`; default interpretation, not yet confirmed by the product owner):
+
+| Role | View, preview, download | Edit metadata and files |
+|---|---|---|
+| SysAdmin, DocManager | all | all |
+| Finance, Controlling, FinDirector | all | created by them |
+| HoD | own department, created by them, or recipient | created by them |
+| HR, Author | created by them or recipient | created by them |
+| Team Coordinator | created by them or recipient | — |
+| Viewer | recipient | — |
+
+- "Recipient" is the person chosen in the document's recipient field. They may read the document, its files and (except Viewer) its history, but not edit it or see its OCR text.
+- "ERP-related documents" has no data model yet, so HR and Team Coordinator get the same scope as an Author.
+- Editing also needs the status `draft` or `rejected`, for every role.
+- Several roles give the union, but only of roles that hold the permission in question.
+- A document the user may not view answers 404, so its existence is not revealed.
+- Adding a company to the shared contractor dictionary uses the "Upload documents" permission.
+- Downloads are recorded in the audit log, previews are not.
 
 ### Workflow & Approvals
 
