@@ -1,30 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
 
 import { useDocumentFilterDraft } from '../composables/useDocumentFilterDraft'
 import { createEmptyFilterCriteria } from '../constants'
 import { parseAmount } from '../utils/amount'
-import { makeDocument } from './fixtures'
+import type { DocumentFacets } from '../types'
 
-const documents = [
-  makeDocument({
-    title: 'Faktura A',
-    status: 'in-approval',
-    type: 'invoice',
-    subtype: 'vat',
-    recipient: { name: 'Zofia Nowak', department: 'Finanse' },
-    value: { amount: 100, currency: 'PLN' },
-  }),
-  makeDocument({
-    title: 'Umowa B',
-    status: 'approved',
-    recipient: { name: 'Adam Lis', department: 'Zarząd' },
-  }),
-  makeDocument({ title: 'Umowa C', status: 'approved' }),
-]
+const facets: DocumentFacets = {
+  statuses: { draft: 0, 'in-approval': 1, approved: 2, rejected: 0, completed: 0 },
+  recipients: [
+    { id: 'u-1', name: 'Adam Lis' },
+    { id: 'u-2', name: 'Zofia Nowak' },
+  ],
+}
 
-function setup(query = '') {
-  return useDocumentFilterDraft(documents, ref(query))
+function setup() {
+  return useDocumentFilterDraft(facets)
 }
 
 describe('parseAmount', () => {
@@ -48,24 +38,26 @@ describe('parseAmount', () => {
 })
 
 describe('useDocumentFilterDraft', () => {
-  it('liczy statusy z całego źródła i podaje odbiorców', () => {
+  it('podaje liczniki statusów i odbiorców z serwera; bez danych – pusto', () => {
     const draft = setup()
 
     draft.setStatus('approved', true)
-    expect(draft.statusCounts.value).toMatchObject({ 'in-approval': 1, approved: 2, rejected: 0 })
-    expect(draft.recipientOptions.value.map((option) => option.value)).toEqual([
-      'Adam Lis',
-      'Odbiorca Testowy',
-      'Zofia Nowak',
+    expect(draft.statusCounts.value).toEqual(facets.statuses)
+    expect(draft.recipientOptions.value).toEqual([
+      { value: 'u-1', label: 'Adam Lis' },
+      { value: 'u-2', label: 'Zofia Nowak' },
     ])
+
+    const loading = useDocumentFilterDraft(undefined)
+    expect(loading.statusCounts.value).toBeUndefined()
+    expect(loading.recipientOptions.value).toEqual([])
   })
 
-  it('podgląd liczby wyników uwzględnia szkic i frazę wyszukiwania', () => {
-    const draft = setup('umowa')
+  it('odbiorca jest wybierany po id; nieznane id czyści pole', () => {
+    const draft = setup()
 
-    expect(draft.previewCount.value).toBe(2)
-    draft.setRecipient('Adam Lis')
-    expect(draft.previewCount.value).toBe(1)
+    draft.setRecipient('u-1')
+    expect(draft.draft.value.recipient).toEqual({ id: 'u-1', name: 'Adam Lis' })
     draft.setRecipient('Nieznany')
     expect(draft.draft.value.recipient).toBeNull()
   })
@@ -129,6 +121,11 @@ describe('useDocumentFilterDraft', () => {
     draft.setValueMin('2e12')
     expect(draft.errors.value.value).toBe('Kwota jest zbyt duża')
 
+    draft.setValueMin('10,555')
+    expect(draft.errors.value.value).toBe('Podaj kwotę z najwyżej 2 miejscami po przecinku')
+    draft.setValueMin('1234567,89')
+    expect(draft.isValid.value).toBe(true)
+
     draft.setValueMin('')
     expect(draft.validation.value.success).toBe(true)
   })
@@ -167,12 +164,12 @@ describe('useDocumentFilterDraft', () => {
   it('zastosowany odbiorca spoza danych jest dołączany do opcji', () => {
     const draft = setup()
 
-    draft.reset({ ...createEmptyFilterCriteria(), recipient: 'Były Pracownik' })
-    expect(draft.recipientOptions.value.map((option) => option.value)).toContain('Były Pracownik')
-    draft.setRecipient('Adam Lis')
-    draft.setRecipient('Były Pracownik')
-    expect(draft.draft.value.recipient).toBe('Były Pracownik')
-    expect(draft.recipientOptions.value).toHaveLength(4)
+    const former = { id: 'u-9', name: 'Były Pracownik' }
+    draft.reset({ ...createEmptyFilterCriteria(), recipient: former })
+    draft.setRecipient('u-1')
+    draft.setRecipient('u-9')
+    expect(draft.draft.value.recipient).toEqual(former)
+    expect(draft.recipientOptions.value).toHaveLength(3)
   })
 
   it('podtyp niezgodny z rodzajem (np. z zastosowanych filtrów) daje błąd', () => {

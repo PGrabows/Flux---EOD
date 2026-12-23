@@ -3,7 +3,7 @@ import type { BudgetOption } from '../types'
 /*
  * Czyste funkcje kwot: parsowanie pól tekstowych (filtry, formularz „Dodaj dokument”)
  * i wyliczenia pochodne formularza.
- * TODO(Faza 3): kwoty pochodne wylicza serwer – klient tylko podgląda.
+ * Kwoty pochodne wylicza serwer – klient tylko podgląda.
  */
 
 /**
@@ -28,10 +28,13 @@ export function parseFormAmount(raw: string): number | null {
 
 export const roundMoney = (value: number) => Math.round(value * 100) / 100
 
-/** Brutto = netto × (1 + VAT/100), zaokrąglone do groszy; `null` przy niepoprawnych danych. */
+/**
+ * Brutto = netto × (1 + VAT/100); `null` przy niepoprawnych danych. Liczone w groszach, tak jak
+ * na serwerze, żeby podgląd nie różnił się od zapisanej kwoty o grosz.
+ */
 export function calculateGross(net: number | null, vatRate: number): number | null {
   if (net === null || !Number.isFinite(net) || !Number.isFinite(vatRate)) return null
-  return roundMoney(net * (1 + vatRate / 100))
+  return Math.floor((Math.round(net * 100) * (100 + vatRate) + 50) / 100) / 100
 }
 
 /** Pozostało z PO = wartość PO − brutto; `null`, gdy brakuje którejś kwoty. */

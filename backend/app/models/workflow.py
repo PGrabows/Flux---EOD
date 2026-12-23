@@ -1,6 +1,8 @@
-from app.extensions import db
-from datetime import datetime, timezone
 from uuid import uuid4
+
+from app.extensions import db
+from app.models.types import UtcDateTime
+from app.utils.clock import utcnow
 
 
 class DocumentWorkflow(db.Model):
@@ -9,8 +11,8 @@ class DocumentWorkflow(db.Model):
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid4()))
     document_id = db.Column(db.String(36), db.ForeignKey("documents.id"), nullable=False)
     status = db.Column(db.String(50), nullable=False, default="pending")  # pending, approved, rejected
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    completed_at = db.Column(db.DateTime)
+    created_at = db.Column(UtcDateTime, default=utcnow)
+    completed_at = db.Column(UtcDateTime)
 
     document = db.relationship("Document", back_populates="workflows")
     steps = db.relationship("WorkflowStep", back_populates="workflow")
@@ -24,7 +26,7 @@ class WorkflowStep(db.Model):
     step_number = db.Column(db.Integer, nullable=False)
     assignee_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     status = db.Column(db.String(50), nullable=False, default="pending")
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
 
     workflow = db.relationship("DocumentWorkflow", back_populates="steps")
     decisions = db.relationship("ApprovalDecision", back_populates="workflow_step")
@@ -38,7 +40,7 @@ class ApprovalDecision(db.Model):
     user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     decision = db.Column(db.String(20), nullable=False)  # approved, rejected
     comment = db.Column(db.String(500))
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
 
     workflow_step = db.relationship("WorkflowStep", back_populates="decisions")
 
@@ -48,12 +50,14 @@ class AuditLog(db.Model):
 
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid4()))
     user_id = db.Column(db.String(36), db.ForeignKey("users.id"))
+    # Non-user actor, e.g. "cli".
+    actor = db.Column(db.String(64))
     action = db.Column(db.String(100), nullable=False)
     resource_type = db.Column(db.String(100))
     resource_id = db.Column(db.String(36))
     details = db.Column(db.Text)
     ip_address = db.Column(db.String(45))
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
 
 
 class IntegrationConfiguration(db.Model):
@@ -64,5 +68,5 @@ class IntegrationConfiguration(db.Model):
     provider = db.Column(db.String(50), nullable=False)  # ldaps, saml, etc.
     config = db.Column(db.Text)
     is_active = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(UtcDateTime, default=utcnow)
+    updated_at = db.Column(UtcDateTime, default=utcnow, onupdate=utcnow)

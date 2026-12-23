@@ -33,8 +33,8 @@ const hasOrderRow = computed(
     (props.finance.purchaseOrder !== null || props.finance.paymentDueDate !== null),
 )
 
-function money(amount: number | null): string {
-  return amount === null ? EMPTY_VALUE : formatMoney(amount)
+function money(amount: number | null, currency?: string): string {
+  return amount === null ? EMPTY_VALUE : formatMoney(amount, currency)
 }
 </script>
 
@@ -79,13 +79,13 @@ function money(amount: number | null): string {
           <div class="flex min-w-0 flex-col gap-1">
             <dt :class="DOCUMENT_FIELD_LABEL_CLASS">Wartość PO</dt>
             <dd :class="DOCUMENT_FIELD_VALUE_CLASS">
-              {{ formatMoney(finance.purchaseOrder.amount, finance.currency) }}
+              {{ money(finance.purchaseOrder.amount, finance.currency) }}
             </dd>
           </div>
           <div class="flex min-w-0 flex-col gap-1">
             <dt :class="DOCUMENT_FIELD_LABEL_CLASS">Pozostało z PO</dt>
             <dd :class="DOCUMENT_FIELD_VALUE_CLASS">
-              {{ formatMoney(finance.purchaseOrder.remaining, finance.currency) }}
+              {{ money(finance.purchaseOrder.remaining, finance.currency) }}
             </dd>
           </div>
         </template>
@@ -106,10 +106,13 @@ function money(amount: number | null): string {
         <div class="flex min-w-0 flex-col gap-1 sm:col-span-2">
           <dt :class="DOCUMENT_FIELD_LABEL_CLASS">Budżet</dt>
           <dd :class="DOCUMENT_FIELD_VALUE_CLASS">
-            {{ finance.budget.code }} · {{ finance.budget.name }}
+            {{ [finance.budget.code, finance.budget.name].filter(Boolean).join(' · ') }}
           </dd>
         </div>
-        <div class="flex min-w-0 flex-col gap-1">
+        <div
+          v-if="finance.budget.remainingAfterPosting !== null"
+          class="flex min-w-0 flex-col gap-1"
+        >
           <dt :class="DOCUMENT_FIELD_LABEL_CLASS">Pozostało po zaksięgowaniu</dt>
           <dd
             :class="[
@@ -135,6 +138,15 @@ function money(amount: number | null): string {
               Zobacz budżet →
             </RouterLink>
             <template v-else>{{ finance.budget.code }}</template>
+          </dd>
+        </div>
+        <div
+          v-if="finance.budget.note"
+          class="flex min-w-0 flex-col gap-1 sm:col-span-2 lg:col-span-4"
+        >
+          <dt :class="DOCUMENT_FIELD_LABEL_CLASS">Uzasadnienie przekroczenia budżetu</dt>
+          <dd :class="[DOCUMENT_FIELD_VALUE_CLASS, 'whitespace-pre-line']">
+            {{ finance.budget.note }}
           </dd>
         </div>
       </dl>

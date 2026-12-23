@@ -1,11 +1,13 @@
 import { mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'vue-sonner'
 
 import { http } from '@/api/http'
 import LoginForm from '@/features/auth/components/LoginForm.vue'
+import { createMockSession } from '@/features/auth/mocks/session'
+import { useSessionStore } from '@/features/auth/stores/session'
+import { apiError } from '@/test/http'
 
 vi.mock('vue-sonner', () => ({
   toast: Object.assign(vi.fn(), {
@@ -14,17 +16,6 @@ vi.mock('vue-sonner', () => ({
     info: vi.fn(),
   }),
 }))
-
-function httpError(status: number, headers: Record<string, string> = {}) {
-  const response = {
-    status,
-    data: {},
-    headers,
-    statusText: '',
-    config: { headers: new AxiosHeaders() },
-  } as AxiosResponse
-  return new AxiosError('Request failed', String(status), undefined, undefined, response)
-}
 
 function mountForm() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -59,8 +50,65 @@ describe('LoginForm', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('wysyła dane logowania i emituje success', async () => {
-    const post = vi.spyOn(http, 'post').mockResolvedValueOnce({ data: { token: 'x' } })
+  it.each([
+    ['login > 64 znaki', 'a'.repeat(65), 'tajne', '#login-username-error', 'najwyżej 64 znaki'],
+    ['hasło > 1024 znaki', 'jan.kowalski', 'x'.repeat(1025), '#login-password-error', '1024'],
+  ])('waliduje %s bez wysyłania żądania', async (_label, user, pass, errorId, message) => {
+    const post = vi.spyOn(http, 'post')
+    const wrapper = mountForm()
+
+    await wrapper.get('#login-username').setValue(user)
+    await wrapper.get('#login-password').setValue(pass)
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(wrapper.find(errorId).exists()).toBe(true))
+    expect(wrapper.get(errorId).text()).toContain(message)
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('login 64 znaki po obcięciu spacji jest dopuszczalny', async () => {
+    const post = vi.spyOn(http, 'post').mockResolvedValueOnce({ data: createMockSession() })
+    const wrapper = mountForm()
+
+    await wrapper.get('#login-username').setValue(`  ${'a'.repeat(64)}  `)
+    await wrapper.get('#login-password').setValue('tajne')
+    await wrapper.get('form').trigger('submit')
+
+    await vi.waitFor(() => expect(post).toHaveBeenCalledOnce())
+  })
+
+  it.each([
+    ['403 csrf_failed', 403, 'csrf_failed', 'względów bezpieczeństwa'],
+    ['422 validation_error', 422, 'validation_error', 'niepoprawny format'],
+  ])('pokazuje osobny komunikat dla %s', async (_label, status, code, text) => {
+    vi.spyOn(http, 'post').mockRejectedValueOnce(apiError(status, code))
+    const wrapper = mountForm()
+
+    await fillAndSubmit(wrapper)
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Nie udało się zalogować',
+        expect.objectContaining({ description: expect.stringContaining(text) }),
+      ),
+    )
+    expect(toast.error).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ description: expect.stringContaining('niedostępny') }),
+    )
+  })
+
+  it('nie pokazuje „Zapamiętaj mnie” (backend ignoruje remember – D1)', () => {
+    const wrapper = mountForm()
+    expect(wrapper.find('#login-remember').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Zapamiętaj mnie')
+  })
+
+  it('wysyła dane logowania, zapisuje sesję i emituje success', async () => {
+    const session = useSessionStore()
+    session.clear()
+    const response = { ...createMockSession(), csrfToken: 'csrf-123' }
+    const post = vi.spyOn(http, 'post').mockResolvedValueOnce({ data: response })
     const wrapper = mountForm()
 
     await fillAndSubmit(wrapper)
@@ -69,12 +117,28 @@ describe('LoginForm', () => {
     expect(post).toHaveBeenCalledWith('/auth/login', {
       username: 'akowalska',
       password: 'tajne-haslo',
-      remember: false,
     })
+    expect(session.isAuthenticated).toBe(true)
+    expect(session.user?.fullName).toBe('Jan Kowalski')
+  })
+
+  it('nieprawidłowa odpowiedź serwera → błąd „serwer niedostępny”', async () => {
+    vi.spyOn(http, 'post').mockResolvedValueOnce({ data: { token: 'x' } })
+    const wrapper = mountForm()
+
+    await fillAndSubmit(wrapper)
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Nie udało się zalogować',
+        expect.objectContaining({ description: expect.stringContaining('niedostępny') }),
+      ),
+    )
+    expect(wrapper.emitted('success')).toBeUndefined()
   })
 
   it('oznacza pola i pokazuje toast przy błędnych danych (401)', async () => {
-    vi.spyOn(http, 'post').mockRejectedValueOnce(httpError(401))
+    vi.spyOn(http, 'post').mockRejectedValueOnce(apiError(401, 'invalid_credentials'))
     const wrapper = mountForm()
 
     await fillAndSubmit(wrapper)
@@ -87,8 +151,13 @@ describe('LoginForm', () => {
     expect(wrapper.emitted('success')).toBeUndefined()
   })
 
-  it('blokuje formularz po zbyt wielu próbach (429)', async () => {
-    vi.spyOn(http, 'post').mockRejectedValueOnce(httpError(429, { 'retry-after': '900' }))
+  it.each([
+    ['429 too_many_requests', 429, 'too_many_requests', '900', '15 min'],
+    ['423 account_temporarily_locked', 423, 'account_temporarily_locked', '300', '5 min'],
+  ])('blokuje formularz z odliczaniem (%s)', async (_label, status, code, retryAfter, text) => {
+    vi.spyOn(http, 'post').mockRejectedValueOnce(
+      apiError(status, code, { 'retry-after': retryAfter }),
+    )
     const wrapper = mountForm()
 
     await fillAndSubmit(wrapper)
@@ -98,8 +167,39 @@ describe('LoginForm', () => {
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
     expect(toast.warning).toHaveBeenCalledWith(
       'Zbyt wiele prób logowania',
-      expect.objectContaining({ description: expect.stringContaining('15 min') }),
+      expect.objectContaining({ description: expect.stringContaining(text) }),
     )
+  })
+
+  it.each([
+    [
+      '423 account_locked',
+      423,
+      'account_locked',
+      'Konto zablokowane – skontaktuj się z administratorem.',
+    ],
+    [
+      '403 account_inactive',
+      403,
+      'account_inactive',
+      'Konto nieaktywne. Skontaktuj się z administratorem.',
+    ],
+  ])('pokazuje komunikat bez odliczania (%s)', async (_label, status, code, description) => {
+    vi.spyOn(http, 'post').mockRejectedValueOnce(apiError(status, code))
+    const wrapper = mountForm()
+
+    await fillAndSubmit(wrapper)
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Nie udało się zalogować',
+        expect.objectContaining({ description }),
+      ),
+    )
+    expect(wrapper.get('form').attributes('data-state')).toBe('default')
+    expect(wrapper.get('fieldset').attributes('disabled')).toBeUndefined()
+    expect((wrapper.get('#login-password').element as HTMLInputElement).value).toBe('')
+    expect(toast.warning).not.toHaveBeenCalled()
   })
 
   it('przełącza widoczność hasła', async () => {

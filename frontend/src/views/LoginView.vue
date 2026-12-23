@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { ClockAlertIcon } from '@lucide/vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { getSafeRedirect, LoginForm } from '@/features/auth'
+import { getSafeRedirect, LoginForm, SESSION_EXPIRED_REASON } from '@/features/auth'
 import DemoBanner from '@/shared/components/DemoBanner.vue'
 
 const route = useRoute()
 const router = useRouter()
+
+const sessionExpired = computed(() => route.query.reason === SESSION_EXPIRED_REASON)
 
 function onSuccess() {
   // Tylko ścieżki wewnętrzne – bez otwartego przekierowania na obce domeny.
@@ -26,7 +30,16 @@ function onSuccess() {
       <span class="text-lg font-bold">FLUXIS EOD</span>
     </div>
 
-    <main class="w-full max-w-[420px]">
+    <main class="flex w-full max-w-[420px] flex-col gap-4">
+      <p
+        v-if="sessionExpired"
+        role="status"
+        data-testid="session-expired"
+        class="flex items-center gap-2 rounded-[10px] border bg-card px-4 py-3 text-[13px] font-medium text-card-foreground"
+      >
+        <ClockAlertIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        Sesja wygasła. Zaloguj się ponownie, aby kontynuować.
+      </p>
       <LoginForm @success="onSuccess" />
     </main>
 

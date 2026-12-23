@@ -139,6 +139,7 @@ describe('ErpWorkTimeView', () => {
   })
 
   it('downloadTextFile tworzy plik i zwalnia URL', () => {
+    vi.useFakeTimers()
     const create = vi.fn(() => 'blob:x')
     const revoke = vi.fn()
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }))
@@ -148,8 +149,11 @@ describe('ErpWorkTimeView', () => {
 
     expect(create).toHaveBeenCalledWith(expect.any(Blob))
     expect(click).toHaveBeenCalledTimes(1)
-    expect(revoke).toHaveBeenCalledWith('blob:x')
     expect(document.querySelector('a[download]')).toBeNull()
+    expect(revoke).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(revoke).toHaveBeenCalledWith('blob:x')
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 

@@ -1,24 +1,107 @@
+# Stała nazwa projektu = przewidywalne nazwy wolumenów (fluxis_backend-db itd.),
+# niezależnie od nazwy katalogu z repozytorium (infrastructure/README.md).
+name: fluxis
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   frontend:
+    # Nazwa obrazu budowanego lokalnie (wspólny prefiks fluxis/ w `docker images`).
+    image: fluxis/frontend:local
     build:
       context: .
       dockerfile: infrastructure/docker/frontend/Dockerfile
+    # Tylko localhost: TLS terminuje proxy hosta (infrastructure/README.md, "TLS i łańcuch proxy").
+    # Nie zmieniaj na 0.0.0.0 - nginx ufa X-Forwarded-For od bramy sieci compose.
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:8080"
+    environment:
+      # true: za proxy TLS hosta (VPS); false: lokalnie bez proxy hosta (ustaw w .env obok compose.yaml).
+      NGINX_TRUST_HOST_PROXY: ${NGINX_TRUST_HOST_PROXY:-true}
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      # pid i katalogi tymczasowe nginx-unprivileged. Tu nginx buforuje wysyłane i pobierane pliki
+      # (do 17 MB każdy, najwyżej 4 wysyłki naraz na sesję), więc rozmiar ogranicza liczbę transferów. Liczy się do limitu pamięci.
+      - /tmp:size=128m,uid=101,gid=101
+      # wynik envsubst szablonu konfiguracji (default.conf)
+      - /etc/nginx/conf.d:size=1m,uid=101,gid=101
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
     restart: unless-stopped
 
   backend:
+    image: fluxis/backend:local
     build:
       context: .
       dockerfile: infrastructure/docker/backend/Dockerfile
     env_file:
       - backend/.env
+    # Ścieżki muszą wskazywać na wolumeny, niezależnie od backend/.env
+    # (baza poza wolumenem = utrata danych przy przebudowie kontenera).
+    environment:
+      DATABASE_URI: sqlite:////app/data/fluxis.db
+      UPLOAD_FOLDER: /app/storage/uploads
     volumes:
+      - backend-db:/app/data
       - backend-storage:/app/storage
+      - backend-backups:/app/backups
     # Bez publikowania portu: API jest dostępne tylko przez nginx (/api).
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Migracje i seed RBAC przy starcie (infrastructure/scripts/backend-entrypoint.sh).
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    # Zapis tylko na wolumeny i do /tmp (uploady buforowane przez werkzeug, plik heartbeat gunicorna).
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
     restart: unless-stopped
 
+networks:
+  default:
+    # Przypięta podsieć: nginx ufa X-Forwarded-For tylko od bramy 172.30.0.1
+    # (infrastructure/nginx/real-ip/real-ip-true.conf). Przy kolizji z istniejącą siecią zmień oba miejsca.
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+
 volumes:
+  backend-db:
   backend-storage:
+  backend-backups:

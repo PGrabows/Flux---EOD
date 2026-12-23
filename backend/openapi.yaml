@@ -1,0 +1,1780 @@
+openapi: 3.1.0
+info:
+  title: Fluxis EOD API
+  version: 0.1.0
+  description: |
+    Hand-written contract (docs/AUTH_BACKEND_PLAN.md §5). Keep in sync with app/routes.
+    Authentication: server-side session in the HttpOnly cookie `fluxis_session`
+    (name configurable via AUTH_COOKIE_NAME, Path=/api, SameSite=Lax, Secure in production,
+    no Max-Age). No token is ever returned in a response body. State-changing requests with a
+    session send the CSRF token from the login/me response in `X-CSRF-Token`.
+servers:
+  - url: /
+tags:
+  - name: health
+  - name: auth
+  - name: users
+  - name: documents
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      summary: Liveness check (public, used by Docker and deploy health checks)
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in with username and password
+      description: |
+        Creates a new session (a new token on every login) and sets the session cookie. A valid
+        session already held by this browser is revoked.
+        A wrong password and an unknown username return an identical 401.
+        Decision order: per-IP throttle (429) -> lockout (423, same response for any password
+        and for unknown usernames, not counted) -> password check (401, counted) -> inactive
+        account (403, only after a correct password) -> success. An `Origin` header, when sent,
+        must be in ALLOWED_ORIGINS (else 403 csrf_failed); no CSRF token is needed.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=<opaque token>; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+        "403":
+          $ref: "#/components/responses/AccountInactiveOrCsrf"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "423":
+          $ref: "#/components/responses/AccountLocked"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Log out (revoke the current session and clear the cookie)
+      operationId: logout
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "204":
+          description: Logged out; the cookie is cleared (Max-Age=0)
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=; Max-Age=0; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/CsrfFailed"
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Current session (SPA bootstrap; returns the CSRF token after a reload)
+      operationId: getCurrentSession
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Current user, permissions and session
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+  /api/auth/password:
+    post:
+      tags: [auth]
+      summary: Change the own password (local accounts)
+      description: |
+        A wrong current password returns 422 on `currentPassword` and counts as a failed login
+        for the account lockout (a policy error on `newPassword` does not count). Success
+        revokes ALL sessions of the user (also the current one) and starts a new session for
+        this browser: new cookie and a new CSRF token in the response body.
+      operationId: changePassword
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Password changed; new session (same body as login)
+          headers:
+            Set-Cookie:
+              description: "fluxis_session=<new opaque token>; HttpOnly; Secure; SameSite=Lax; Path=/api"
+              schema:
+                type: string
+            Cache-Control:
+              $ref: "#/components/headers/NoStore"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          description: "csrf_failed, or permission_denied for directory (LDAP) accounts"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "423":
+          $ref: "#/components/responses/AccountLocked"
+  /api/users:
+    get:
+      tags: [users]
+      summary: List users with lock state (requires users:view)
+      description: Also served at /api/users/ (no redirect). Ordered by username.
+      operationId: listUsers
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Page of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    post:
+      tags: [users]
+      summary: Create a local account (requires users:create; roles also need roles:assign)
+      operationId: createUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}:
+    get:
+      tags: [users]
+      summary: User details with lock state (requires users:view)
+      operationId: getUser
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [users]
+      summary: Update display name, e-mail, department or active flag (users:edit; changing isActive also users:delete)
+      description: Deactivation revokes all sessions of the user; the last active SysAdmin cannot be deactivated (409). The username cannot be changed.
+      operationId: updateUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidState"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}/roles:
+    post:
+      tags: [users]
+      summary: Assign a role (requires roles:assign); revokes the user's sessions
+      description: Assigning a role the user already has changes nothing.
+      operationId: assignRole
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRoleRequest"
+      responses:
+        "200":
+          description: User with the new role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}/roles/{role}:
+    delete:
+      tags: [users]
+      summary: Remove a role (requires roles:assign); revokes the user's sessions
+      operationId: removeRole
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: role
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User without the role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/InvalidState"
+  /api/departments:
+    get:
+      tags: [users]
+      summary: List departments (requires users:view)
+      operationId: listDepartments
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Departments ordered by name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DepartmentList"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+    post:
+      tags: [users]
+      summary: Create a department (requires users:edit)
+      operationId: createDepartment
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/departments/{department_id}:
+    put:
+      tags: [users]
+      summary: Rename a department (requires users:edit)
+      operationId: renameDepartment
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - name: department_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentRequest"
+      responses:
+        "200":
+          description: Renamed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/users/{user_id}/unlock:
+    post:
+      tags: [users]
+      summary: Remove a temporary or permanent login lock (requires users:edit)
+      operationId: unlockUser
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "204":
+          description: Unlocked (also when the account was not locked)
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/documents:
+    get:
+      tags: [documents]
+      summary: Search and list documents the user may view (documents:view)
+      operationId: listDocuments
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: q
+          in: query
+          description: Words of the title, number or issuer number, in any order; case and diacritics do not matter
+          schema:
+            type: string
+            maxLength: 200
+        - name: status
+          in: query
+          description: May be repeated; any of the statuses
+          schema:
+            type: array
+            items:
+              type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: subtype
+          in: query
+          description: Needs type
+          schema:
+            type: string
+        - name: registeredFrom
+          in: query
+          description: Inclusive
+          schema:
+            type: string
+            format: date
+        - name: registeredTo
+          in: query
+          description: Inclusive
+          schema:
+            type: string
+            format: date
+        - name: recipientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: contractor
+          in: query
+          description: Part of the name or NIP of any party
+          schema:
+            type: string
+            maxLength: 200
+        - name: currency
+          in: query
+          schema:
+            type: string
+            enum: [PLN, EUR, USD]
+        - name: valueMin
+          in: query
+          description: Gross amount, inclusive; needs currency
+          schema:
+            type: number
+            minimum: 0
+        - name: valueMax
+          in: query
+          description: Gross amount, inclusive; needs currency
+          schema:
+            type: number
+            minimum: 0
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [modifiedAt, registeredAt, number]
+            default: modifiedAt
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: limit
+          in: query
+          description: 0 returns only the total
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentList"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    post:
+      tags: [documents]
+      summary: Register a document (documents:upload)
+      description: The server sets the number, first status, author, registration date and gross amount. Files are added afterwards.
+      operationId: createDocument
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDocumentRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+  /api/documents/facets:
+    get:
+      tags: [documents]
+      summary: Status counts and recipients of all documents the user may view (documents:view)
+      operationId: getDocumentFacets
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentFacets"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /api/documents/form-dictionaries:
+    get:
+      tags: [documents]
+      summary: Choices for the document form (documents:upload)
+      operationId: getDocumentFormDictionaries
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentFormDictionaries"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+  /api/documents/{document_id}:
+    get:
+      tags: [documents]
+      summary: Document details (documents:view)
+      operationId: getDocument
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [documents]
+      summary: Edit sent fields of a draft or rejected document (documents:edit)
+      description: 409 stale_version when rowVersion is not current; 409 invalid_state when the status does not allow editing.
+      operationId: updateDocument
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDocumentRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    delete:
+      tags: [documents]
+      summary: Soft delete (documents:delete)
+      operationId: deleteDocument
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "204":
+          description: Success
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/documents/{document_id}/history:
+    get:
+      tags: [documents]
+      summary: What happened to the document, newest first (workflow:history:view)
+      operationId: getDocumentHistory
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentHistory"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/documents/{document_id}/attachments:
+    post:
+      tags: [documents]
+      summary: Add one PDF, PNG or JPEG file (documents:edit)
+      operationId: addDocumentAttachment
+      description: One file per request, up to 16 MB. Extension, declared type and content must agree. Send several files one after another, because parallel uploads to one document give 409 stale_version.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/FileTooLarge"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/UploadLimit"
+        "507":
+          $ref: "#/components/responses/InsufficientStorage"
+  /api/documents/{document_id}/attachments/{attachment_id}/versions:
+    post:
+      tags: [documents]
+      summary: Replace the file with a new version (documents:edit)
+      operationId: replaceDocumentAttachment
+      description: One file per request, up to 16 MB. Extension, declared type and content must agree. Send several files one after another, because parallel uploads to one document give 409 stale_version.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/FileTooLarge"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/UploadLimit"
+        "507":
+          $ref: "#/components/responses/InsufficientStorage"
+  /api/documents/{document_id}/attachments/{attachment_id}:
+    delete:
+      tags: [documents]
+      summary: Soft delete a file (documents:edit)
+      operationId: deleteDocumentAttachment
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/documents/{document_id}/attachments/{attachment_id}/preview:
+    get:
+      tags: [documents]
+      summary: Show the file in the browser (documents:preview)
+      operationId: previewDocumentAttachment
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Content of the current version (Range requests are supported)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/documents/{document_id}/attachments/{attachment_id}/download:
+    get:
+      tags: [documents]
+      summary: Download the file; audited (documents:download)
+      operationId: downloadDocumentAttachment
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Content of the current version (Range requests are supported)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/contractors:
+    post:
+      tags: [documents]
+      summary: Add a contractor to the dictionary (documents:upload)
+      description: 409 already_exists for a taken NIP, or the same name when neither has a NIP.
+      operationId: createContractor
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContractorRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contractor"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+components:
+  parameters:
+    AttachmentId:
+      name: attachment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DocumentId:
+      name: document_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: fluxis_session
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  headers:
+    NoStore:
+      description: All /api/auth/* responses are not cacheable
+      schema:
+        type: string
+        const: no-store
+    RetryAfter:
+      description: Seconds until the next attempt is possible
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: "firstname.lastname; trimmed and lower-cased by the server"
+          examples: [jan.kowalski]
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+        remember:
+          type: boolean
+          default: false
+          description: Accepted and ignored (the cookie is always a session cookie)
+      additionalProperties: true
+    AuthUser:
+      type: object
+      required: [id, username, displayName, email, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: [string, "null"]
+        roles:
+          type: array
+          description: Role codes, e.g. SysAdmin, TeamCoordinator
+          items:
+            type: string
+    AuthSession:
+      type: object
+      required: [user, permissions, csrfToken, sessionExpiresAt]
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        permissions:
+          type: array
+          description: Permission keys from docs/RBAC_Permissions_Matrix.md (UX only)
+          items:
+            type: string
+        csrfToken:
+          type: string
+        sessionExpiresAt:
+          type: string
+          format: date-time
+          description: Idle expiry (UTC, ISO 8601); slides with activity
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+        newPassword:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          format: password
+          description: "Min. 12 characters, must not contain the username or its parts, must differ from the current one"
+    User:
+      type: object
+      required: [id, username, displayName, email, authSource, isActive, department, roles, lastLoginAt, isLocked, lockedAt, lockedUntil]
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: [string, "null"]
+        authSource:
+          type: string
+          enum: [local, ldap]
+        isActive:
+          type: boolean
+        department:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/Department"
+        roles:
+          type: array
+          items:
+            type: string
+        lastLoginAt:
+          type: [string, "null"]
+          format: date-time
+        isLocked:
+          type: boolean
+        lockedAt:
+          type: [string, "null"]
+          format: date-time
+          description: Set for a permanent lock (cleared only by an admin)
+        lockedUntil:
+          type: [string, "null"]
+          format: date-time
+          description: Set while a temporary lock is active
+    Department:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    DepartmentRequest:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Unique, ignoring case
+    DepartmentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Department"
+    CreateUserRequest:
+      type: object
+      required: [username, displayName, password]
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          maxLength: 64
+          description: "firstname.lastname; Polish letters are transliterated (Łukasz.Żak -> lukasz.zak)"
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        email:
+          type: [string, "null"]
+          maxLength: 255
+        password:
+          type: string
+          format: password
+          maxLength: 1024
+          description: "Min. 12 characters, must not contain the username or its parts"
+        roles:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+          description: Role codes, e.g. Author, TeamCoordinator
+        departmentId:
+          type: [string, "null"]
+          format: uuid
+    UpdateUserRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        email:
+          type: [string, "null"]
+          maxLength: 255
+          description: null clears the e-mail
+        isActive:
+          type: boolean
+        departmentId:
+          type: [string, "null"]
+          format: uuid
+          description: null clears the department
+    AssignRoleRequest:
+      type: object
+      required: [role]
+      additionalProperties: false
+      properties:
+        role:
+          type: string
+          description: Role code, e.g. HR
+    UserList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    DocumentPerson:
+      type: object
+      required: [id, name, department]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        department:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/Department"
+    DocumentContractor:
+      type: object
+      required: [name, nip]
+      properties:
+        name:
+          type: string
+        nip:
+          type: [string, "null"]
+    DocumentValue:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        currency:
+          type: string
+          enum: [PLN, EUR, USD]
+    DocumentSummary:
+      type: object
+      required: [id, number, title, type, subtype, status, author, recipient, contractor, value, registeredAt, modifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          pattern: '^DOC-\d{4}-\d{5,}$'
+        title:
+          type: string
+        type:
+          type: string
+        subtype:
+          type: [string, "null"]
+        status:
+          type: string
+        author:
+          $ref: "#/components/schemas/DocumentPerson"
+        recipient:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentPerson"
+        contractor:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentContractor"
+        value:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentValue"
+        registeredAt:
+          type: string
+          format: date
+        modifiedAt:
+          type: string
+          format: date-time
+    DocumentList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentSummary"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    DocumentDetails:
+      type: object
+      required: [id, number, title, type, subtype, status, author, recipient, contractor, value, registeredAt, modifiedAt, createdAt, description, archiveNumber, externalNumber, documentDate, finance, parties, attachments, rowVersion, allowedActions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: string
+          pattern: '^DOC-\d{4}-\d{5,}$'
+        title:
+          type: string
+        type:
+          type: string
+        subtype:
+          type: [string, "null"]
+        status:
+          type: string
+        author:
+          $ref: "#/components/schemas/DocumentPerson"
+        recipient:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentPerson"
+        contractor:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentContractor"
+        value:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentValue"
+        registeredAt:
+          type: string
+          format: date
+        modifiedAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        description:
+          type: [string, "null"]
+        archiveNumber:
+          type: [string, "null"]
+        externalNumber:
+          type: [string, "null"]
+        documentDate:
+          type: [string, "null"]
+          format: date
+        finance:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentFinance"
+        parties:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentParty"
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentAttachment"
+        rowVersion:
+          type: integer
+        allowedActions:
+          type: array
+          items:
+            type: string
+            enum: [edit, delete]
+    DocumentFinance:
+      type: object
+      required: [currency, netAmount, vatRate, vatAmount, grossAmount, paymentDueDate, poCode, poAmount, budgetCode, budgetNote]
+      properties:
+        currency:
+          type: string
+          enum: [PLN, EUR, USD]
+        netAmount:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        vatRate:
+          type: integer
+          minimum: 0
+          maximum: 100
+        vatAmount:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        grossAmount:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        paymentDueDate:
+          type: [string, "null"]
+          format: date
+        poCode:
+          type: [string, "null"]
+        poAmount:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        budgetCode:
+          type: [string, "null"]
+        budgetNote:
+          type: [string, "null"]
+    DocumentParty:
+      type: object
+      required: [role, contractorId, name, nip]
+      properties:
+        role:
+          type: string
+          enum: [seller, buyer, contractor, client, lessor, lessee]
+        contractorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        nip:
+          type: [string, "null"]
+    DocumentAttachment:
+      type: object
+      required: [id, fileName, mimeType, sizeBytes, version, uploadedBy, uploadedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        mimeType:
+          type: string
+          enum: [application/pdf, image/png, image/jpeg]
+        sizeBytes:
+          type: integer
+        version:
+          type: integer
+        uploadedBy:
+          type: string
+        uploadedAt:
+          type: string
+          format: date-time
+    DocumentFinanceInput:
+      type: object
+      required: [currency, netAmount, vatRate]
+      additionalProperties: false
+      properties:
+        currency:
+          type: string
+          enum: [PLN, EUR, USD]
+        netAmount:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        vatRate:
+          type: integer
+          minimum: 0
+          maximum: 100
+        paymentDueDate:
+          type: [string, "null"]
+          format: date
+        poCode:
+          type: [string, "null"]
+          pattern: '^PO-\d{4}-\d{4}$'
+        poAmount:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 1000000000000
+          multipleOf: 0.01
+        budgetCode:
+          type: [string, "null"]
+          pattern: '^[A-Z]{2,10}-\d{4}-\d{2}$'
+        budgetNote:
+          type: [string, "null"]
+          maxLength: 1000
+    DocumentPartyInput:
+      type: object
+      required: [role, contractorId]
+      additionalProperties: false
+      properties:
+        role:
+          type: string
+          enum: [seller, buyer, contractor, client, lessor, lessee]
+        contractorId:
+          type: string
+          format: uuid
+    CreateDocumentRequest:
+      type: object
+      required: [type, subtype, description, recipientId]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          minLength: 1
+          maxLength: 50
+        subtype:
+          type: string
+          minLength: 1
+          maxLength: 50
+        title:
+          type: [string, "null"]
+          maxLength: 255
+          description: "Default: type name and number"
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        recipientId:
+          type: string
+          format: uuid
+        archiveNumber:
+          type: [string, "null"]
+          maxLength: 50
+        externalNumber:
+          type: [string, "null"]
+          maxLength: 100
+        documentDate:
+          type: [string, "null"]
+          format: date
+        finance:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentFinanceInput"
+        parties:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentPartyInput"
+    UpdateDocumentRequest:
+      type: object
+      required: [rowVersion]
+      additionalProperties: false
+      properties:
+        rowVersion:
+          type: integer
+          minimum: 1
+        type:
+          type: string
+          minLength: 1
+          maxLength: 50
+        subtype:
+          type: string
+          minLength: 1
+          maxLength: 50
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        recipientId:
+          type: string
+          format: uuid
+        archiveNumber:
+          type: [string, "null"]
+          maxLength: 50
+        externalNumber:
+          type: [string, "null"]
+          maxLength: 100
+        documentDate:
+          type: [string, "null"]
+          format: date
+        finance:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/DocumentFinanceInput"
+        parties:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentPartyInput"
+    DocumentFacets:
+      type: object
+      required: [total, statuses, recipients]
+      properties:
+        total:
+          type: integer
+        statuses:
+          type: object
+          description: Status code -> number of documents (0 included)
+          additionalProperties:
+            type: integer
+        recipients:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+    DocumentHistory:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentEvent"
+    DocumentEvent:
+      type: object
+      required: [id, at, actor, action, changes, note]
+      properties:
+        id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        actor:
+          type: string
+        action:
+          type: string
+          enum: [created, updated, deleted, attachment.added, attachment.replaced, attachment.deleted]
+        changes:
+          type: [object, "null"]
+          description: "Field name -> {old, new}"
+        note:
+          type: [string, "null"]
+    Contractor:
+      type: object
+      required: [id, name, nip]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        nip:
+          type: [string, "null"]
+    CreateContractorRequest:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        nip:
+          type: [string, "null"]
+          maxLength: 30
+          description: Separators and the PL prefix are removed; the check digit is verified
+    DocumentSubtype:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+    DocumentType:
+      type: object
+      required: [code, name, subtypes]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        subtypes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentSubtype"
+    DocumentFormDictionaries:
+      type: object
+      required: [recipients, contractors, types]
+      properties:
+        recipients:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentPerson"
+        contractors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contractor"
+        types:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentType"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              description: |
+                Domain codes (app/errors.py) plus generic HTTP errors (snake_case of the HTTP
+                status name, e.g. 413 request_entity_too_large).
+              enum:
+                - invalid_credentials
+                - session_expired
+                - not_authenticated
+                - csrf_failed
+                - account_inactive
+                - permission_denied
+                - not_found
+                - invalid_state
+                - stale_version
+                - already_exists
+                - insufficient_storage
+                - upload_limit_reached
+                - account_temporarily_locked
+                - account_locked
+                - too_many_requests
+                - validation_error
+                - internal_error
+                - bad_request
+                - method_not_allowed
+                - request_entity_too_large
+                - unsupported_media_type
+                - not_implemented
+            message:
+              type: string
+            details:
+              description: Only for validation_error
+              oneOf:
+                - type: "null"
+                - type: array
+                  items:
+                    type: object
+                    required: [field, message]
+                    properties:
+                      field:
+                        type: string
+                      message:
+                        type: string
+  responses:
+    PermissionDenied:
+      description: permission_denied
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    FileTooLarge:
+      description: File above 16 MB (request_entity_too_large)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UploadLimit:
+      description: Daily limit per user (upload_limit_reached) or more than 4 parallel uploads (too_many_requests)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InsufficientStorage:
+      description: Not enough disk space (insufficient_storage)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: stale_version, invalid_state or already_exists
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidState:
+      description: Not possible in the current state (invalid_state)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: not_found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidCredentials:
+      description: "invalid_credentials (same for a wrong password and an unknown username)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotAuthenticated:
+      description: "not_authenticated (no cookie) or session_expired (cookie sent, session expired/revoked)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    AccountInactiveOrCsrf:
+      description: "account_inactive (correct password, inactive account) or csrf_failed (foreign Origin)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    CsrfFailed:
+      description: csrf_failed (missing or wrong X-CSRF-Token)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ValidationError:
+      description: validation_error with details
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    AccountLocked:
+      description: "account_temporarily_locked (with Retry-After) or account_locked (permanent, no Retry-After)"
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: too_many_requests (per-IP throttling)
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

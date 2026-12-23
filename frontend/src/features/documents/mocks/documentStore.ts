@@ -7,13 +7,10 @@ import rawDocuments from './documents.json'
  * zaimportowane JSON-y nigdy nie są modyfikowane; każdy zapis podmienia rekord na nowy obiekt.
  *
  * Dane są niezaufane – warstwa API waliduje je schematami Zod przy każdym odczycie.
- *
- * TODO(Faza 3): usunąć razem z mockami po podłączeniu API dokumentów.
  */
 
 /**
  * Autor akcji w wersji demonstracyjnej (mock zalogowanego użytkownika).
- * TODO(Faza 3): autora akcji, datę i wpis historii ustala serwer na podstawie sesji.
  */
 export const DEMO_ACTOR_NAME = 'Jan Kowalski'
 /** Dział autora w wersji demonstracyjnej (autor nowego dokumentu). */
@@ -76,6 +73,16 @@ export function nextMockDocumentId(): string {
     Number(/^doc-(\d{5})$/.exec(idOf(document) ?? '')?.[1] ?? 0),
   )
   return `doc-${String(Math.max(0, ...numbers) + 1).padStart(5, '0')}`
+}
+
+/** Kolejny wolny numer `DOC-RRRR-NNNNN` w podanym roku. */
+export function nextMockDocumentNumber(year: number): string {
+  const numbers = ensureLoaded().documents.map((document) => {
+    const { number } = document as { number?: unknown }
+    const match = /^DOC-(\d{4})-(\d{5,})$/.exec(String(number))
+    return match && Number(match[1]) === year ? Number(match[2]) : 0
+  })
+  return `DOC-${year}-${String(Math.max(0, ...numbers) + 1).padStart(5, '0')}`
 }
 
 /** Przywraca dane początkowe – tylko dla testów. */

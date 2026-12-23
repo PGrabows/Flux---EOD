@@ -1,64 +1,71 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDocument, fetchDocumentFormDictionaries } from '../api/documentCreate'
+import type { DocumentFormValues } from '../documentFormSchema'
 import { fetchDocumentDetails } from '../api/documentDetails'
-import { fetchDocuments } from '../api/documents'
+import { loadMockDocuments } from '../mocks/documentQueries'
 import { DocumentActionError } from '../errors'
 import { nextMockDocumentId, resetDocumentMockStore } from '../mocks/documentStore'
-import { FORM_BUDGETS, validFormValues } from './documentFormFixtures'
+import { FLUXIS, FORM_BUDGETS, validFormValues } from './documentFormFixtures'
+
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
 
 afterEach(() => {
+  vi.useRealTimers()
   resetDocumentMockStore()
 })
 
 describe('słowniki formularza', () => {
-  it('odbiorcy, kontrahenci (z nabywcą Fluxis) i zajęte numery z danych demo', async () => {
+  it('odbiorcy i kontrahenci (z nabywcą Fluxis) z danych demo', async () => {
     const dictionaries = await fetchDocumentFormDictionaries()
     expect(dictionaries.recipients).toContainEqual({
+      id: 'Michał Zawadzki',
       name: 'Michał Zawadzki',
       department: 'Dział IT',
     })
-    expect(dictionaries.contractors).toContainEqual({
-      name: 'Fluxis Sp. z o.o.',
-      nip: '5831002030',
-    })
+    expect(dictionaries.contractors).toContainEqual(FLUXIS)
     expect(new Set(dictionaries.contractors.map((entry) => entry.name)).size).toBe(
       dictionaries.contractors.length,
     )
-    expect(dictionaries.takenNumbers).toContain('DOC-2026-00183')
   })
 })
 
 describe('createDocument', () => {
-  it('zapisuje dokument w magazynie demo – widoczny na liście i w szczegółach', async () => {
-    expect(nextMockDocumentId()).toBe('doc-00185')
-
-    const created = await createDocument({
-      values: validFormValues(),
+  const create = (changes: Partial<DocumentFormValues> = {}) =>
+    createDocument({
+      values: { ...validFormValues(), ...changes },
+      contractors: [],
       attachments: [],
       budget: FORM_BUDGETS[0]!,
     })
 
-    expect(created.id).toBe('doc-00185')
-    expect(created.status).toBe('in-approval')
-    expect((await fetchDocuments())[0]?.id).toBe('doc-00185')
+  it('zapisuje dokument w magazynie demo z kolejnym numerem', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 7, 9, 30) })
+    expect(nextMockDocumentId()).toBe('doc-00185')
+
+    const created = await create()
+
+    expect(created).toMatchObject({
+      id: 'doc-00185',
+      number: 'DOC-2026-00185',
+      registeredAt: '2026-11-07',
+      status: 'in-approval',
+    })
+    expect(loadMockDocuments()[0]?.id).toBe('doc-00185')
     expect(await fetchDocumentDetails('doc-00185')).toEqual(created)
     expect(nextMockDocumentId()).toBe('doc-00186')
-    expect((await fetchDocumentFormDictionaries()).takenNumbers).toContain('DOC-2026-00190')
+    expect((await create()).number).toBe('DOC-2026-00186')
+
+    vi.setSystemTime(new Date(2027, 0, 2))
+    expect((await create()).number).toBe('DOC-2027-00001')
   })
 
-  it('zajęty numer i niepoprawne dane → błąd walidacji, bez zapisu', async () => {
-    const attempt = (number: string) =>
-      createDocument({
-        values: { ...validFormValues(), number },
-        attachments: [],
-        budget: FORM_BUDGETS[0]!,
-      })
-
-    await expect(attempt('DOC-2026-00183')).rejects.toEqual(
-      new DocumentActionError('validation', 'Dokument o tym numerze już istnieje'),
+  it('niepoprawne dane → błąd walidacji, bez zapisu', async () => {
+    await expect(create({ archiveNumber: '' })).rejects.toEqual(
+      new DocumentActionError('validation', 'Podaj numer archiwalny'),
     )
-    await expect(attempt('zły')).rejects.toBeInstanceOf(DocumentActionError)
-    expect(await fetchDocuments()).toHaveLength(26)
+    expect(loadMockDocuments()).toHaveLength(26)
   })
 })

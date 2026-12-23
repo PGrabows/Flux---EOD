@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { createDocumentFormSchema, type DocumentFormValues } from '../documentFormSchema'
+import {
+  createDocumentFormSchema,
+  createEmptyDocumentForm,
+  type DocumentFormValues,
+} from '../documentFormSchema'
 import { FORM_CONTEXT, validFormValues } from './documentFormFixtures'
 
 const schema = createDocumentFormSchema(FORM_CONTEXT)
@@ -20,28 +24,11 @@ describe('createDocumentFormSchema', () => {
     expect(errorsOf({})).toEqual({})
   })
 
-  it('pusty formularz: komunikaty po polsku dla każdego pola wymaganego', () => {
-    const errors = errorsOf({
-      type: '',
-      subtype: '',
-      registeredAt: '',
-      number: '',
-      archiveNumber: '',
-      recipient: '',
-      description: ' ',
-      netAmount: '',
-      poCode: '',
-      poAmount: '',
-      paymentDueDate: '',
-      budgetCode: '',
-      seller: '',
-      buyer: '',
-    })
-    expect(errors).toEqual({
-      type: 'Wybierz rodzaj dokumentu',
+  const EMPTY = createEmptyDocumentForm()
+
+  it('pusta faktura: komunikaty po polsku dla każdego pola wymaganego', () => {
+    expect(errorsOf({ ...EMPTY, type: 'invoice', description: ' ' })).toEqual({
       subtype: 'Wybierz podtyp',
-      registeredAt: 'Podaj datę rejestracji',
-      number: 'Podaj numer dokumentu',
       archiveNumber: 'Podaj numer archiwalny',
       recipient: 'Wybierz odbiorcę',
       description: 'Podaj opis dokumentu',
@@ -53,13 +40,40 @@ describe('createDocumentFormSchema', () => {
       seller: 'Podaj sprzedawcę',
       buyer: 'Podaj nabywcę',
     })
+    expect(errorsOf(EMPTY).type).toBe('Wybierz rodzaj dokumentu')
   })
 
-  it('kontroluje format i unikalność numeru dokumentu (P11)', () => {
-    expect(errorsOf({ number: 'DOC-26-1' }).number).toBe('Numer w formacie DOC-RRRR-NNNNN')
-    expect(errorsOf({ number: 'DOC-2026-00183' }).number).toBe(
-      'Dokument o tym numerze już istnieje',
-    )
+  it('poza fakturą finanse i kontrahenci są opcjonalni, ale kwoty nie mogą być niepełne', () => {
+    const regulation = {
+      ...EMPTY,
+      type: 'regulation',
+      subtype: 'work-rules',
+      archiveNumber: 'ARCH/1',
+      recipient: 'Michał Zawadzki',
+      description: 'Regulamin',
+    }
+    expect(errorsOf(regulation)).toEqual({})
+    expect(errorsOf({ ...regulation, poAmount: '100' })).toEqual({
+      netAmount: 'Podaj wartość netto',
+      poCode: 'Podaj numer PO',
+    })
+  })
+
+  it('bez listy budżetów kod jest opcjonalny, a sprawdzany jest tylko jego format', () => {
+    const withoutBudgets = createDocumentFormSchema({ ...FORM_CONTEXT, budgets: null })
+    const check = (budgetCode: string) =>
+      withoutBudgets
+        .safeParse({ ...validFormValues(), budgetCode })
+        .error?.issues.map((issue) => issue.message)
+    expect(check('')).toBeUndefined()
+    expect(check('IT-2027-10')).toBeUndefined()
+    expect(check('budżet IT')).toEqual(['Kod budżetu w formacie FIN-RRRR-NN'])
+  })
+
+  it('tytuł jest wymagany tylko przy edycji', () => {
+    expect(errorsOf({ title: '' })).toEqual({})
+    const edit = createDocumentFormSchema({ ...FORM_CONTEXT, titleRequired: true })
+    expect(edit.safeParse(validFormValues()).error?.issues[0]?.message).toBe('Podaj tytuł')
   })
 
   it('podtyp musi pasować do rodzaju', () => {
@@ -70,6 +84,12 @@ describe('createDocumentFormSchema', () => {
 
   it('kwoty: niepoprawne i zerowe są odrzucane', () => {
     expect(errorsOf({ netAmount: 'abc' }).netAmount).toBe('Podaj kwotę większą od zera')
+    expect(errorsOf({ netAmount: '1,005' }).netAmount).toBe(
+      'Podaj kwotę z najwyżej 2 miejscami po przecinku',
+    )
+    expect(errorsOf({ netAmount: '900 000 000 000', poAmount: '' }).netAmount).toBe(
+      'Kwota jest zbyt duża',
+    )
     expect(errorsOf({ netAmount: '0' }).netAmount).toBe('Podaj kwotę większą od zera')
     expect(errorsOf({ poCode: 'PO-1' }).poCode).toBe('Numer PO w formacie PO-RRRR-NNNN')
   })

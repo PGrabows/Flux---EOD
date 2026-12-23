@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownToLineIcon, CheckIcon, XIcon } from '@lucide/vue'
+import { ArrowDownToLineIcon, CheckIcon, PencilIcon, XIcon } from '@lucide/vue'
 import { useTemplateRef } from 'vue'
 
 import { Button } from '@/components/ui/button'
@@ -11,12 +11,13 @@ import DocumentStatusBadge from './DocumentStatusBadge.vue'
 import DocumentTypeBadge from './DocumentTypeBadge.vue'
 
 defineProps<{
-  document: Pick<DocumentDetails, 'title' | 'type' | 'status' | 'registeredDateTime'>
+  document: Pick<DocumentDetails, 'id' | 'title' | 'type' | 'status' | 'registeredDateTime'>
   /**
    * Widoczność akcji to wyłącznie UX – serwer sprawdza uprawnienia i stan obiegu
    * przy każdej operacji.
    */
   canDownload: boolean
+  canEdit: boolean
   canApprove: boolean
   canReject: boolean
   /** Trwa akcja na dokumencie – blokuje przyciski decyzji. */
@@ -62,7 +63,7 @@ const ICON_PROPS = { size: 14, strokeWidth: 2, absoluteStrokeWidth: true } as co
     <div class="flex-1" />
 
     <div
-      v-if="canDownload || canReject || canApprove"
+      v-if="canDownload || canEdit || canReject || canApprove"
       class="flex flex-wrap items-center gap-2"
       data-testid="document-actions"
     >
@@ -78,6 +79,16 @@ const ICON_PROPS = { size: 14, strokeWidth: 2, absoluteStrokeWidth: true } as co
           aria-hidden="true"
         />
         Pobierz
+      </Button>
+      <Button v-if="canEdit" as-child variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS">
+        <RouterLink :to="{ name: 'document-edit', params: { id: document.id } }">
+          <PencilIcon
+            v-bind="ICON_PROPS"
+            class="size-3.5 text-eod-primary-text"
+            aria-hidden="true"
+          />
+          Edytuj
+        </RouterLink>
       </Button>
       <Button
         v-if="canReject"

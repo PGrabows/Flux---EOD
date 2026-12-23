@@ -41,6 +41,7 @@ describe('router', () => {
       '/documents': 'Dokumenty',
       '/documents/new': 'Nowy dokument',
       '/documents/doc-00183': 'Szczegóły dokumentu',
+      '/documents/doc-00183/edit': 'Edycja dokumentu',
       '/budgets': 'Budżety',
       '/budgets/FIN-2026-01': 'Szczegóły budżetu',
       '/my-center': 'Moje centrum',
@@ -370,6 +371,17 @@ describe('guard dostępu do tras (UX)', () => {
       permissions: ['documents:view', 'documents:upload'],
     }))
     expect(uploader.currentRoute.value.name).toBe('document-new')
+  })
+
+  it('edycja dokumentu wymaga documents:edit', async () => {
+    const router = await createTestRouter('/documents/doc-00183/edit', allowAll)
+    expect(router.currentRoute.value.name).toBe('not-found')
+
+    const editor = await createTestRouter('/documents/doc-00183/edit', () => ({
+      ...allowAll(),
+      permissions: ['documents:view', 'documents:edit'],
+    }))
+    expect(editor.currentRoute.value.name).toBe('document-edit')
   })
 
   it('z uprawnieniem i flagą przepuszcza trasy', async () => {

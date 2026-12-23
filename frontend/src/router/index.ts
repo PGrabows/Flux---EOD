@@ -9,6 +9,7 @@ import {
 } from 'vue-router'
 
 import { isDemoMode } from '@/config/demo'
+import { installAuthGuard } from '@/features/auth'
 import { ERP_REQUEST_FORM_TYPES } from '@/features/erp-portal/request-form-types'
 
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -116,7 +117,6 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: AppLayout,
-    // Tylko znacznik – bez guarda (patrz `RouteMeta.requiresAuth` w ./types).
     meta: { requiresAuth: true },
     children: [
       { path: '', redirect: { name: 'dashboard' satisfies AppRouteName } },
@@ -143,6 +143,14 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/DocumentDetailsView.vue'),
         props: true,
         meta: { title: 'Szczegóły dokumentu', permission: 'documents:view' },
+      },
+      {
+        // Prawo do edycji konkretnego dokumentu (zakres, status) sprawdza widok i serwer.
+        path: 'documents/:id/edit',
+        name: 'document-edit' satisfies AppRouteName,
+        component: () => import('@/views/DocumentEditView.vue'),
+        props: true,
+        meta: { title: 'Edycja dokumentu', permission: 'documents:edit' },
       },
       // TODO(RBAC): brak uprawnienia dla budżetów w RBAC Matrix i `@/config/permissions` –
       // po dopisaniu (np. `budgets:view`) dodać `meta.permission` do obu tras budżetów.
@@ -202,4 +210,6 @@ export const router = createRouter({
   scrollBehavior,
 })
 
+// Kolejność ma znaczenie: najpierw sesja (`GET /api/auth/me`), potem uprawnienia z sesji.
+installAuthGuard(router)
 installRouteAccessGuard(router)

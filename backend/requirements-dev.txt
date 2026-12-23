@@ -1,0 +1,3 @@
+# Zależności tylko do developmentu i CI (obraz produkcyjny instaluje wyłącznie requirements.txt).
+-r requirements.txt
+pytest==9.2.0

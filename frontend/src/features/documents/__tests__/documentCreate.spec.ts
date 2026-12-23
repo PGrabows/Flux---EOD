@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import {
+  createEmptyDocumentForm,
+  type DocumentFormValues,
+  getRequiredFields,
+} from '../documentFormSchema'
 import { documentDetailsSchema } from '../schemas'
 import {
   calculateGross,
@@ -13,7 +18,7 @@ import {
   getRecipientDirectory,
   getRegistrationReadiness,
 } from '../utils/documentCreate'
-import { FORM_BUDGETS, validFormValues } from './documentFormFixtures'
+import { FLUXIS, FORM_BUDGETS, FORM_CONTEXT, NEXORA, validFormValues } from './documentFormFixtures'
 
 describe('parseFormAmount', () => {
   it('przyjmuje separator tysięcy (spacja, twarda spacja) i przecinek dziesiętny', () => {
@@ -35,6 +40,12 @@ describe('wyliczenia kwot', () => {
     expect(calculateGross(0.1, 23)).toBe(0.12)
     expect(calculateGross(null, 23)).toBeNull()
     expect(calculateGross(Number.NaN, 23)).toBeNull()
+  })
+
+  it('zaokrągla połówki grosza w górę tak jak serwer', () => {
+    expect(calculateGross(1.5, 23)).toBe(1.85)
+    expect(calculateGross(100.5, 5)).toBe(105.53)
+    expect(calculateGross(11006.05, 23)).toBe(13537.44)
   })
 
   it('pozostało z PO = wartość PO − brutto', () => {
@@ -76,14 +87,26 @@ describe('getBudgetCheck', () => {
 })
 
 describe('getRegistrationReadiness', () => {
-  it('wszystko poprawne: 16 z 16, załączniki opcjonalne', () => {
-    const readiness = getRegistrationReadiness(new Set(), {
-      requiresJustification: false,
-      attachmentsCount: 0,
-    })
-    expect(readiness.done).toBe(16)
-    expect(readiness.total).toBe(16)
-    expect(readiness.sections.map((section) => [section.label, section.complete])).toEqual([
+  const readinessOf = (
+    changes: Partial<DocumentFormValues>,
+    invalid: string[] = [],
+    attachmentsCount = 0,
+  ) => {
+    const values = { ...validFormValues(), ...changes }
+    return getRegistrationReadiness(
+      values,
+      new Set(invalid),
+      getRequiredFields(values, FORM_CONTEXT),
+      attachmentsCount,
+    )
+  }
+  const sectionsOf = (readiness: ReturnType<typeof readinessOf>) =>
+    readiness.sections.map((section) => [section.label, section.complete])
+
+  it('poprawna faktura: wszystkie wymagane pola, załączniki opcjonalne', () => {
+    const readiness = readinessOf({})
+    expect(readiness).toMatchObject({ done: 14, total: 14 })
+    expect(sectionsOf(readiness)).toEqual([
       ['Informacje o dokumencie', true],
       ['Dane finansowe', true],
       ['Kontrahenci', true],
@@ -91,17 +114,36 @@ describe('getRegistrationReadiness', () => {
     ])
   })
 
-  it('przekroczenie budżetu dolicza uzasadnienie (17 pól)', () => {
-    const readiness = getRegistrationReadiness(new Set(['overrunJustification', 'seller']), {
-      requiresJustification: true,
-      attachmentsCount: 2,
-    })
-    expect(readiness).toMatchObject({ done: 15, total: 17 })
+  it('przekroczenie budżetu dolicza uzasadnienie', () => {
+    const readiness = readinessOf(
+      { budgetCode: 'FIN-2026-02' },
+      ['overrunJustification', 'seller'],
+      2,
+    )
+    expect(readiness).toMatchObject({ done: 13, total: 15 })
     expect(readiness.sections.map((section) => section.complete)).toEqual([
       true,
       false,
       false,
       true,
+    ])
+  })
+
+  it('regulamin bez kwot i kontrahentów: te sekcje są opcjonalne', () => {
+    const readiness = readinessOf({
+      ...createEmptyDocumentForm(),
+      type: 'regulation',
+      subtype: 'work-rules',
+      archiveNumber: 'A',
+      recipient: 'Michał Zawadzki',
+      description: 'Opis',
+    })
+    expect(readiness).toMatchObject({ done: 5, total: 5 })
+    expect(sectionsOf(readiness)).toEqual([
+      ['Informacje o dokumencie', true],
+      ['Dane finansowe (opcjonalnie)', false],
+      ['Kontrahenci (opcjonalnie)', false],
+      ['Załączniki (opcjonalnie)', false],
     ])
   })
 })
@@ -115,14 +157,14 @@ describe('słowniki', () => {
         { recipient: { name: 'Żaneta Nowak', department: 'Inny' } },
       ]),
     ).toEqual([
-      { name: 'Adam Łoś', department: 'Zarząd' },
-      { name: 'Żaneta Nowak', department: 'IT' },
+      { id: 'Adam Łoś', name: 'Adam Łoś', department: 'Zarząd' },
+      { id: 'Żaneta Nowak', name: 'Żaneta Nowak', department: 'IT' },
     ])
     expect(
       getContractorDirectory([
-        { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
-        { name: 'Fluxis Sp. z o.o.', nip: '5831002030' },
-        { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
+        { name: 'Nexora Sp. z o.o.', nip: '5213456784' },
+        { name: 'Fluxis Sp. z o.o.', nip: '5831002033' },
+        { name: 'Nexora Sp. z o.o.', nip: '5213456784' },
       ]).map((entry) => entry.name),
     ).toEqual(['Fluxis Sp. z o.o.', 'Nexora Sp. z o.o.'])
   })
@@ -131,15 +173,17 @@ describe('słowniki', () => {
 describe('buildNewDocument', () => {
   const ctx = {
     id: 'doc-00185',
+    number: 'DOC-2026-00190',
     now: new Date(2026, 10, 7, 9, 30, 0),
     actor: { name: 'Jan Kowalski', department: 'Administracja' },
-    recipient: { name: 'Michał Zawadzki', department: 'Dział IT' },
-    seller: { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
-    buyer: { name: 'Fluxis Sp. z o.o.', nip: '5831002030' },
+    recipient: { id: 'x', name: 'Michał Zawadzki', department: 'Dział IT' },
+    seller: NEXORA,
+    buyer: FLUXIS,
     budget: FORM_BUDGETS[0]!,
     attachments: [
       {
         id: 'att-1',
+        file: new File(['%PDF'], 'FV_10_2026_0457.pdf'),
         fileName: 'FV_10_2026_0457.pdf',
         mimeType: 'application/pdf' as const,
         sizeBytes: 253952,
@@ -157,7 +201,7 @@ describe('buildNewDocument', () => {
       status: 'in-approval',
       registeredAt: '2026-11-07',
       registeredDateTime: '2026-11-07T09:30:00',
-      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
+      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456784' },
       value: { amount: 22693.5, currency: 'PLN' },
     })
     expect(document.finance).toEqual({
@@ -183,6 +227,27 @@ describe('buildNewDocument', () => {
     expect(document.history).toEqual([
       expect.objectContaining({ text: 'Zarejestrowano dokument', note: null }),
     ])
+  })
+
+  it('regulamin: bez finansów i kontrahentów, z własnym tytułem', () => {
+    const values = {
+      ...createEmptyDocumentForm(),
+      type: 'regulation',
+      subtype: 'work-rules',
+      title: 'Regulamin pracy 2026',
+      archiveNumber: 'A',
+      description: 'Opis',
+    }
+    const document = documentDetailsSchema.parse(
+      buildNewDocument(values, { ...ctx, seller: undefined, buyer: undefined, budget: null }),
+    )
+    expect(document).toMatchObject({
+      title: 'Regulamin pracy 2026',
+      finance: null,
+      value: null,
+      contractor: null,
+      parties: [],
+    })
   })
 
   it('przy przekroczeniu budżetu zapisuje uzasadnienie w historii', () => {

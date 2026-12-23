@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { CheckIcon, PlusIcon, UploadIcon, XIcon } from '@lucide/vue'
 import { useDropZone } from '@vueuse/core'
-import { computed, useId, useTemplateRef } from 'vue'
+import { computed, ref, useId, useTemplateRef } from 'vue'
 import { toast } from 'vue-sonner'
 
 import { Button } from '@/components/ui/button'
 import { pluralizePl } from '@/lib/format'
 import { EOD_CARD_CLASS, EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
-import iconFileUrl from '../assets/icon-file.svg'
 import { ATTACHMENT_TYPE_LABELS } from '../constants'
 import { MAX_ATTACHMENTS } from '../schemas'
 import { DOCUMENT_FORM_CARD_META_CLASS, DOCUMENT_FORM_CARD_TITLE_CLASS } from '../styles'
+import type { DocumentAttachment } from '../types'
 import {
   ATTACHMENT_ACCEPT,
   ATTACHMENT_HINT,
@@ -19,36 +19,62 @@ import {
 } from '../utils/attachmentValidation'
 import type { AttachmentDraft } from '../utils/documentCreate'
 import { formatFileSize } from '../utils/format'
-import DocumentMaskIcon from './DocumentMaskIcon.vue'
+import DocumentFormFileRow from './DocumentFormFileRow.vue'
 
+const props = withDefaults(
+  defineProps<{
+    /** Pliki zapisane już w dokumencie (edycja). */
+    existing?: readonly DocumentAttachment[]
+  }>(),
+  { existing: () => [] },
+)
+
+/** Nowe pliki – wysyłane po zapisaniu danych dokumentu. */
 const attachments = defineModel<AttachmentDraft[]>({ required: true })
+/** Id zapisanych plików do usunięcia. */
+const removed = defineModel<string[]>('removed', { default: () => [] })
+/** Nowe wersje zapisanych plików (id pliku → wybrany plik). */
+const replaced = defineModel<Record<string, AttachmentDraft>>('replaced', { default: () => ({}) })
 
 const titleId = useId()
 const hintId = useId()
 
 const dropZone = useTemplateRef<HTMLElement>('dropZone')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
+const replaceInput = useTemplateRef<HTMLInputElement>('replaceInput')
 const pickButton = useTemplateRef<{ $el: HTMLElement }>('pickButton')
 
-/** Dodaje poprawne pliki (tylko metadane – Z3); odrzucone zgłasza komunikatem. */
+/** Liczba plików po zapisaniu. */
+const totalCount = computed(
+  () => props.existing.length - removed.value.length + attachments.value.length,
+)
+
+/** Poprawny plik; odrzucony zgłasza komunikatem. */
+function toDraft(file: File): AttachmentDraft | null {
+  const result = validateAttachmentFile(file)
+  if (!result.ok) {
+    toast.error(`${file.name}: ${result.message}`)
+    return null
+  }
+  return {
+    id: `att-${crypto.randomUUID()}`,
+    file,
+    fileName: file.name,
+    mimeType: result.mimeType,
+    sizeBytes: file.size,
+  }
+}
+
 function addFiles(files: Iterable<File>) {
   const next = [...attachments.value]
+  const limit = MAX_ATTACHMENTS - (totalCount.value - attachments.value.length)
   for (const file of files) {
-    if (next.length >= MAX_ATTACHMENTS) {
-      toast.error(`Można dodać maksymalnie ${MAX_ATTACHMENTS} załączników.`)
+    if (next.length >= limit) {
+      toast.error(`Dokument może mieć maksymalnie ${MAX_ATTACHMENTS} załączników.`)
       break
     }
-    const result = validateAttachmentFile(file)
-    if (!result.ok) {
-      toast.error(`${file.name}: ${result.message}`)
-      continue
-    }
-    next.push({
-      id: `att-${crypto.randomUUID()}`,
-      fileName: file.name,
-      mimeType: result.mimeType,
-      sizeBytes: file.size,
-    })
+    const draft = toDraft(file)
+    if (draft) next.push(draft)
   }
   attachments.value = next
 }
@@ -57,11 +83,12 @@ const { isOverDropZone } = useDropZone(dropZone, {
   onDrop: (files) => addFiles(files ?? []),
 })
 
-function onFileInputChange(event: Event) {
+/** Wybrane pliki; wyczyszczone pole pozwala wybrać ten sam plik ponownie. */
+function takeFiles(event: Event): File[] {
   const input = event.target as HTMLInputElement
-  addFiles(Array.from(input.files ?? []))
-  // Ponowny wybór tego samego pliku po usunięciu też wywoła `change`.
+  const files = Array.from(input.files ?? [])
   input.value = ''
+  return files
 }
 
 function remove(id: string) {
@@ -70,13 +97,56 @@ function remove(id: string) {
   pickButton.value?.$el.focus()
 }
 
-const countLabel = computed(() => {
-  const count = attachments.value.length
-  return `${count} ${pluralizePl(count, ['plik', 'pliki', 'plików'])}`
-})
+const isRemoved = (id: string) => removed.value.includes(id)
 
-const meta = (attachment: AttachmentDraft) =>
-  `${ATTACHMENT_TYPE_LABELS[attachment.mimeType]} · ${formatFileSize(attachment.sizeBytes)} · przed chwilą`
+function toggleRemoved(id: string) {
+  if (isRemoved(id)) {
+    if (totalCount.value >= MAX_ATTACHMENTS) {
+      toast.error(`Dokument może mieć maksymalnie ${MAX_ATTACHMENTS} załączników.`)
+      return
+    }
+    removed.value = removed.value.filter((item) => item !== id)
+  } else {
+    undoReplace(id)
+    removed.value = [...removed.value, id]
+  }
+}
+
+const replacingId = ref<string | null>(null)
+
+function pickReplacement(id: string) {
+  replacingId.value = id
+  replaceInput.value?.click()
+}
+
+function onReplacementPicked(event: Event) {
+  const [file] = takeFiles(event)
+  const draft = file && toDraft(file)
+  if (draft && replacingId.value) {
+    replaced.value = { ...replaced.value, [replacingId.value]: draft }
+  }
+}
+
+function undoReplace(id: string) {
+  replaced.value = Object.fromEntries(Object.entries(replaced.value).filter(([key]) => key !== id))
+}
+
+const countLabel = computed(
+  () => `${totalCount.value} ${pluralizePl(totalCount.value, ['plik', 'pliki', 'plików'])}`,
+)
+
+const meta = ({ mimeType, sizeBytes }: Pick<AttachmentDraft, 'mimeType' | 'sizeBytes'>) =>
+  `${ATTACHMENT_TYPE_LABELS[mimeType]} · ${formatFileSize(sizeBytes)}`
+
+function existingMeta(attachment: DocumentAttachment): string {
+  if (isRemoved(attachment.id)) return 'Zostanie usunięty po zapisaniu'
+  const replacement = replaced.value[attachment.id]
+  if (replacement) return `Po zapisaniu nowa wersja: ${replacement.fileName}`
+  return meta(attachment)
+}
+
+const TEXT_BUTTON_CLASS =
+  'shrink-0 rounded-(--eod-radius-xs) border border-eod-border px-2.5 py-1.5 text-xs leading-4 font-medium text-eod-foreground outline-none hover:bg-eod-input focus-visible:ring-3 focus-visible:ring-ring/50'
 </script>
 
 <template>
@@ -94,6 +164,56 @@ const meta = (attachment: AttachmentDraft) =>
         {{ countLabel }}
       </p>
     </div>
+
+    <template v-if="existing.length > 0">
+      <ul class="flex flex-col gap-2" aria-label="Zapisane pliki">
+        <DocumentFormFileRow
+          v-for="attachment in existing"
+          :key="attachment.id"
+          :file-name="attachment.fileName"
+          :meta="existingMeta(attachment)"
+          :struck="isRemoved(attachment.id)"
+          data-testid="existing-attachment"
+        >
+          <button
+            v-if="replaced[attachment.id]"
+            type="button"
+            :class="TEXT_BUTTON_CLASS"
+            :aria-label="`Cofnij zamianę ${attachment.fileName}`"
+            @click="undoReplace(attachment.id)"
+          >
+            Cofnij zamianę
+          </button>
+          <button
+            v-else-if="!isRemoved(attachment.id)"
+            type="button"
+            :class="TEXT_BUTTON_CLASS"
+            :aria-label="`Zamień ${attachment.fileName}`"
+            @click="pickReplacement(attachment.id)"
+          >
+            Zamień
+          </button>
+          <button
+            type="button"
+            :class="TEXT_BUTTON_CLASS"
+            :aria-label="`${isRemoved(attachment.id) ? 'Przywróć' : 'Usuń'} ${attachment.fileName}`"
+            @click="toggleRemoved(attachment.id)"
+          >
+            {{ isRemoved(attachment.id) ? 'Przywróć' : 'Usuń' }}
+          </button>
+        </DocumentFormFileRow>
+      </ul>
+      <input
+        ref="replaceInput"
+        type="file"
+        :accept="ATTACHMENT_ACCEPT"
+        class="hidden"
+        tabindex="-1"
+        aria-hidden="true"
+        data-testid="replace-input"
+        @change="onReplacementPicked"
+      />
+    </template>
 
     <div
       ref="dropZone"
@@ -138,40 +258,18 @@ const meta = (attachment: AttachmentDraft) =>
         tabindex="-1"
         aria-hidden="true"
         data-testid="attachments-input"
-        @change="onFileInputChange"
+        @change="addFiles(takeFiles($event))"
       />
     </div>
 
     <ul v-if="attachments.length > 0" class="flex flex-col gap-2" aria-label="Dodane pliki">
-      <li
+      <DocumentFormFileRow
         v-for="attachment in attachments"
         :key="attachment.id"
-        class="flex items-center gap-3 rounded-(--eod-radius-md) border border-eod-border bg-eod-surface px-3 py-2.5"
+        :file-name="attachment.fileName"
+        :meta="meta(attachment)"
         data-testid="form-attachment"
       >
-        <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-(--eod-radius-sm) bg-eod-primary-soft"
-          aria-hidden="true"
-        >
-          <DocumentMaskIcon
-            :src="iconFileUrl"
-            :width="12.5"
-            :height="15.5"
-            class="bg-eod-primary-text"
-          />
-        </span>
-        <div class="flex min-w-0 flex-col gap-0.5">
-          <span
-            class="truncate text-[13px] leading-4 font-semibold text-eod-foreground"
-            :title="attachment.fileName"
-          >
-            {{ attachment.fileName }}
-          </span>
-          <span class="text-[11px] leading-[13px] text-eod-muted-foreground">
-            {{ meta(attachment) }}
-          </span>
-        </div>
-        <div class="flex-1" />
         <span
           class="flex shrink-0 items-center gap-1 text-[11px] leading-[13px] font-medium text-eod-status-approved-foreground"
         >
@@ -182,7 +280,7 @@ const meta = (attachment: AttachmentDraft) =>
             class="size-3"
             aria-hidden="true"
           />
-          Dodano
+          Do wysłania
         </span>
         <button
           type="button"
@@ -198,7 +296,7 @@ const meta = (attachment: AttachmentDraft) =>
             aria-hidden="true"
           />
         </button>
-      </li>
+      </DocumentFormFileRow>
     </ul>
   </section>
 </template>

@@ -16,6 +16,12 @@ export { CONTRACTOR_QUERY_MAX_LENGTH, DOCUMENT_SUBTYPES_BY_TYPE } from './schema
 
 export const DOCUMENTS_PAGE_SIZE = 5
 
+/** Najdłuższa fraza wyszukiwania przyjmowana przez serwer. */
+export const DOCUMENT_QUERY_MAX_LENGTH = 200
+
+/** Opóźnienie zapytań przy pisaniu – bez żądania po każdym znaku. */
+export const DOCUMENT_FILTER_DEBOUNCE_MS = 300
+
 export const DOCUMENT_STATUSES: readonly DocumentStatus[] = documentStatusSchema.options
 
 export const DOCUMENT_TYPES: readonly DocumentType[] = documentTypeSchema.options

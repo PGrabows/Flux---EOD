@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  # Anulujemy tylko przebiegi PR; przerwanie wdrożenia na serwerze w połowie mogłoby zostawić niespójny stan.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -84,6 +85,33 @@ jobs:
       - name: Run tests
         run: npm test
 
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      # Tak samo jak job backend w ci.yml: requirements-dev.txt = requirements.txt + pytest.
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest
+
   build-and-deploy:
     name: build-and-deploy
     runs-on: ubuntu-latest
@@ -120,36 +148,120 @@ jobs:
 
       - name: Copy files to server via SCP
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SERVER_PORT }}
+          # Pusty sekret = brak weryfikacji klucza hosta (zachowanie jak dotąd); ustaw SERVER_SSH_FINGERPRINT.
+          fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
           source: "dist/index.html"
           target: ${{ secrets.SERVER_PATH }}
           strip_components: 1
 
       - name: Copy frontend demo to server via SCP
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SERVER_PORT }}
+          # Pusty sekret = brak weryfikacji klucza hosta (zachowanie jak dotąd); ustaw SERVER_SSH_FINGERPRINT.
+          fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
           source: "frontend/dist/*"
           target: ${{ secrets.SERVER_PATH }}/app
           strip_components: 2
           # Usuwa poprzednią wersję katalogu app/, żeby nie gromadzić starych plików z hashami.
           rm: true
 
+  # Backend + nginx w Docker Compose na VPS (AUTH_BACKEND_PLAN §9.5, infrastructure/README.md).
+  # Włączane zmienną repozytorium BACKEND_DEPLOY_ENABLED=true, gdy VPS jest przygotowany
+  # (Docker, klon repozytorium, backend/.env, proxy TLS hosta). Do tego czasu job jest pomijany,
+  # a wdrożenie statycznego demo działa jak dotąd.
+  deploy-backend:
+    name: deploy-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [test, lint, frontend, backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.BACKEND_DEPLOY_ENABLED == 'true'
+    steps:
+      # Bez odcisku klucza hosta połączenie SSH nie weryfikuje serwera (ryzyko MITM przy wysyłaniu poleceń).
+      - name: Require SSH host key fingerprint
+        env:
+          SERVER_SSH_FINGERPRINT: ${{ secrets.SERVER_SSH_FINGERPRINT }}
+        run: |
+          if [ -z "${SERVER_SSH_FINGERPRINT:-}" ]; then
+            echo "Brak sekretu SERVER_SSH_FINGERPRINT (infrastructure/README.md, sekcja 3)." >&2
+            exit 1
+          fi
+
+      - name: Deploy via SSH (git pull + docker compose)
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        env:
+          DEPLOY_DIR: ${{ secrets.SERVER_DEPLOY_DIR }}
+          EXPECTED_SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          fingerprint: ${{ secrets.SERVER_SSH_FINGERPRINT }}
+          envs: DEPLOY_DIR,EXPECTED_SHA
+          command_timeout: 15m
+          script: |
+            set -eu
+
+            if [ -z "${DEPLOY_DIR:-}" ]; then
+              echo "Brak sekretu SERVER_DEPLOY_DIR." >&2
+              exit 1
+            fi
+            cd "$DEPLOY_DIR"
+
+            if [ ! -f backend/.env ]; then
+              echo "Brak $DEPLOY_DIR/backend/.env - utwórz go ręcznie (infrastructure/README.md)." >&2
+              exit 1
+            fi
+
+            # Tylko fast-forward: lokalne zmiany lub rozjechana historia na serwerze zatrzymują wdrożenie.
+            git fetch --prune origin main
+            git checkout main
+            git merge --ff-only origin/main
+
+            deployed="$(git rev-parse HEAD)"
+            if [ "$deployed" != "$EXPECTED_SHA" ]; then
+              echo "Uwaga: na serwerze jest $deployed, a workflow dotyczy $EXPECTED_SHA (nowszy push?)." >&2
+            fi
+
+            # --wait czeka, aż healthchecki backendu i nginx będą zdrowe (albo kończy się błędem).
+            docker compose up -d --build --remove-orphans --wait --wait-timeout 300
+            docker compose ps
+
+            # Sprawdzenie przez nginx w kontenerze (bez proxy TLS hosta).
+            status="$(curl -sS -o /dev/null -w "%{http_code}" --retry 5 --retry-delay 3 http://127.0.0.1:8080/api/health)"
+            if [ "$status" != "200" ]; then
+              echo "Health check nie przeszedł: http://127.0.0.1:8080/api/health zwrócił HTTP $status." >&2
+              # Logów aplikacji nie wypisujemy do CI; czytaj je na serwerze.
+              echo "Logi: ssh na serwer, potem: cd \"$DEPLOY_DIR\" && docker compose logs --tail 200 backend" >&2
+              exit 1
+            fi
+            echo "Health check przeszedł: /api/health zwraca 200."
+
+            # Usuwa tylko nieużywane (dangling) obrazy po przebudowie; wolumeny pozostają nietknięte.
+            docker image prune -f
+
   verify-deployment:
     name: verify-deployment
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [build-and-deploy]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-and-deploy, deploy-backend]
+    # Uruchamia się także, gdy deploy-backend został pominięty (wyłączony), ale nie gdy któryś job padł.
+    if: >-
+      always() &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.build-and-deploy.result == 'success' &&
+      (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped')
     steps:
       - name: Verify deployed commit
         env:
@@ -198,3 +310,37 @@ jobs:
           fi
 
           echo "Test po wdrożeniu przeszedł: $app_url serwuje aplikację frontendową."
+
+      - name: Verify backend API
+        if: vars.BACKEND_DEPLOY_ENABLED == 'true'
+        env:
+          # Publiczny adres aplikacji z backendem; domyślnie ten sam co demo.
+          APP_SERVER_URL: ${{ secrets.APP_SERVER_URL || secrets.DEV_SERVER_URL }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${APP_SERVER_URL:-}" ]; then
+            echo "Brak sekretu APP_SERVER_URL ani DEV_SERVER_URL." >&2
+            exit 1
+          fi
+
+          base="${APP_SERVER_URL%/}"
+
+          health_status="$(curl -sS --retry 5 --retry-delay 5 --retry-all-errors -o /tmp/flux-eod-health.json -w "%{http_code}" "$base/api/health")"
+          if [ "$health_status" != "200" ]; then
+            echo "Test po wdrożeniu nie przeszedł: $base/api/health zwrócił HTTP $health_status zamiast 200." >&2
+            exit 1
+          fi
+          echo "Test po wdrożeniu przeszedł: $base/api/health zwraca 200."
+
+          # Bez ciasteczka sesji: oczekiwane 401 z kodem not_authenticated (AUTH_BACKEND_PLAN §5).
+          me_status="$(curl -sS --retry 5 --retry-delay 5 -o /tmp/flux-eod-me.json -w "%{http_code}" "$base/api/auth/me")"
+          if [ "$me_status" != "401" ]; then
+            echo "Test po wdrożeniu nie przeszedł: $base/api/auth/me bez ciasteczka zwrócił HTTP $me_status zamiast 401." >&2
+            exit 1
+          fi
+          if ! grep -q '"not_authenticated"' /tmp/flux-eod-me.json; then
+            echo "Test po wdrożeniu nie przeszedł: $base/api/auth/me nie zwrócił kodu błędu not_authenticated." >&2
+            exit 1
+          fi
+          echo "Test po wdrożeniu przeszedł: $base/api/auth/me bez ciasteczka zwraca 401 not_authenticated."
