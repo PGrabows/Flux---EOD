@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from app.errors import NotFoundError, ValidationFailedError
 from app.extensions import db
-from app.services import backup_service, password_service, rbac_service, session_service, user_service
+from app.services import backup_service, document_catalog_service, password_service, rbac_service, session_service, user_service
 from app.utils.clock import get_clock
 from app.utils.usernames import login_key
 
@@ -118,6 +118,17 @@ def purge_sessions_command():
         f"Purged {counts['sessions']} sessions, {counts['attempts']} login attempts, "
         f"{counts['lockouts']} lockout rows."
     )
+
+
+documents_cli = AppGroup("documents", help="Document registry administration.")
+
+
+@documents_cli.command("seed")
+def seed_documents_command():
+    """Create document types, subtypes and statuses (idempotent)."""
+    created = document_catalog_service.seed_catalog()
+    db.session.commit()
+    click.echo(f"Document catalog seed: {created['statuses']} statuses, {created['types']} types created.")
 
 
 ops_cli = AppGroup("ops", help="Operational tasks.")

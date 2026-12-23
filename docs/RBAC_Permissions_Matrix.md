@@ -241,7 +241,7 @@ erp:settings:manage
 
 - **Role ↔ Permission many-to-many** via `RolePermission` entity; **User ↔ Role many-to-many** via `UserRole` entity. A user holding multiple roles gets the union of all assigned permissions.
 - **Ownership-based restrictions (`⊘`)** require resource-level checks beyond RBAC. The backend guards must filter by document ownership, department membership, or explicit sharing.
-- **Department scoping** for HoD requires a `Department` entity linked to `User` and `Document`. The backend must enforce department-level filtering for HoD's `⊘` permissions.
+- **Department scoping** for HoD uses the `Department` entity linked to `User` and `Document` (one department per user; the document keeps the department its author had at upload). Implemented in `backend/app/services/document_access_service.py`: HoD views the whole department but edits only own documents. The backend must enforce department-level filtering for HoD's `⊘` permissions.
 - **Team/department scoping for Team Coordinator** requires a `Team` or `Department` entity linked to `User` and ERP entities (leave requests, illness requests, work hours). The backend must enforce team-level filtering for all Team Coordinator ERP permissions.
 - **All authorization decisions enforced on the backend** per `.AGENTS.md` line 38. Frontend route guards are UX-only.
 - **LDAPS integration**: When external directory sync is enabled (Phase 6), role assignment may be driven by group membership from Active Directory. The `IntegrationConfiguration` entity should support mapping AD groups to Fluxis roles.

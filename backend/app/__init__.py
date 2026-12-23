@@ -44,15 +44,18 @@ def create_app(config_name: str = "default", config_overrides: Mapping[str, Any]
     if not app.testing:
         _configure_logging()
 
-    from app.cli import auth_cli, ops_cli
+    from app.cli import auth_cli, documents_cli, ops_cli
     from app.security.auth import init_auth
 
     init_auth(app)
     app.cli.add_command(auth_cli)
+    app.cli.add_command(documents_cli)
     app.cli.add_command(ops_cli)
 
     # Register blueprints
     from app.routes.auth import auth_bp
+    from app.routes.contractors import contractors_bp
+    from app.routes.departments import departments_bp
     from app.routes.documents import documents_bp
     from app.routes.users import users_bp
     from app.routes.workflow import workflow_bp
@@ -62,6 +65,8 @@ def create_app(config_name: str = "default", config_overrides: Mapping[str, Any]
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(documents_bp, url_prefix="/api/documents")
     app.register_blueprint(users_bp, url_prefix="/api/users")
+    app.register_blueprint(contractors_bp, url_prefix="/api/contractors")
+    app.register_blueprint(departments_bp, url_prefix="/api/departments")
     app.register_blueprint(workflow_bp, url_prefix="/api/workflow")
     app.register_blueprint(ocr_bp, url_prefix="/api/ocr")
     app.register_blueprint(health_bp, url_prefix="/api/health")

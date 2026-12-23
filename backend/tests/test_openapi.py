@@ -9,11 +9,12 @@ from werkzeug.exceptions import HTTPException
 
 from app.errors import AppError
 from app.schemas.auth import AuthSessionResponse, AuthUser
+from app.schemas.department import DepartmentResponse
 from app.schemas.user import UserResponse
 
 OPENAPI = Path(__file__).resolve().parents[1] / "openapi.yaml"
 # Every route under these prefixes must be documented; other documented routes must exist.
-FULLY_DOCUMENTED_PREFIXES = ("/api/auth/", "/api/health", "/api/users")
+FULLY_DOCUMENTED_PREFIXES = ("/api/auth/", "/api/health", "/api/users", "/api/departments", "/api/documents", "/api/contractors")
 # Generic HTTP errors the handlers can produce (snake_case of the status name).
 HTTP_ERROR_CODES = {
     "bad_request",
@@ -103,7 +104,13 @@ def test_every_route_is_documented(app):
 
 
 @pytest.mark.parametrize(
-    "schema, model", [("AuthSession", AuthSessionResponse), ("AuthUser", AuthUser), ("User", UserResponse)]
+    "schema, model",
+    [
+        ("AuthSession", AuthSessionResponse),
+        ("AuthUser", AuthUser),
+        ("User", UserResponse),
+        ("Department", DepartmentResponse),
+    ],
 )
 def test_required_fields_match_pydantic_aliases(schema, model):
     assert _required(schema) == _aliases(model)

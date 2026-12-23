@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import select
@@ -7,7 +7,8 @@ from app import create_app
 from app.config import Settings
 from app.extensions import db
 from app.models.user import Role, User, UserRole
-from app.services import password_service, rbac_service
+from app.models.document import Document
+from app.services import document_catalog_service, document_number_service, password_service, rbac_service
 from app.utils.clock import CLOCK_EXTENSION
 
 TEST_PASSWORD = "Correct-Horse-Battery-42"
@@ -78,6 +79,38 @@ def make_user(app, rbac):
             db.session.add(UserRole(user_id=user.id, role_id=role.id))
         db.session.commit()
         return user
+
+    return factory
+
+
+@pytest.fixture
+def catalog(app):
+    document_catalog_service.seed_catalog()
+    db.session.commit()
+
+
+@pytest.fixture
+def make_document(catalog):
+    """A registered document without files."""
+
+    def factory(owner, title="Dokument", **fields):
+        document_type = document_catalog_service.find_type(fields.pop("type", "contract"))
+        doc = Document(
+            number=document_number_service.next_number(2026),
+            title=title,
+            search_text=title.lower(),
+            description="Opis",
+            type=document_type,
+            subtype=document_catalog_service.find_subtype(fields.pop("subtype", "nda"), document_type),
+            status=document_catalog_service.initial_status(document_type),
+            registered_at=date(2026, 12, 17),
+            created_by=owner.id,
+            department_id=fields.pop("department_id", owner.department_id),
+            **fields,
+        )
+        db.session.add(doc)
+        db.session.commit()
+        return doc
 
     return factory
 

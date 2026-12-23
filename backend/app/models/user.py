@@ -5,6 +5,16 @@ from app.models.types import UtcDateTime
 from app.utils.clock import utcnow
 
 
+class Department(db.Model):
+    __tablename__ = "departments"
+
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid4()))
+    name = db.Column(db.String(100), nullable=False)
+    # Lower-cased name: SQLite's own case folding ignores Polish letters.
+    name_key = db.Column(db.String(100), unique=True, nullable=False)
+    created_at = db.Column(UtcDateTime, nullable=False, default=utcnow)
+
+
 class User(db.Model):
     __tablename__ = "users"
     __table_args__ = (db.CheckConstraint("auth_source IN ('local', 'ldap')", name="auth_source"),)
@@ -19,11 +29,13 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=True)
     auth_source = db.Column(db.String(16), nullable=False, default="local", server_default="local")
     is_active = db.Column(db.Boolean, nullable=False, default=True)
+    department_id = db.Column(db.String(36), db.ForeignKey("departments.id"), nullable=True, index=True)
     last_login_at = db.Column(UtcDateTime, nullable=True)
     password_changed_at = db.Column(UtcDateTime, nullable=True)
     created_at = db.Column(UtcDateTime, nullable=False, default=utcnow)
     updated_at = db.Column(UtcDateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
+    department = db.relationship("Department")
     roles = db.relationship("UserRole", back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
 
 

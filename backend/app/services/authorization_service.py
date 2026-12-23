@@ -24,6 +24,20 @@ def get_permission_keys(user: User) -> list[str]:
     return sorted(db.session.scalars(query))
 
 
+def get_roles_with_permission(user: User | None, key: str) -> set[str]:
+    """Names of the user's roles that grant ``key`` (empty for an inactive user)."""
+    if user is None or not user.is_active:
+        return set()
+    query = (
+        select(Role.name)
+        .join(UserRole, UserRole.role_id == Role.id)
+        .join(RolePermission, RolePermission.role_id == Role.id)
+        .join(Permission, Permission.id == RolePermission.permission_id)
+        .where(UserRole.user_id == user.id, Permission.name == key)
+    )
+    return set(db.session.scalars(query))
+
+
 def has_permission(user: User | None, key: str) -> bool:
     if user is None or not user.is_active:
         return False

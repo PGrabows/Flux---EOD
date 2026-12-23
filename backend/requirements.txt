@@ -10,3 +10,4 @@ tenacity==8.5.0
 pydantic==2.9.2
 argon2-cffi==23.1.0
 gunicorn==22.0.0
+tzdata==2025.2; sys_platform == "win32"

@@ -8,14 +8,15 @@ from collections import defaultdict
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
-from app.errors import NotFoundError, PermissionDeniedError, ValidationFailedError
+from app.errors import InvalidStateError, NotFoundError, PermissionDeniedError, ValidationFailedError
 from app.extensions import db
 from app.models.auth import LoginLockout
 from app.models.user import Role, User, UserRole
 from app.schemas.user import AssignRoleRequest, CreateUserRequest, ListUsersQuery, UpdateUserRequest, UserResponse
-from app.services import audit_service, lockout_service, password_service, session_service
-from app.services.authorization_service import require_permission
+from app.services import audit_service, department_service, lockout_service, password_service, session_service
+from app.services.authorization_service import get_role_names, require_permission
 from app.utils.clock import get_clock
 from app.utils.usernames import is_valid_username, login_key, transliterate_username
 
@@ -56,6 +57,7 @@ def _serialize(user: User, lockout: LoginLockout | None, roles: list[str]) -> di
         email=user.email,
         auth_source=user.auth_source,
         is_active=user.is_active,
+        department=user.department,
         roles=roles,
         last_login_at=user.last_login_at,
         is_locked=lock.is_locked,
@@ -105,6 +107,7 @@ def list_users(actor: User, query_args: Any) -> dict:
     rows = db.session.execute(
         select(User, LoginLockout)
         .outerjoin(LoginLockout, LoginLockout.username_normalized == User.username)
+        .options(joinedload(User.department))
         .order_by(User.username)
         .limit(query.limit)
         .offset(query.offset)
@@ -157,12 +160,15 @@ def create_local_user(
     username = check_new_user(request.username, request.email, request.roles)
     roles = _find_roles(request.roles, "roles")
     password_service.validate_new_password(request.password, username=username, field="password")
+    if request.department_id is not None:
+        department_service.find_department(request.department_id)
 
     now = get_clock()()
     user = User(
         username=username,
         display_name=request.display_name,
         email=request.email,
+        department_id=request.department_id,
         password_hash=password_service.hash_password(request.password),
         auth_source="local",
         password_changed_at=now,
@@ -184,7 +190,7 @@ def create_local_user(
 
 
 def update_user(actor: User, user_id: str, data: Any, ip_address: str | None = None) -> User:
-    """Change display name, e-mail or active flag (deactivation needs users:delete and revokes
+    """Change display name, e-mail, department or active flag (deactivation needs users:delete and revokes
     the user's sessions). The username cannot be changed here."""
     require_permission(actor, "users:edit")
     request = UpdateUserRequest.model_validate(data)
@@ -196,8 +202,12 @@ def update_user(actor: User, user_id: str, data: Any, ip_address: str | None = N
         raise ValidationFailedError("displayName", "Display name cannot be empty.")
     if "is_active" in changes and changes["is_active"] != user.is_active:
         require_permission(actor, "users:delete")  # "Delete / deactivate users"
+        if user.is_active and "SysAdmin" in get_role_names(user) and not _other_active_admin_exists(user.id):
+            raise InvalidStateError("The last active SysAdmin cannot be deactivated.")
     if "email" in changes:
         _ensure_email_free(changes["email"], except_user_id=user.id)
+    if changes.get("department_id") is not None:
+        department_service.find_department(changes["department_id"])
 
     changed = sorted(field for field, value in changes.items() if getattr(user, field) != value)
     for field, value in changes.items():
@@ -260,6 +270,38 @@ def assign_role(
     )
     db.session.commit()
     return user, True
+
+
+def remove_role(actor: User, user_id: str, role_code: str, ip_address: str | None = None) -> User:
+    """Take a role away; the user's sessions are revoked so the rights end at once. The last
+    active SysAdmin cannot lose that role (nobody could restore it through the API)."""
+    require_permission(actor, "roles:assign")
+    user = _get_user_or_404(user_id)
+    link = db.session.scalar(
+        select(UserRole).join(Role, Role.id == UserRole.role_id).where(UserRole.user_id == user.id, Role.name == role_code)
+    )
+    if link is None:
+        raise NotFoundError("The user does not have this role.")
+    if role_code == "SysAdmin" and user.is_active and not _other_active_admin_exists(user.id):
+        raise InvalidStateError("The last active SysAdmin cannot lose this role.")
+    db.session.delete(link)
+    revoked = session_service.revoke_all_for_user(user.id)
+    audit_fields = {"user_id": actor.id, "resource_type": "user", "resource_id": user.id, "ip_address": ip_address}
+    audit_service.record("user.role.removed", **audit_fields, details={"username": user.username, "role": role_code})
+    audit_service.record("auth.session.revoked", **audit_fields, details={"reason": "role_changed", "count": revoked})
+    db.session.commit()
+    return user
+
+
+def _other_active_admin_exists(user_id: str) -> bool:
+    query = (
+        select(User.id)
+        .join(UserRole, UserRole.user_id == User.id)
+        .join(Role, Role.id == UserRole.role_id)
+        .where(Role.name == "SysAdmin", User.is_active.is_(True), User.id != user_id)
+        .limit(1)
+    )
+    return db.session.scalar(query) is not None
 
 
 def unlock_account(

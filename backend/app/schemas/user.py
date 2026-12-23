@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
+from app.schemas.department import DepartmentResponse
 from app.services.password_service import MAX_PASSWORD_LENGTH
 
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
@@ -27,14 +28,17 @@ class CreateUserRequest(_CamelRequest):
     email: Email | None = None
     password: str = Field(min_length=1, max_length=MAX_PASSWORD_LENGTH)
     roles: list[RoleCode] = Field(default_factory=list, max_length=20)
+    department_id: str | None = None
 
 
 class UpdateUserRequest(_CamelRequest):
-    """Body of PUT /api/users/{id}: only these fields; ``email: null`` clears the e-mail."""
+    """Body of PUT /api/users/{id}: only these fields; ``email: null`` clears the e-mail and
+    ``departmentId: null`` the department."""
 
     display_name: DisplayName | None = None
     email: Email | None = None
     is_active: bool | None = None
+    department_id: str | None = None
 
 
 class AssignRoleRequest(_CamelRequest):
@@ -60,6 +64,7 @@ class UserResponse(BaseModel):
     email: str | None
     auth_source: str
     is_active: bool
+    department: DepartmentResponse | None
     roles: list[str]
     last_login_at: datetime | None
     is_locked: bool

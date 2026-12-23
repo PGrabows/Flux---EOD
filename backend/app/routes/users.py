@@ -40,6 +40,12 @@ def assign_role(user_id):
     return jsonify(user_service.serialize_user(user))
 
 
+@users_bp.route("/<user_id>/roles/<role>", methods=["DELETE"])
+def remove_role(user_id, role):
+    user = user_service.remove_role(g.current_user, user_id, role, request.remote_addr)
+    return jsonify(user_service.serialize_user(user))
+
+
 @users_bp.route("/<user_id>/unlock", methods=["POST"])
 def unlock_user(user_id):
     user_service.unlock_account(actor=g.current_user, user_id=user_id, ip_address=request.remote_addr)

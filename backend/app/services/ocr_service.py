@@ -2,8 +2,12 @@ from flask import current_app
 from google import genai
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
+from app.errors import NotFoundError
 from app.extensions import db
-from app.models.document import Document, OcrJob
+from app.models.document import OcrJob
+from app.models.user import User
+from app.services.attachment_service import first_file_path
+from app.services.document_access_service import get_document
 from app.utils.clock import utcnow
 
 
@@ -49,17 +53,15 @@ class OcrService:
         )
         return response.text
 
-    def start_ocr(self, doc_id: str) -> dict | None:
-        doc = Document.query.get(doc_id)
-        if not doc:
-            return None
+    def start_ocr(self, actor: User, doc_id: str) -> dict:
+        doc = get_document(actor, "ocr:retry", doc_id)
 
-        job = OcrJob(document_id=doc_id, status="processing")
+        job = OcrJob(document_id=doc.id, status="processing")
         db.session.add(job)
         db.session.commit()
 
         try:
-            extracted_text = self._call_gemini(doc.storage_path)
+            extracted_text = self._call_gemini(first_file_path(doc))
             job.status = "completed"
             job.extracted_text = extracted_text
             job.completed_at = utcnow()
@@ -70,16 +72,18 @@ class OcrService:
         db.session.commit()
         return self._serialize_job(job)
 
-    def get_ocr_status(self, doc_id: str) -> dict | None:
-        job = OcrJob.query.filter_by(document_id=doc_id).order_by(OcrJob.created_at.desc()).first()
+    def get_ocr_status(self, actor: User, doc_id: str) -> dict:
+        doc = get_document(actor, "ocr:status:view", doc_id)
+        job = OcrJob.query.filter_by(document_id=doc.id).order_by(OcrJob.created_at.desc()).first()
         if not job:
-            return None
+            raise NotFoundError("OCR job not found.")
         return self._serialize_job(job)
 
-    def get_ocr_result(self, doc_id: str) -> dict | None:
-        job = OcrJob.query.filter_by(document_id=doc_id, status="completed").order_by(OcrJob.created_at.desc()).first()
+    def get_ocr_result(self, actor: User, doc_id: str) -> dict:
+        doc = get_document(actor, "ocr:status:view", doc_id)
+        job = OcrJob.query.filter_by(document_id=doc.id, status="completed").order_by(OcrJob.created_at.desc()).first()
         if not job:
-            return None
+            raise NotFoundError("OCR job not found.")
         return self._serialize_job(job)
 
     def _serialize_job(self, job: OcrJob) -> dict:

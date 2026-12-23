@@ -20,7 +20,7 @@ Internet ──HTTPS──> proxy TLS hosta (nginx/Caddy/Apache na VPS)
 - Nazwa projektu Compose jest stała (`name: fluxis`), więc wolumeny zawsze nazywają się `fluxis_backend-db`, `fluxis_backend-storage`, `fluxis_backend-backups`. Obrazy budowane przez Compose mają nazwy `fluxis/frontend:local` i `fluxis/backend:local` (`docker images fluxis/*`); każdy `--build` przenosi tag na nowy obraz, a stary zostaje jako nieoznaczony i usuwa go `docker image prune -f`.
 - Baza danych to plik SQLite na wolumenie (decyzja D2). Nie instalujemy serwera bazy; schemat tworzą migracje przy pierwszym starcie.
 - `DATABASE_URI` i `UPLOAD_FOLDER` są wymuszone w `compose.yaml` (nadpisują `backend/.env`), żeby baza i pliki zawsze trafiały na wolumeny.
-- Start backendu (`infrastructure/scripts/backend-entrypoint.sh`): `flask db upgrade` → `flask auth seed-rbac` (idempotentny) → `gunicorn`. Jeśli migracja się nie powiedzie, gunicorn nie wystartuje.
+- Start backendu (`infrastructure/scripts/backend-entrypoint.sh`): `flask db upgrade` → `flask auth seed-rbac` (idempotentny) → `flask documents seed` (typy i statusy dokumentów, idempotentny) → `gunicorn`. Jeśli migracja się nie powiedzie, gunicorn nie wystartuje.
 - Healthchecki: backend `GET /api/health`, frontend `GET /nginx-health`. Frontend startuje dopiero, gdy backend jest zdrowy.
 - Limity pamięci: backend 512 MB, frontend 128 MB. Logi kontenerów mają rotację (3 × 10 MB).
 - Oba kontenery działają bez roota, z `cap_drop: ALL`, `no-new-privileges` i `read_only: true`. Zapis możliwy tylko na wolumeny i `tmpfs` (`/tmp`; dla nginx także `/etc/nginx/conf.d`, gdzie trafia konfiguracja wygenerowana z szablonu).

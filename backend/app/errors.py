@@ -13,6 +13,7 @@ from typing import Any
 
 from flask import Flask, jsonify
 from pydantic import ValidationError
+from sqlalchemy.orm.exc import StaleDataError
 from werkzeug.exceptions import HTTPException
 
 
@@ -55,6 +56,24 @@ class ValidationFailedError(AppError):
 
     def __init__(self, field: str, message: str):
         super().__init__(details=[{"field": field, "message": message}])
+
+
+class InvalidStateError(AppError):
+    status_code = 409
+    code = "invalid_state"
+    message = "This action is not possible in the current state."
+
+
+class AlreadyExistsError(AppError):
+    status_code = 409
+    code = "already_exists"
+    message = "This item already exists."
+
+
+class StaleVersionError(AppError):
+    status_code = 409
+    code = "stale_version"
+    message = "Someone else has changed this in the meantime. Reload and try again."
 
 
 class PermissionDeniedError(AppError):
@@ -144,6 +163,10 @@ def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ValidationError)
     def handle_validation_error(exc: ValidationError):
         return error_response(422, "validation_error", "Request validation failed.", _validation_details(exc))
+
+    @app.errorhandler(StaleDataError)
+    def handle_stale_data(exc: StaleDataError):
+        return handle_app_error(StaleVersionError())
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(exc: HTTPException):
