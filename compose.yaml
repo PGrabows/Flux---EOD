@@ -33,14 +33,15 @@ services:
       start_period: 10s
     read_only: true
     tmpfs:
-      # pid i katalogi tymczasowe nginx-unprivileged
-      - /tmp:size=32m,uid=101,gid=101
+      # pid i katalogi tymczasowe nginx-unprivileged. Tu nginx buforuje wysyłane i pobierane pliki
+      # (do 17 MB każdy, najwyżej 4 wysyłki naraz na sesję), więc rozmiar ogranicza liczbę transferów. Liczy się do limitu pamięci.
+      - /tmp:size=128m,uid=101,gid=101
       # wynik envsubst szablonu konfiguracji (default.conf)
       - /etc/nginx/conf.d:size=1m,uid=101,gid=101
     deploy:
       resources:
         limits:
-          memory: 128M
+          memory: 192M
     cap_drop:
       - ALL
     security_opt:

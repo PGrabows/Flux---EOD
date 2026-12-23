@@ -22,7 +22,7 @@ Internet ──HTTPS──> proxy TLS hosta (nginx/Caddy/Apache na VPS)
 - `DATABASE_URI` i `UPLOAD_FOLDER` są wymuszone w `compose.yaml` (nadpisują `backend/.env`), żeby baza i pliki zawsze trafiały na wolumeny.
 - Start backendu (`infrastructure/scripts/backend-entrypoint.sh`): `flask db upgrade` → `flask auth seed-rbac` (idempotentny) → `flask documents seed` (typy i statusy dokumentów, idempotentny) → `gunicorn`. Jeśli migracja się nie powiedzie, gunicorn nie wystartuje.
 - Healthchecki: backend `GET /api/health`, frontend `GET /nginx-health`. Frontend startuje dopiero, gdy backend jest zdrowy.
-- Limity pamięci: backend 512 MB, frontend 128 MB. Logi kontenerów mają rotację (3 × 10 MB).
+- Limity pamięci: backend 512 MB, frontend 192 MB (w tym do 128 MB na buforowane pliki w `/tmp`). Logi kontenerów mają rotację (3 × 10 MB).
 - Oba kontenery działają bez roota, z `cap_drop: ALL`, `no-new-privileges` i `read_only: true`. Zapis możliwy tylko na wolumeny i `tmpfs` (`/tmp`; dla nginx także `/etc/nginx/conf.d`, gdzie trafia konfiguracja wygenerowana z szablonu).
 - Podsieć sieci compose jest przypięta (`172.30.0.0/24`), bo nginx ufa `X-Forwarded-For` tylko od jej bramy. Jeśli na VPS ta podsieć jest zajęta, `docker compose up` zgłosi kolizję – zmień ją w `compose.yaml` **i** w `infrastructure/nginx/real-ip/real-ip-true.conf`.
 
@@ -103,6 +103,9 @@ Przy nieudanym health checku workflow nie wypisuje logów aplikacji do CI. Logi 
 | `ALLOWED_ORIGINS` | `https://<domena aplikacji>` | `http://localhost:8080` |
 | `TRUSTED_PROXY_HOPS` | `2` | `1` |
 | `DATABASE_URI`, `UPLOAD_FOLDER` | ignorowane – ustawia je `compose.yaml` | jak obok |
+| `STORAGE_MIN_FREE_MB` | opcjonalny (domyślnie 500); poniżej tylu MB wolnego miejsca pliki są odrzucane (507) | jak obok |
+| `UPLOAD_DAILY_LIMIT_MB` | opcjonalny (domyślnie 1024): ile MB plików jeden użytkownik może dodać w 24 godziny | jak obok |
+| `AUTH_COOKIE_NAME` | nie zmieniaj: nginx używa nazwy `fluxis_session` do limitu wysyłek (`infrastructure/nginx/nginx.conf`) | jak obok |
 | `GEMINI_API_KEY` | opcjonalny | opcjonalny |
 
 - Haseł użytkowników nie umieszczamy w `.env` – administratora tworzy się interaktywnie (§6).
@@ -143,7 +146,7 @@ server {
     # includeSubDomains / preload dodaj dopiero, gdy wszystkie subdomeny mają HTTPS.
     add_header Strict-Transport-Security "max-age=31536000" always;
 
-    client_max_body_size 16m;
+    client_max_body_size 17m;   # plik do 16 MB + narzut multipart
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -236,7 +239,13 @@ Crontab użytkownika wdrożeniowego (`crontab -e`):
 30 2 * * * cd /srv/fluxis && docker compose exec -T backend flask auth purge-sessions >> "$HOME/fluxis-cron.log" 2>&1
 ```
 
-Kopie poza VPS (co najmniej raz w tygodniu) – wolumen kopii zapasowych znika razem z serwerem:
+Pliki dokumentów (wolumen storage) nigdy nie są zmieniane ani usuwane przez aplikację, więc kopiuj je **po** kopii bazy: wtedy każdy plik wpisany w kopii bazy jest też w kopii plików. Spójność sprawdza polecenie (tylko odczyt; kod wyjścia 1, gdy brakuje pliku lub ma zły rozmiar):
+
+```bash
+docker compose exec -T backend flask ops check-storage
+```
+
+Kopie poza VPS (gdy w systemie są prawdziwe dokumenty: codziennie, wcześniej co najmniej raz w tygodniu) – wolumen kopii zapasowych znika razem z serwerem:
 
 ```bash
 # na VPS: kopie bazy do katalogu użytkownika

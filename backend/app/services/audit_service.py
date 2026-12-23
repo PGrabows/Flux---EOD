@@ -6,14 +6,17 @@ import json
 import logging
 from typing import Any
 
+from flask import current_app
+from sqlalchemy import event
+
 from app.extensions import db
 from app.models.workflow import AuditLog
-from flask import current_app
 
 from app.utils.clock import get_clock
 from app.utils.usernames import is_valid_username
 
 logger = logging.getLogger("fluxis.audit")
+_PENDING = "pending_audit_log"
 
 
 def audit_username(username: str, *, user_exists: bool) -> str:
@@ -36,7 +39,7 @@ def record(
     details: dict[str, Any] | None = None,
     ip_address: str | None = None,
 ) -> AuditLog:
-    """Add an audit entry to the current transaction (the caller commits)."""
+    """Add an audit entry to the current transaction (the caller commits). It is logged after the commit."""
     entry = AuditLog(
         action=action,
         user_id=user_id,
@@ -48,7 +51,17 @@ def record(
         created_at=get_clock()(),
     )
     db.session.add(entry)
-    logger.info(
-        "%s user_id=%s actor=%s ip=%s details=%s", action, user_id, actor, ip_address, entry.details or "{}"
-    )
+    db.session().info.setdefault(_PENDING, []).append((action, user_id, actor, ip_address, entry.details or "{}"))
     return entry
+
+
+@event.listens_for(db.session, "after_commit")
+def _log_committed(session) -> None:
+    """Log only what was really saved."""
+    for values in session.info.pop(_PENDING, ()):
+        logger.info("%s user_id=%s actor=%s ip=%s details=%s", *values)
+
+
+@event.listens_for(db.session, "after_rollback")
+def _forget_rolled_back(session) -> None:
+    session.info.pop(_PENDING, None)

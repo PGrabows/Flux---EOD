@@ -617,6 +617,7 @@ paths:
       tags: [documents]
       summary: Add one PDF, PNG or JPEG file (documents:edit)
       operationId: addDocumentAttachment
+      description: One file per request, up to 16 MB. Extension, declared type and content must agree. Send several files one after another, because parallel uploads to one document give 409 stale_version.
       security:
         - sessionCookie: []
           csrfToken: []
@@ -648,8 +649,150 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/FileTooLarge"
         "422":
           $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/UploadLimit"
+        "507":
+          $ref: "#/components/responses/InsufficientStorage"
+  /api/documents/{document_id}/attachments/{attachment_id}/versions:
+    post:
+      tags: [documents]
+      summary: Replace the file with a new version (documents:edit)
+      operationId: replaceDocumentAttachment
+      description: One file per request, up to 16 MB. Extension, declared type and content must agree. Send several files one after another, because parallel uploads to one document give 409 stale_version.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/FileTooLarge"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/UploadLimit"
+        "507":
+          $ref: "#/components/responses/InsufficientStorage"
+  /api/documents/{document_id}/attachments/{attachment_id}:
+    delete:
+      tags: [documents]
+      summary: Soft delete a file (documents:edit)
+      operationId: deleteDocumentAttachment
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDetails"
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/documents/{document_id}/attachments/{attachment_id}/preview:
+    get:
+      tags: [documents]
+      summary: Show the file in the browser (documents:preview)
+      operationId: previewDocumentAttachment
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Content of the current version (Range requests are supported)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/documents/{document_id}/attachments/{attachment_id}/download:
+    get:
+      tags: [documents]
+      summary: Download the file; audited (documents:download)
+      operationId: downloadDocumentAttachment
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/AttachmentId"
+      responses:
+        "200":
+          description: Content of the current version (Range requests are supported)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/NotAuthenticated"
+        "403":
+          $ref: "#/components/responses/PermissionDenied"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/contractors:
     post:
       tags: [documents]
@@ -682,6 +825,13 @@ paths:
           $ref: "#/components/responses/ValidationError"
 components:
   parameters:
+    AttachmentId:
+      name: attachment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     DocumentId:
       name: document_id
       in: path
@@ -1305,7 +1455,7 @@ components:
           type: string
         action:
           type: string
-          enum: [created, updated, deleted, attachment.added]
+          enum: [created, updated, deleted, attachment.added, attachment.replaced, attachment.deleted]
         changes:
           type: [object, "null"]
           description: "Field name -> {old, new}"
@@ -1395,6 +1545,8 @@ components:
                 - invalid_state
                 - stale_version
                 - already_exists
+                - insufficient_storage
+                - upload_limit_reached
                 - account_temporarily_locked
                 - account_locked
                 - too_many_requests
@@ -1423,6 +1575,24 @@ components:
   responses:
     PermissionDenied:
       description: permission_denied
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    FileTooLarge:
+      description: File above 16 MB (request_entity_too_large)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UploadLimit:
+      description: Daily limit per user (upload_limit_reached) or more than 4 parallel uploads (too_many_requests)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InsufficientStorage:
+      description: Not enough disk space (insufficient_storage)
       content:
         application/json:
           schema:

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from app.errors import NotFoundError, ValidationFailedError
 from app.extensions import db
-from app.services import backup_service, document_catalog_service, password_service, rbac_service, session_service, user_service
+from app.services import attachment_service, backup_service, document_catalog_service, password_service, rbac_service, session_service, user_service
 from app.utils.clock import get_clock
 from app.utils.usernames import login_key
 
@@ -145,3 +145,16 @@ def backup_db_command(out_dir: Path, keep: int):
     except backup_service.BackupError as exc:
         raise click.ClickException(str(exc)) from None
     click.echo(f"Backup written to {target}; removed {len(removed)} old backup(s).")
+
+
+@ops_cli.command("check-storage")
+def check_storage_command():
+    """Compare uploaded files with the database. Reports only, never deletes. Fails when a file
+    is missing or has a wrong size; files without a database row are only a warning."""
+    missing, damaged, orphans = attachment_service.check_storage()
+    for label, keys in (("missing", missing), ("wrong size", damaged), ("no database row", orphans)):
+        for key in keys:
+            click.echo(f"{label}: {key}")
+    click.echo(f"Storage check: {len(missing)} missing, {len(damaged)} wrong size, {len(orphans)} without a row.")
+    if missing or damaged:
+        raise SystemExit(1)

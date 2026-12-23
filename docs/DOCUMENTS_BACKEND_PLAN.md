@@ -2,7 +2,7 @@
 
 > Scope: registering, storing, indexing/searching and editing documents (Phase 3 in `docs/.ARCHITECTURE.md` §10).
 > Aligned with `docs/.AGENTS.md`, `docs/.ARCHITECTURE.md` (§4, §5, §7) and `docs/RBAC_Permissions_Matrix.md`. If this plan conflicts with them, they win.
-> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-3 are implemented on `backend/documentIndexing`.
+> Status: D1-D4 confirmed by the product owner on 2026-12-22; D5-D7 use the defaults. Steps 1-4 are implemented on `backend/documentIndexing`.
 
 **Out of scope:** the OCR worker and Gemini calls (Phase 4), approval workflow (Phase 5), budgets and purchase orders as modules, comments, management UI for document types, ERP documents. §10 lists what this module prepares for them.
 
@@ -98,7 +98,7 @@ Every service method checks the permission key first and then the scope. A docum
 | HR, TeamCoordinator, Author | created by them or recipient | created by them (not TeamCoordinator) |
 | Viewer | recipient only | none |
 
-- Implemented in `document_access_service.py`. The recipient may view, preview, download and read the history, but not edit or see OCR text.
+- Implemented in `document_access_service.py`. The recipient may view, preview, download and read the history (history not for Viewer, as in the matrix), but not edit or see OCR text.
 - Scope comes only from roles that hold the permission being checked; several roles give the union.
 - Editing also requires an editable status (D5), otherwise 409 `invalid_state`.
 - Delete: `documents:delete` (SysAdmin, DocManager).
@@ -121,7 +121,7 @@ JSON is camelCase, like the auth and users API. Errors use the common format. **
 | `GET /api/documents/{id}/history` | Events (`workflow:history:view`) | 200 | 403, 404 |
 | `POST /api/documents/{id}/attachments` | Add one file (multipart) | 201 | 409, 413, 422, 507 |
 | `POST /api/documents/{id}/attachments/{attId}/versions` | Replace the file | 201 | as above |
-| `DELETE /api/documents/{id}/attachments/{attId}` | Soft delete a file | 204 | 404, 409 |
+| `DELETE /api/documents/{id}/attachments/{attId}` | Soft delete a file; returns the details with the new `rowVersion` | 200 | 404, 409 |
 | `GET /api/documents/{id}/attachments/{attId}/preview` | Inline (`documents:preview`) | 200 | 404 |
 | `GET /api/documents/{id}/attachments/{attId}/download` | As attachment (`documents:download`) | 200 | 404 |
 | `POST /api/contractors` | Add to the dictionary (`documents:upload`) | 201 | 409 (NIP taken), 422 |
@@ -142,13 +142,14 @@ Also done in step 1: `POST` and `PUT /api/users` accept `departmentId`, and `DEL
 
 - **Location:** `UPLOAD_FOLDER/<first 2 chars of uuid>/<uuid>.<ext>`. Only the relative key is stored; it is resolved and checked to stay inside `UPLOAD_FOLDER`.
 - **Write order:** temporary file in the same volume, validate, compute SHA-256, `fsync`, `os.replace`, then database commit. If the commit fails, the file is removed.
-- **Validation:** extension, declared type and file signature must agree (PDF `%PDF-`, PNG, JPEG), size 1 byte to 16 MB, at most 50 attachments per document. No new dependency.
-- **File names** are metadata only: base name, Unicode NFC, no control characters or separators, at most 255 characters, Polish letters kept.
+- **Validation:** extension, declared type and file signature must agree (PDF `%PDF-`, PNG, JPEG), size 1 byte to 16 MB, at most 50 attachments and 200 stored files (including old versions and deleted files) per document, 1 GB per user in 24 hours (`UPLOAD_DAILY_LIMIT_MB`, 429 `upload_limit_reached`). No new dependency.
+- **File names** are metadata only: base name, Unicode NFC, no control or invisible formatting characters, at most 255 bytes, Polish letters kept.
 - **Serving:** through Flask after the permission check, with `nosniff`, `Cache-Control: private, no-store` and an encoded `Content-Disposition`. Images are shown in the page. PDFs open in a new tab, because the nginx CSP blocks embedding them.
 - **Limits to change together:**
   - per-file limit stays 16 MB, enforced in the service;
-  - `MAX_CONTENT_LENGTH` and nginx `client_max_body_size` go to 17 MB to leave room for multipart overhead;
-  - the frontend container's `/tmp` (32 MB, used by nginx to buffer bodies) must grow, e.g. to 96 MB with a 192 MB memory limit; two parallel 17 MB uploads would not fit today.
+  - `MAX_CONTENT_LENGTH` and nginx `client_max_body_size` for attachments are 17 MB to leave room for multipart overhead (1 MB for other API requests);
+  - the frontend container's `/tmp` is 128 MB with a 192 MB memory limit, because nginx buffers uploads and downloads there. It holds about 7 full-size transfers at once, so nginx checks the session before reading a body and allows 4 parallel uploads per session. Many slow downloads by logged-in users can still fill it;
+  - the TLS proxy on the VPS host needs `client_max_body_size 17m` too (changed by hand, `infrastructure/README.md` §5).
 - **Disk:** uploads return 507 when free space falls below `STORAGE_MIN_FREE_MB` (default 500), because the database may share the disk.
 - **Consistency:** `flask ops check-storage` reports missing and orphaned files and never deletes them.
 - **Backup:** `infrastructure/README.md` backs up the database daily but files only weekly. Files are never changed or removed, so back up the database first and the storage volume right after it, daily.
@@ -170,16 +171,19 @@ Each step is one reviewable PR with tests and an updated `backend/openapi.yaml`.
 | 1 | **Roles and division (done)**: permissions and scope on documents, OCR and workflow; departments; role removal | `document_access_service.py`, `department_service.py`, `user_service.py`, migration `a4c1d7e92b30` | Role x operation tests pass |
 | 2 | **Schema (done)**: models, migration, seed of types and statuses, server-side numbering, initial status, soft delete, `stale_version` (409) | `models/`, `migrations/versions/`, `cli.py`, `user_service.py`, `backend-entrypoint.sh` | Migration keeps accounts and refuses to run when documents exist |
 | 3 | **Register, read, edit (done)**: numbering, parties, contractors, row version, events, soft delete | `document_service.py`, `contractor_service.py`, `schemas/`, routes | Parallel registrations give unique numbers; a stale edit gives 409 |
-| 4 | **Files**: storage service, validation, versions, preview, download, limits | `storage_service.py`, `attachment_service.py`, `nginx.conf`, `compose.yaml` | Spoofed type, path traversal, 16 MB file and failed commit are tested; upload works through nginx |
+| 4 | **Files (done)**: storage service, validation, versions, preview, download, limits | `storage_service.py`, `attachment_service.py`, `nginx.conf`, `compose.yaml` | Spoofed type, path traversal, 16 MB file and failed commit are tested; upload works through nginx |
 | 5 | **Index and list**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
 | 6 | **Frontend: list and details** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
 | 7 | **Frontend: create and edit**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
 | 8 | **Hardening**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
 
-**State after step 3.** The API in §6 works except: search, filters, sorting and facets (step 5; the list has only `limit` and `offset`, last changed first), and replacing, deleting, previewing and downloading files (step 4). `POST .../attachments` already works but checks only the extension. Details:
+**State after step 4.** The API in §6 works except search, filters, sorting and facets (step 5; the list has only `limit` and `offset`, last changed first). Details:
 
 - A document is registered as JSON, files are added afterwards. Adding a file returns the document details and raises `rowVersion`.
 - `subtype`, `description` and `recipientId` are required, as in the frontend form. Without a title the server uses "<type name> <number>".
+- Exactly one file per request. Parallel uploads to the same document give 409 `stale_version`, so the frontend must send files one after another.
+- Only the current version of a file can be read through the API; older versions stay in storage.
+- Downloads are audited, previews are not.
 - Parties keep the contractor's name and NIP from the moment they were added.
 - Changing the type of a document that is still in its first status moves it to the first status of the new type.
 - History stores old and new values; the audit log stores only field names.

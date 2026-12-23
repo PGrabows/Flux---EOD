@@ -76,6 +76,18 @@ class StaleVersionError(AppError):
     message = "Someone else has changed this in the meantime. Reload and try again."
 
 
+class InsufficientStorageError(AppError):
+    status_code = 507
+    code = "insufficient_storage"
+    message = "There is not enough disk space to store the file. Contact an administrator."
+
+
+class UploadLimitError(AppError):
+    status_code = 429
+    code = "upload_limit_reached"
+    message = "You have reached the daily upload limit. Try again later."
+
+
 class PermissionDeniedError(AppError):
     status_code = 403
     code = "permission_denied"

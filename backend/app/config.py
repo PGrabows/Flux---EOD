@@ -38,6 +38,10 @@ class Settings(BaseModel):
     SECRET_KEY: str
     DATABASE_URI: str = "sqlite:///fluxis.db"
     UPLOAD_FOLDER: str = "/app/storage/uploads"
+    # Uploads are refused (507) below this free space: the database may share the disk.
+    STORAGE_MIN_FREE_MB: int = Field(500, ge=0)
+    # Per user in 24 hours, so one account cannot fill the disk (deleting does not free space).
+    UPLOAD_DAILY_LIMIT_MB: int = Field(1024, ge=1)
     # Empty = no CORS headers (frontend and API share an origin through nginx / the Vite proxy).
     CORS_ORIGINS: list[str] = []
     GEMINI_API_KEY: str | None = None
@@ -104,6 +108,7 @@ TEST_CONFIG: dict[str, Any] = {
     "ARGON2_TIME_COST": 1,
     "ARGON2_MEMORY_COST": 8,
     "ARGON2_PARALLELISM": 1,
+    "STORAGE_MIN_FREE_MB": 0,
 }
 
 
@@ -130,7 +135,9 @@ def to_flask_config(settings: Settings) -> dict[str, Any]:
     config["DEBUG"] = config.pop("FLASK_DEBUG")
     config["SQLALCHEMY_DATABASE_URI"] = config.pop("DATABASE_URI")
     config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB
+    # Whole request: a 16 MB file (storage_service.MAX_FILE_BYTES) plus multipart overhead.
+    # Keep equal to client_max_body_size in infrastructure/nginx/nginx.conf.
+    config["MAX_CONTENT_LENGTH"] = 17 * 1024 * 1024
     return config
 
 
