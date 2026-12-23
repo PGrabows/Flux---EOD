@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { fetchDocuments } from '../api/documents'
+import { loadMockDocuments } from '../mocks/documentQueries'
 import rawDocuments from '../mocks/documents.json'
 import { DOCUMENT_STATUSES } from '../constants'
 import { documentListItemSchema } from '../schemas'
 
-describe('fetchDocuments', () => {
+describe('dane demo listy', () => {
   it('zwraca zwalidowane dane przykładowe', async () => {
-    const documents = await fetchDocuments()
+    const documents = loadMockDocuments()
 
     expect(documents).toHaveLength(26)
     expect(new Set(documents.map((document) => document.id)).size).toBe(documents.length)
@@ -20,7 +20,7 @@ describe('fetchDocuments', () => {
   })
 
   it('mock pokrywa wszystkie przypadki filtrów', async () => {
-    const documents = await fetchDocuments()
+    const documents = loadMockDocuments()
 
     for (const status of DOCUMENT_STATUSES) {
       expect(
@@ -36,14 +36,14 @@ describe('fetchDocuments', () => {
   })
 
   it('rok w numerze zgadza się z rokiem rejestracji', async () => {
-    const documents = await fetchDocuments()
+    const documents = loadMockDocuments()
     for (const document of documents) {
       expect(document.number.slice(4, 8), document.id).toBe(document.registeredAt.slice(0, 4))
     }
   })
 
   it('data rejestracji nie jest późniejsza niż data modyfikacji', async () => {
-    const documents = await fetchDocuments()
+    const documents = loadMockDocuments()
     for (const document of documents) {
       expect(document.registeredAt <= document.modifiedAt.slice(0, 10)).toBe(true)
     }

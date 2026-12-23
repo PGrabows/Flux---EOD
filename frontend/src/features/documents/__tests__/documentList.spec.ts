@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { fetchDocuments } from '../api/documents'
+import { loadMockDocuments } from '../mocks/documentQueries'
 import { createEmptyFilterCriteria } from '../constants'
 import type { DocumentFilterCriteria, DocumentFilters } from '../types'
 import {
   buildActiveFilterChips,
   countByStatus,
   filterDocuments,
-  getRecipientOptions,
+  getRecipients,
   getSubtypeOptions,
   matchesContractor,
   matchesValue,
@@ -54,6 +54,7 @@ const aneks = makeDocument({
   value: { amount: 5000, currency: 'EUR' },
 })
 const documents = [faktura, aneks, umowa]
+const AGNIESZKA = { id: 'Agnieszka Pawlak', name: 'Agnieszka Pawlak' }
 const noFilters: DocumentFilters = { ...createEmptyFilterCriteria(), query: '' }
 
 function criteria(overrides: Partial<DocumentFilterCriteria> = {}): DocumentFilterCriteria {
@@ -62,7 +63,7 @@ function criteria(overrides: Partial<DocumentFilterCriteria> = {}): DocumentFilt
 
 describe('filterDocuments', () => {
   it('na danych demo podtyp „Faktura kosztowa” zwraca dokładnie doc-00183', async () => {
-    const all = await fetchDocuments()
+    const all = loadMockDocuments()
     const ids = (subtype: 'cost' | 'vat') =>
       filterDocuments(all, { ...noFilters, type: 'invoice', subtype }).map((item) => item.id)
 
@@ -116,7 +117,7 @@ describe('filterDocuments', () => {
 
   it('filtruje po podtypie i odbiorcy', () => {
     expect(filterDocuments(documents, { ...noFilters, subtype: 'vat' })).toEqual([faktura])
-    expect(filterDocuments(documents, { ...noFilters, recipient: 'Agnieszka Pawlak' })).toEqual([
+    expect(filterDocuments(documents, { ...noFilters, recipient: AGNIESZKA })).toEqual([
       faktura,
       aneks,
     ])
@@ -198,8 +199,8 @@ describe('normalizeNip / matchesContractor', () => {
   })
 
   it('usuwa prefiks VAT-UE „PL”', () => {
-    expect(normalizeNip('PL1132456798')).toBe('1132456798')
-    expect(normalizeNip('pl 113-245-67-98')).toBe('1132456798')
+    expect(normalizeNip('PL1132456795')).toBe('1132456795')
+    expect(normalizeNip('pl 113-245-67-95')).toBe('1132456795')
     expect(matchesContractor(contractor, 'PL1234567890')).toBe(true)
     expect(matchesContractor(contractor, 'PL 123-456')).toBe(true)
     expect(matchesContractor(contractor, 'PL9999')).toBe(false)
@@ -255,7 +256,7 @@ describe('countByStatus / getRecipientOptions / getSubtypeOptions', () => {
   it('zwraca unikalnych odbiorców posortowanych po polsku', () => {
     const extra = makeDocument({ recipient: { name: 'Łukasz Zając', department: 'IT' } })
     const lastL = makeDocument({ recipient: { name: 'Lena Kos', department: 'IT' } })
-    expect(getRecipientOptions([...documents, extra, lastL]).map((o) => o.value)).toEqual([
+    expect(getRecipients([...documents, extra, lastL]).map((recipient) => recipient.id)).toEqual([
       'Agnieszka Pawlak',
       'Krzysztof Malinowski',
       'Lena Kos',
@@ -281,7 +282,7 @@ describe('buildActiveFilterChips / removeChipFromCriteria', () => {
     subtype: 'vat',
     registeredFrom: '2026-10-01',
     registeredTo: '2026-10-31',
-    recipient: 'Agnieszka Pawlak',
+    recipient: AGNIESZKA,
     contractorQuery: '  Nexora ',
     currency: 'PLN',
     valueMin: 1000,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownToLineIcon } from '@lucide/vue'
+import { ArrowDownToLineIcon, EyeIcon } from '@lucide/vue'
 
 import iconFileUrl from '../assets/icon-file.svg'
 import { ATTACHMENT_TYPE_LABELS } from '../constants'
@@ -12,9 +12,21 @@ defineProps<{
   attachments: readonly DocumentAttachment[]
   /** Tylko UX – pobranie autoryzuje serwer. */
   canDownload: boolean
+  /** Id właśnie pobieranych plików. */
+  downloading: readonly string[]
+  /** Adres podglądu; brak – podgląd niedostępny. */
+  previewUrl?: (attachment: DocumentAttachment) => string
 }>()
 
-const emit = defineEmits<{ download: [attachment: DocumentAttachment] }>()
+const emit = defineEmits<{
+  download: [attachment: DocumentAttachment]
+  previewImage: [attachment: DocumentAttachment]
+}>()
+
+const ICON_BUTTON_CLASS =
+  'flex size-8 shrink-0 items-center justify-center rounded-(--eod-radius-xs) border border-eod-border text-eod-primary-text outline-none hover:bg-eod-input focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
+
+const ICON_PROPS = { size: 14, strokeWidth: 2, absoluteStrokeWidth: true } as const
 
 function attachmentMeta(attachment: DocumentAttachment): string {
   return [
@@ -56,20 +68,37 @@ function attachmentMeta(attachment: DocumentAttachment): string {
         </span>
       </div>
       <div class="flex-1" />
+      <template v-if="previewUrl">
+        <!-- CSP nie pozwala osadzać PDF na stronie – otwiera się w nowej karcie. -->
+        <a
+          v-if="attachment.mimeType === 'application/pdf'"
+          :href="previewUrl(attachment)"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="ICON_BUTTON_CLASS"
+          :aria-label="`Podgląd ${attachment.fileName} (nowa karta)`"
+        >
+          <EyeIcon v-bind="ICON_PROPS" class="size-3.5" aria-hidden="true" />
+        </a>
+        <button
+          v-else
+          type="button"
+          :class="ICON_BUTTON_CLASS"
+          :aria-label="`Podgląd ${attachment.fileName}`"
+          @click="emit('previewImage', attachment)"
+        >
+          <EyeIcon v-bind="ICON_PROPS" class="size-3.5" aria-hidden="true" />
+        </button>
+      </template>
       <button
         v-if="canDownload"
         type="button"
-        class="flex size-8 shrink-0 items-center justify-center rounded-(--eod-radius-xs) border border-eod-border text-eod-primary-text outline-none hover:bg-eod-input focus-visible:ring-3 focus-visible:ring-ring/50"
+        :class="ICON_BUTTON_CLASS"
+        :disabled="downloading.includes(attachment.id)"
         :aria-label="`Pobierz ${attachment.fileName}`"
         @click="emit('download', attachment)"
       >
-        <ArrowDownToLineIcon
-          class="size-3.5"
-          :size="14"
-          :stroke-width="2"
-          absolute-stroke-width
-          aria-hidden="true"
-        />
+        <ArrowDownToLineIcon v-bind="ICON_PROPS" class="size-3.5" aria-hidden="true" />
       </button>
     </li>
   </ul>

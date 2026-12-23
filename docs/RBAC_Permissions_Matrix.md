@@ -41,10 +41,29 @@ The roles reflect a typical Polish corporate document approval chain:
 
 **Notes:**
 - Finance, Controlling, and FinDirector can view **all** documents (cross-department visibility for financial oversight).
-- HoD can view documents within their department only (`⊘`).
+- HoD can view documents within their department only (`⊘`), plus documents they created or are the recipient of.
 - HR can view and upload ERP-related documents across teams (`⊘`), but cannot delete documents.
 - Team Coordinator can view and upload ERP-related documents within their team scope (`⊘`).
 - Author and Viewer have ownership-based restrictions (`⊘`).
+
+**What `⊘` means in the documents module** (implemented in `backend/app/services/document_access_service.py`; default interpretation, not yet confirmed by the product owner):
+
+| Role | View, preview, download | Edit metadata and files |
+|---|---|---|
+| SysAdmin, DocManager | all | all |
+| Finance, Controlling, FinDirector | all | created by them |
+| HoD | own department, created by them, or recipient | created by them |
+| HR, Author | created by them or recipient | created by them |
+| Team Coordinator | created by them or recipient | — |
+| Viewer | recipient | — |
+
+- "Recipient" is the person chosen in the document's recipient field. They may read the document, its files and (except Viewer) its history, but not edit it or see its OCR text.
+- "ERP-related documents" has no data model yet, so HR and Team Coordinator get the same scope as an Author.
+- Editing also needs the status `draft` or `rejected`, for every role.
+- Several roles give the union, but only of roles that hold the permission in question.
+- A document the user may not view answers 404, so its existence is not revealed.
+- Adding a company to the shared contractor dictionary uses the "Upload documents" permission.
+- Downloads are recorded in the audit log, previews are not.
 
 ### Workflow & Approvals
 
@@ -241,7 +260,7 @@ erp:settings:manage
 
 - **Role ↔ Permission many-to-many** via `RolePermission` entity; **User ↔ Role many-to-many** via `UserRole` entity. A user holding multiple roles gets the union of all assigned permissions.
 - **Ownership-based restrictions (`⊘`)** require resource-level checks beyond RBAC. The backend guards must filter by document ownership, department membership, or explicit sharing.
-- **Department scoping** for HoD requires a `Department` entity linked to `User` and `Document`. The backend must enforce department-level filtering for HoD's `⊘` permissions.
+- **Department scoping** for HoD uses the `Department` entity linked to `User` and `Document` (one department per user; the document keeps the department its author had at upload). Implemented in `backend/app/services/document_access_service.py`: HoD views the whole department but edits only own documents. The backend must enforce department-level filtering for HoD's `⊘` permissions.
 - **Team/department scoping for Team Coordinator** requires a `Team` or `Department` entity linked to `User` and ERP entities (leave requests, illness requests, work hours). The backend must enforce team-level filtering for all Team Coordinator ERP permissions.
 - **All authorization decisions enforced on the backend** per `.AGENTS.md` line 38. Frontend route guards are UX-only.
 - **LDAPS integration**: When external directory sync is enabled (Phase 6), role assignment may be driven by group membership from Active Directory. The `IntegrationConfiguration` entity should support mapping AD groups to Fluxis roles.

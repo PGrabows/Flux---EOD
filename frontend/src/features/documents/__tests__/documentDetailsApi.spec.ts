@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import rawBudgets from '@/features/budgets/mocks/budgets.json'
 
@@ -11,7 +11,7 @@ import {
   normalizeDocumentId,
   rejectDocument,
 } from '../api/documentDetails'
-import { fetchDocuments } from '../api/documents'
+import { loadMockDocuments } from '../mocks/documentQueries'
 import { DocumentActionError } from '../errors'
 import rawDetails from '../mocks/document-details.json'
 import rawDocuments from '../mocks/documents.json'
@@ -19,12 +19,16 @@ import { DEMO_ACTOR_NAME, resetDocumentMockStore } from '../mocks/documentStore'
 import { documentDetailsSchema } from '../schemas'
 import type { DocumentDetails } from '../types'
 
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
+
 afterEach(() => {
   resetDocumentMockStore()
 })
 
 async function loadAll(): Promise<DocumentDetails[]> {
-  const documents = await fetchDocuments()
+  const documents = loadMockDocuments()
   const details = await Promise.all(documents.map((document) => fetchDocumentDetails(document.id)))
   return details.map((item) => {
     expect(item).not.toBeNull()
@@ -46,7 +50,7 @@ function validDetails(): Record<string, unknown> {
 
 describe('dane demo szczegółów dokumentów', () => {
   it('każdy dokument z listy ma szczegóły (1:1) i przechodzi walidację schematu', async () => {
-    const documents = await fetchDocuments()
+    const documents = loadMockDocuments()
     expect(rawDetails).toHaveLength(documents.length)
     expect(new Set(rawDetails.map((record) => record.id))).toEqual(
       new Set(documents.map((document) => document.id)),
@@ -110,7 +114,7 @@ describe('dane demo szczegółów dokumentów', () => {
       modifiedAt: '2026-10-28T08:52:00',
       archiveNumber: 'ARCH/2026/FK/00457',
       recipient: { name: 'Michał Zawadzki', department: 'Dział IT' },
-      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456789' },
+      contractor: { name: 'Nexora Sp. z o.o.', nip: '5213456784' },
       value: { amount: 22693.5, currency: 'PLN' },
     })
     expect(details.parties.map(({ name, role }) => [name, role])).toEqual([
@@ -250,7 +254,7 @@ describe('akcje na dokumencie (mock)', () => {
 
     const reloaded = await load('doc-00183')
     expect(reloaded.workflow[4]!.state).toBe('current')
-    const listed = (await fetchDocuments()).find((document) => document.id === 'doc-00183')
+    const listed = loadMockDocuments().find((document) => document.id === 'doc-00183')
     expect(listed!.modifiedAt).toBe(result.modifiedAt)
   })
 

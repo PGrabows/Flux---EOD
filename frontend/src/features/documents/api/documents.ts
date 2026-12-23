@@ -1,31 +1,114 @@
-import { useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 
-import { getMockDocuments } from '../mocks/documentStore'
-import { documentListSchema } from '../schemas'
-import type { DocumentListItem } from '../types'
+import { http } from '@/api/http'
+import { shouldRetryQuery } from '@/api/retry'
 
+import { documentCountSchema, documentFacetsSchema, documentPageSchema } from '../apiSchemas'
+import { DOCUMENTS_PAGE_SIZE } from '../constants'
+import { countMockDocuments, getMockFacets, queryMockDocuments } from '../mocks/documentQueries'
+import type { DocumentFacets, DocumentFilters, DocumentPage, SortDirection } from '../types'
+
+/*
+ * Lista dokumentów, liczniki panelu filtrów i podgląd liczby wyników. Filtry, sortowanie i strony
+ * liczy serwer. W buildzie demo (bez backendu) to samo liczą funkcje z `mocks/documentQueries` –
+ * warunek inline na stałej z buildu, jak w `features/auth/api/auth.ts`.
+ */
+
+/** Wspólny początek kluczy listy, liczników i podglądu – jedna invalidacja odświeża wszystko. */
 export const documentsQueryKey = ['documents', 'list'] as const
 
-/**
- * Lista dokumentów. Dane są walidowane schematem – źródło traktujemy jako niezaufane.
- *
- * TODO(Faza 3): zastąpić lokalny JSON wywołaniem `http.get('/documents', { params })`.
- * Filtry, sortowanie i paginacja przejdą wtedy na serwer jako parametry zapytania
- * (fraza, statusy, rodzaj, podtyp, zakres dat rejestracji, odbiorca, kontrahent/NIP, waluta
- * i zakres wartości, kierunek sortowania, strona, rozmiar strony), klucz zapytania
- * stanie się `['documents', 'list', params]`, a `useDocumentsQuery` dostanie
- * `placeholderData: keepPreviousData`, by lista nie migała przy zmianie strony/filtrów.
- *
- * Panel filtrów liczy dziś lokalnie liczniki statusów, słownik odbiorców i podgląd liczby
- * wyników szkicu („Pokaż wyniki (N)”). Po przejściu na API trafią one do osobnych zapytań:
- * fasety (liczniki statusów, odbiorcy) – np. `['documents', 'facets']`, oraz podgląd liczby –
- * `['documents', 'count', params]` z debounce zmian szkicu, by nie wysyłać zapytania
- * przy każdym znaku.
- */
-export async function fetchDocuments(): Promise<DocumentListItem[]> {
-  return documentListSchema.parse(getMockDocuments())
+export interface DocumentListParams {
+  filters: DocumentFilters
+  sortDirection: SortDirection
+  /** Numer strony od 1. */
+  page: number
 }
 
-export function useDocumentsQuery() {
-  return useQuery({ queryKey: documentsQueryKey, queryFn: fetchDocuments })
+/** Kryteria jako parametry `GET /documents`; puste nie są wysyłane. */
+export function toFilterParams(filters: DocumentFilters): URLSearchParams {
+  const params = new URLSearchParams()
+  const add = (name: string, value: string | number | null) => {
+    if (value !== null && value !== '') params.append(name, String(value))
+  }
+  add('q', filters.query.trim())
+  for (const status of filters.statuses) add('status', status)
+  add('type', filters.type)
+  add('subtype', filters.subtype)
+  add('registeredFrom', filters.registeredFrom)
+  add('registeredTo', filters.registeredTo)
+  add('recipientId', filters.recipient?.id ?? null)
+  add('contractor', filters.contractorQuery.trim())
+  // Sama waluta zawęziłaby listę do dokumentów z kwotą w tej walucie.
+  if (filters.valueMin !== null || filters.valueMax !== null) add('currency', filters.currency)
+  add('valueMin', filters.valueMin)
+  add('valueMax', filters.valueMax)
+  return params
+}
+
+export async function fetchDocuments(
+  { filters, sortDirection, page }: DocumentListParams,
+  signal?: AbortSignal,
+): Promise<DocumentPage> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    return queryMockDocuments(filters, sortDirection, page, DOCUMENTS_PAGE_SIZE)
+  }
+  const params = toFilterParams(filters)
+  params.append('sort', 'modifiedAt')
+  params.append('order', sortDirection)
+  params.append('limit', String(DOCUMENTS_PAGE_SIZE))
+  params.append('offset', String((page - 1) * DOCUMENTS_PAGE_SIZE))
+  const { data } = await http.get<unknown>('/documents', { params, signal })
+  return documentPageSchema.parse(data)
+}
+
+/** Liczba dokumentów spełniających kryteria (`limit=0` – serwer nie zwraca wierszy). */
+export async function fetchDocumentCount(
+  filters: DocumentFilters,
+  signal?: AbortSignal,
+): Promise<number> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return countMockDocuments(filters)
+  const params = toFilterParams(filters)
+  params.append('limit', '0')
+  const { data } = await http.get<unknown>('/documents', { params, signal })
+  return documentCountSchema.parse(data)
+}
+
+export async function fetchDocumentFacets(signal?: AbortSignal): Promise<DocumentFacets> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return getMockFacets()
+  const { data } = await http.get<unknown>('/documents/facets', { signal })
+  return documentFacetsSchema.parse(data)
+}
+
+/** Przy zmianie strony lub filtrów zostają poprzednie wiersze – lista nie miga. */
+export function useDocumentsQuery(params: MaybeRefOrGetter<DocumentListParams>) {
+  return useQuery({
+    queryKey: computed(() => [...documentsQueryKey, 'page', toValue(params)] as const),
+    // Parametry z klucza, nie z bieżącego stanu – ponowienie dotyczy tych samych kryteriów.
+    queryFn: ({ queryKey, signal }) => fetchDocuments(queryKey[3], signal),
+    placeholderData: keepPreviousData,
+    retry: shouldRetryQuery,
+  })
+}
+
+export function useDocumentCountQuery(
+  filters: MaybeRefOrGetter<DocumentFilters>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  return useQuery({
+    queryKey: computed(() => [...documentsQueryKey, 'count', toValue(filters)] as const),
+    queryFn: ({ queryKey, signal }) => fetchDocumentCount(queryKey[3], signal),
+    enabled: () => toValue(enabled),
+    placeholderData: keepPreviousData,
+    retry: shouldRetryQuery,
+  })
+}
+
+export function useDocumentFacetsQuery(enabled: MaybeRefOrGetter<boolean>) {
+  return useQuery({
+    queryKey: [...documentsQueryKey, 'facets'] as const,
+    queryFn: ({ signal }) => fetchDocumentFacets(signal),
+    enabled: () => toValue(enabled),
+    retry: shouldRetryQuery,
+  })
 }

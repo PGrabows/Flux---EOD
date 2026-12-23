@@ -10,7 +10,8 @@ import type { DocumentStatus } from '../types'
 
 defineProps<{
   selected: readonly DocumentStatus[]
-  counts: Readonly<Record<DocumentStatus, number>>
+  /** Brak, dopóki liczniki się nie wczytają. */
+  counts?: Readonly<Record<DocumentStatus, number>>
 }>()
 
 const emit = defineEmits<{ change: [status: DocumentStatus, checked: boolean] }>()
@@ -59,7 +60,7 @@ function onUpdate(status: DocumentStatus, value: boolean | 'indeterminate') {
         </Label>
         <span class="flex-1" aria-hidden="true" />
         <span :id="countId(status)" class="text-[11px] leading-[14px] text-eod-muted-foreground">
-          {{ counts[status] }}
+          {{ counts?.[status] }}
         </span>
       </li>
     </ul>

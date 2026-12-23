@@ -15,13 +15,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
 
+import { DOCUMENT_QUERY_MAX_LENGTH } from '../constants'
 import type { SortDirection } from '../types'
 import { formatDocumentCount } from '../utils/format'
 
 const props = defineProps<{
   /** `id` nagłówka panelu – wskazywany przez `aria-labelledby` sekcji. */
   titleId: string
-  total: number
+  /** `undefined` – liczba jeszcze nieznana. */
+  total: number | undefined
   sortDirection: SortDirection
 }>()
 
@@ -31,7 +33,9 @@ const emit = defineEmits<{
   'update:sortDirection': [direction: SortDirection]
 }>()
 
-const countLabel = computed(() => formatDocumentCount(props.total))
+const countLabel = computed(() =>
+  props.total === undefined ? '' : formatDocumentCount(props.total),
+)
 
 function onSortChange(value: AcceptableValue) {
   if (value === 'asc' || value === 'desc') emit('update:sortDirection', value)
@@ -48,7 +52,7 @@ const menuLabelClass = 'text-[11px] font-semibold text-eod-muted-foreground'
         Lista dokumentów
       </h2>
       <p
-        class="text-[11px] leading-[14px] text-eod-muted-foreground"
+        class="min-h-[14px] text-[11px] leading-[14px] text-eod-muted-foreground"
         aria-live="polite"
         data-testid="documents-count"
       >
@@ -69,6 +73,7 @@ const menuLabelClass = 'text-[11px] font-semibold text-eod-muted-foreground'
         aria-label="Szukaj dokumentów po nazwie lub numerze"
         placeholder="Szukaj po nazwie lub numerze…"
         autocomplete="off"
+        :maxlength="DOCUMENT_QUERY_MAX_LENGTH"
         class="h-10 rounded-(--eod-radius-sm) border-eod-border bg-eod-input pr-[13px] pl-9 text-xs text-eod-foreground placeholder:text-eod-muted-foreground md:text-xs dark:bg-eod-input"
       />
     </div>

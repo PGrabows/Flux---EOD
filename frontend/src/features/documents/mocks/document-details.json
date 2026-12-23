@@ -7,12 +7,12 @@
     "parties": [
       {
         "name": "Nexora Sp. z o.o.",
-        "nip": "5213456789",
+        "nip": "5213456784",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -138,12 +138,12 @@
     "parties": [
       {
         "name": "Nexora Sp. z o.o.",
-        "nip": "5213456789",
+        "nip": "5213456784",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -393,12 +393,12 @@
     "parties": [
       {
         "name": "Biurowiec Horyzont S.A.",
-        "nip": "7792345610",
+        "nip": "7792345616",
         "role": "lessor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "lessee"
       }
     ],
@@ -518,12 +518,12 @@
     "parties": [
       {
         "name": "Budmax Instalacje sp. z o.o.",
-        "nip": "6342198753",
+        "nip": "6342198758",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -623,12 +623,12 @@
     "parties": [
       {
         "name": "Datavio sp. z o.o.",
-        "nip": "9512367480",
+        "nip": "9512367487",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -792,12 +792,12 @@
     "parties": [
       {
         "name": "Datavio sp. z o.o.",
-        "nip": "9512367480",
+        "nip": "9512367487",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -907,12 +907,12 @@
     "parties": [
       {
         "name": "Studio Kreska Jan Wiatr",
-        "nip": "8431267905",
+        "nip": "8431267901",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -1035,12 +1035,12 @@
     "parties": [
       {
         "name": "Budmax Instalacje sp. z o.o.",
-        "nip": "6342198753",
+        "nip": "6342198758",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -1142,12 +1142,12 @@
     "parties": [
       {
         "name": "Serwis-Tech sp. z o.o.",
-        "nip": "1132456798",
+        "nip": "1132456795",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -1403,12 +1403,12 @@
     "parties": [
       {
         "name": "Kvanto S.A.",
-        "nip": "5272981346",
+        "nip": "5272981345",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -1549,12 +1549,12 @@
     "parties": [
       {
         "name": "Lumetra sp. z o.o.",
-        "nip": "6762451398",
+        "nip": "6762451394",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -1640,12 +1640,12 @@
     "parties": [
       {
         "name": "Budmax Instalacje sp. z o.o.",
-        "nip": "6342198753",
+        "nip": "6342198758",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -1754,12 +1754,12 @@
     "parties": [
       {
         "name": "Serwis-Tech sp. z o.o.",
-        "nip": "1132456798",
+        "nip": "1132456795",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -1931,12 +1931,12 @@
     "parties": [
       {
         "name": "Kvanto S.A.",
-        "nip": "5272981346",
+        "nip": "5272981345",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -2092,12 +2092,12 @@
     "parties": [
       {
         "name": "Kvanto S.A.",
-        "nip": "5272981346",
+        "nip": "5272981345",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -2281,12 +2281,12 @@
     "parties": [
       {
         "name": "Kvanto S.A.",
-        "nip": "5272981346",
+        "nip": "5272981345",
         "role": "contractor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "client"
       }
     ],
@@ -2636,12 +2636,12 @@
     "parties": [
       {
         "name": "Lumetra sp. z o.o.",
-        "nip": "6762451398",
+        "nip": "6762451394",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],
@@ -2789,12 +2789,12 @@
     "parties": [
       {
         "name": "Biurowiec Horyzont S.A.",
-        "nip": "7792345610",
+        "nip": "7792345616",
         "role": "lessor"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "lessee"
       }
     ],
@@ -3101,12 +3101,12 @@
     "parties": [
       {
         "name": "Datavio sp. z o.o.",
-        "nip": "9512367480",
+        "nip": "9512367487",
         "role": "seller"
       },
       {
         "name": "Fluxis Sp. z o.o.",
-        "nip": "5831002030",
+        "nip": "5831002033",
         "role": "buyer"
       }
     ],

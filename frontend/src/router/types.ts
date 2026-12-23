@@ -8,9 +8,8 @@ declare module 'vue-router' {
     /** Tytuł widoku (po polsku) – używany m.in. w niewidocznym nagłówku `h1`. */
     title?: string
     /**
-     * Znacznik tras wymagających zalogowania. Na razie NIE jest egzekwowany
-     * (brak sesji i guarda) – guard bez prawdziwej sesji udawałby zabezpieczenie.
-     * Autoryzacja i tak zawsze odbywa się po stronie serwera.
+     * Trasa wymaga sesji: bez niej guard (`installAuthGuard` z `@/features/auth`) przekierowuje
+     * na `/login?redirect=…`. Tylko UX – autoryzację zawsze egzekwuje serwer.
      */
     requiresAuth?: boolean
     /** Flaga funkcji wymagana do wejścia na trasę (guard UX – `./access`). */
@@ -42,6 +41,7 @@ export type AppRouteName =
   | 'documents'
   | 'document-new'
   | 'document-details'
+  | 'document-edit'
   | 'budgets'
   | 'budget-details'
   | 'my-center'

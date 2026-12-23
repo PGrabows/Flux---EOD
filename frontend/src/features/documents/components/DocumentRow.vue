@@ -54,15 +54,15 @@ const modified = computed(() => formatDocumentDate(props.document.modifiedAt))
     <div :class="[DOCUMENT_LIST_COLUMNS.author, 'flex min-w-0 flex-col gap-1']">
       <span
         class="truncate text-[13px] leading-4 font-semibold text-eod-foreground"
-        :title="document.author.name"
+        :title="document.author?.name"
       >
-        {{ document.author.name }}
+        {{ document.author?.name ?? '—' }}
       </span>
       <span
         class="truncate text-[11px] leading-[14px] text-eod-muted-foreground"
-        :title="document.author.department"
+        :title="document.author?.department ?? undefined"
       >
-        {{ document.author.department }}
+        {{ document.author?.department }}
       </span>
     </div>
 

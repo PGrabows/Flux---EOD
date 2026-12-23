@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ListFilterIcon, SearchIcon, XIcon } from '@lucide/vue'
+import { refDebounced } from '@vueuse/core'
 import { DialogContent, DialogPortal } from 'reka-ui'
 import { computed, ref, useId } from 'vue'
 
@@ -18,21 +19,22 @@ import {
 import SheetOverlay from '@/components/ui/sheet/SheetOverlay.vue'
 import { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
 
+import { useDocumentCountQuery, useDocumentFacetsQuery } from '../api/documents'
 import { useDocumentFilterDraft } from '../composables/useDocumentFilterDraft'
 import {
   CONTRACTOR_QUERY_MAX_LENGTH,
   copyFilterCriteria,
+  DOCUMENT_FILTER_DEBOUNCE_MS,
   DOCUMENT_TYPE_OPTIONS,
 } from '../constants'
 import { EOD_FILTER_ERROR_CLASS, EOD_FILTER_FIELD_CLASS, EOD_FILTER_LABEL_CLASS } from '../styles'
-import type { DocumentFilterCriteria, DocumentListItem } from '../types'
+import type { DocumentFilterCriteria } from '../types'
 import DocumentFilterDateRange from './DocumentFilterDateRange.vue'
 import DocumentFilterSelect from './DocumentFilterSelect.vue'
 import DocumentFilterStatusList from './DocumentFilterStatusList.vue'
 import DocumentFilterValueRange from './DocumentFilterValueRange.vue'
 
 const props = defineProps<{
-  documents: readonly DocumentListItem[]
   /** Bieżąca fraza wyszukiwania – wliczana do podglądu liczby wyników. */
   query: string
   /** Zastosowane kryteria – punkt wyjścia szkicu przy każdym otwarciu. */
@@ -44,12 +46,16 @@ const emit = defineEmits<{ apply: [criteria: DocumentFilterCriteria] }>()
 
 const open = ref(false)
 
-const filterDraft = useDocumentFilterDraft(
-  () => props.documents,
-  () => props.query,
+const { data: facets } = useDocumentFacetsQuery(open)
+const filterDraft = useDocumentFilterDraft(facets)
+const { draft, statusCounts, recipientOptions, subtypeOptions, errors, isValid } = filterDraft
+
+// Podgląd liczby wyników liczy serwer – po przerwie w pisaniu i tylko dla poprawnego szkicu.
+const settledDraft = refDebounced(draft, DOCUMENT_FILTER_DEBOUNCE_MS)
+const { data: previewCount } = useDocumentCountQuery(
+  () => ({ ...settledDraft.value, query: props.query.trim() }),
+  () => open.value && isValid.value && settledDraft.value === draft.value,
 )
-const { draft, statusCounts, recipientOptions, subtypeOptions, previewCount, errors, isValid } =
-  filterDraft
 
 const uid = useId()
 const ids = {
@@ -60,7 +66,9 @@ const ids = {
   subtypeError: `${uid}-subtype-error`,
 }
 
-const showResultsLabel = computed(() => `Pokaż wyniki (${previewCount.value})`)
+const showResultsLabel = computed(() =>
+  previewCount.value === undefined ? 'Pokaż wyniki' : `Pokaż wyniki (${previewCount.value})`,
+)
 
 /** Otwarcie zaczyna od zastosowanych filtrów; zamknięcie bez „Pokaż wyniki” porzuca szkic. */
 function onOpenChange(value: boolean) {
@@ -187,7 +195,7 @@ function onSubmit() {
               >
               <DocumentFilterSelect
                 :id="ids.recipient"
-                :model-value="draft.recipient ?? ''"
+                :model-value="draft.recipient?.id ?? ''"
                 :options="recipientOptions"
                 placeholder="Wszyscy odbiorcy"
                 @update:model-value="filterDraft.setRecipient"

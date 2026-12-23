@@ -6,9 +6,16 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { EOD_CARD_CLASS } from '@/shared/styles/eod'
 
-import { useDocumentFormField } from '../composables/useDocumentCreateForm'
+import { useDocumentFormField } from '../composables/useDocumentForm'
 import { DOCUMENT_TYPE_OPTIONS } from '../constants'
-import { ARCHIVE_NUMBER_MAX_LENGTH, DESCRIPTION_MAX_LENGTH, documentTypeSchema } from '../schemas'
+import type { DocumentFormFieldName } from '../documentFormSchema'
+import {
+  ARCHIVE_NUMBER_MAX_LENGTH,
+  DESCRIPTION_MAX_LENGTH,
+  documentTypeSchema,
+  EXTERNAL_NUMBER_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from '../schemas'
 import {
   DATE_PICKER_INDICATOR_CLASS,
   DOCUMENT_FORM_CARD_TITLE_CLASS,
@@ -20,14 +27,20 @@ import { getSubtypeOptions } from '../utils/documentList'
 import DocumentFilterSelect from './DocumentFilterSelect.vue'
 import DocumentFormField from './DocumentFormField.vue'
 
-const props = defineProps<{ recipients: readonly RecipientEntry[] }>()
+const props = defineProps<{
+  recipients: readonly RecipientEntry[]
+  required: ReadonlySet<DocumentFormFieldName>
+  /** Edytowany dokument – numer i data rejestracji są nadane i niezmienne. */
+  number?: string
+}>()
 
 const titleId = useId()
 
 const type = useDocumentFormField('type')
 const subtype = useDocumentFormField('subtype')
-const registeredAt = useDocumentFormField('registeredAt')
-const number = useDocumentFormField('number')
+const title = useDocumentFormField('title')
+const externalNumber = useDocumentFormField('externalNumber')
+const documentDate = useDocumentFormField('documentDate')
 const archiveNumber = useDocumentFormField('archiveNumber')
 const recipient = useDocumentFormField('recipient')
 const description = useDocumentFormField('description')
@@ -48,8 +61,8 @@ watch(
 
 const recipientOptions = computed(() =>
   props.recipients.map((entry) => ({
-    value: entry.name,
-    label: `${entry.name}, ${entry.department}`,
+    value: entry.id,
+    label: [entry.name, entry.department].filter(Boolean).join(', '),
   })),
 )
 </script>
@@ -63,6 +76,10 @@ const recipientOptions = computed(() =>
     <h2 :id="titleId" tabindex="-1" data-section-title :class="DOCUMENT_FORM_CARD_TITLE_CLASS">
       Informacje o dokumencie
     </h2>
+    <p class="-mt-2 text-xs leading-4 text-eod-muted-foreground" data-testid="form-number-note">
+      <template v-if="number">Numer dokumentu: {{ number }}</template>
+      <template v-else>Numer dokumentu i datę rejestracji nada system.</template>
+    </p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <DocumentFormField
@@ -106,49 +123,66 @@ const recipientOptions = computed(() =>
 
       <DocumentFormField
         v-slot="{ id, invalid, describedby }"
-        label="Data rejestracji"
-        required
-        :error="registeredAt.error"
+        label="Tytuł"
+        :required="required.has('title')"
+        :hint="required.has('title') ? undefined : 'puste – nada go system'"
+        :error="title.error"
+      >
+        <Input
+          :id="id"
+          v-model="title.value"
+          name="title"
+          autocomplete="off"
+          :maxlength="TITLE_MAX_LENGTH"
+          :required="required.has('title')"
+          :aria-invalid="invalid"
+          :aria-describedby="describedby"
+          :class="DOCUMENT_FORM_INPUT_CLASS"
+          @blur="title.onBlur"
+        />
+      </DocumentFormField>
+
+      <DocumentFormField
+        v-slot="{ id, invalid, describedby }"
+        label="Numer wystawcy"
+        hint="np. numer faktury"
+        :error="externalNumber.error"
+      >
+        <Input
+          :id="id"
+          v-model="externalNumber.value"
+          name="externalNumber"
+          autocomplete="off"
+          :maxlength="EXTERNAL_NUMBER_MAX_LENGTH"
+          :aria-invalid="invalid"
+          :aria-describedby="describedby"
+          :class="DOCUMENT_FORM_INPUT_CLASS"
+          @blur="externalNumber.onBlur"
+        />
+      </DocumentFormField>
+
+      <DocumentFormField
+        v-slot="{ id, invalid, describedby }"
+        label="Data wystawienia"
+        :error="documentDate.error"
       >
         <div class="relative">
           <Input
             :id="id"
-            v-model="registeredAt.value"
-            name="registeredAt"
+            v-model="documentDate.value"
+            name="documentDate"
             type="date"
             max="9999-12-31"
-            required
             :aria-invalid="invalid"
             :aria-describedby="describedby"
             :class="[DOCUMENT_FORM_INPUT_CLASS, 'relative pr-9', DATE_PICKER_INDICATOR_CLASS]"
-            @blur="registeredAt.onBlur"
+            @blur="documentDate.onBlur"
           />
           <CalendarIcon
             class="pointer-events-none absolute top-1/2 right-[13px] z-10 size-3.5 -translate-y-1/2 text-eod-muted-foreground"
             aria-hidden="true"
           />
         </div>
-      </DocumentFormField>
-
-      <DocumentFormField
-        v-slot="{ id, invalid, describedby }"
-        label="Numer dokumentu"
-        required
-        :error="number.error"
-      >
-        <Input
-          :id="id"
-          v-model="number.value"
-          name="number"
-          placeholder="DOC-2026-00001"
-          autocomplete="off"
-          maxlength="20"
-          required
-          :aria-invalid="invalid"
-          :aria-describedby="describedby"
-          :class="DOCUMENT_FORM_INPUT_CLASS"
-          @blur="number.onBlur"
-        />
       </DocumentFormField>
 
       <DocumentFormField
