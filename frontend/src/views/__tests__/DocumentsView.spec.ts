@@ -1,6 +1,6 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed } from 'vue'
 import { toast } from 'vue-sonner'
 
@@ -44,6 +44,11 @@ async function mountView() {
   return wrapper
 }
 
+// Widok na danych demo (`build:demo`); ścieżkę z API sprawdzają testy DocumentsListPanel i useDocumentList.
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
+
 afterEach(() => {
   permissionsOverride.value = null
   wrapper?.unmount()
@@ -78,6 +83,20 @@ describe('DocumentsView', () => {
     permissionsOverride.value = ['documents:view']
     const w = await mountView()
     await flushPromises()
+
+    expect(w.text()).not.toContain('Dodaj dokument')
+  })
+
+  it('poza demo „Dodaj dokument” jest ukryte do podłączenia formularza', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'false')
+    const w = await mountView()
+
+    expect(w.text()).not.toContain('Dodaj dokument')
+  })
+
+  it('poza demo „Dodaj dokument” jest ukryte do podłączenia formularza', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'false')
+    const w = await mountView()
 
     expect(w.text()).not.toContain('Dodaj dokument')
   })

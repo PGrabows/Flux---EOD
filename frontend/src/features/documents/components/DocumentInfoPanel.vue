@@ -11,7 +11,12 @@ import {
   DOCUMENT_FIELD_VALUE_CLASS,
 } from '../styles'
 import type { DocumentDetails } from '../types'
-import { formatDateTimeLong, formatNip, getOrganizationBadge } from '../utils/format'
+import {
+  formatDateLong,
+  formatDateTimeLong,
+  formatNip,
+  getOrganizationBadge,
+} from '../utils/format'
 
 const props = defineProps<{ document: DocumentDetails }>()
 
@@ -22,14 +27,22 @@ const fields = computed(() => {
   const { document } = props
   return [
     { label: 'Rodzaj dokumentu', value: DOCUMENT_TYPE_LABELS[document.type] },
-    { label: 'Podtyp', value: DOCUMENT_SUBTYPE_LABELS[document.subtype] },
+    { label: 'Podtyp', value: document.subtype ? DOCUMENT_SUBTYPE_LABELS[document.subtype] : '—' },
     { label: 'Data rejestracji', value: formatDateTimeLong(document.registeredDateTime) },
     { label: 'Numer dokumentu', value: document.number },
     { label: 'Numer archiwalny', value: document.archiveNumber ?? '—' },
     {
       label: 'Odbiorca (w firmie)',
-      value: `${document.recipient.name}, ${document.recipient.department}`,
+      value:
+        [document.recipient?.name, document.recipient?.department].filter(Boolean).join(', ') ||
+        '—',
     },
+    ...(document.externalNumber
+      ? [{ label: 'Numer wystawcy', value: document.externalNumber }]
+      : []),
+    ...(document.documentDate
+      ? [{ label: 'Data wystawienia', value: formatDateLong(document.documentDate) }]
+      : []),
   ]
 })
 </script>
@@ -65,7 +78,7 @@ const fields = computed(() => {
       >
         <li
           v-for="party in document.parties"
-          :key="`${party.role}-${party.nip}`"
+          :key="party.role"
           class="flex min-w-0 items-center gap-2.5"
           data-testid="document-party"
         >
@@ -79,7 +92,7 @@ const fields = computed(() => {
             <span class="truncate text-[13px] leading-4 font-semibold text-eod-foreground">
               {{ party.name }}
             </span>
-            <span class="text-[11px] leading-[13px] text-eod-muted-foreground">
+            <span v-if="party.nip" class="text-[11px] leading-[13px] text-eod-muted-foreground">
               NIP {{ formatNip(party.nip) }}
             </span>
           </div>

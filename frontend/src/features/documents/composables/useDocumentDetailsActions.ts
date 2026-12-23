@@ -1,16 +1,22 @@
-import { computed, type MaybeRefOrGetter, toValue } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
+import { computed, ref, type MaybeRefOrGetter, toValue } from 'vue'
 import { toast } from 'vue-sonner'
 
+import { isDemoMode } from '@/config/demo'
 import type { Permission } from '@/config/permissions'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
+import { downloadBlob } from '@/lib/download'
 
 import {
+  attachmentPreviewUrl,
+  documentDetailsQueryKey,
+  fetchAttachmentFile,
   useAddDocumentCommentMutation,
   useApproveDocumentMutation,
   useRejectDocumentMutation,
 } from '../api/documentDetails'
 import { DocumentActionError } from '../errors'
-import type { DocumentDetails } from '../types'
+import type { DocumentAttachment, DocumentDetails } from '../types'
 import { canDecide, getCurrentStep } from '../utils/workflow'
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -20,7 +26,7 @@ function errorMessage(error: unknown, fallback: string): string {
 /**
  * Akcje widoku szczegółów dokumentu: widoczność przycisków i obsługa wyników (toasty).
  *
- * Uprawnienia z mocka użytkownika służą wyłącznie UX – serwer sprawdza uprawnienia,
+ * Uprawnienia zalogowanego użytkownika służą wyłącznie UX – serwer sprawdza uprawnienia,
  * dostęp do dokumentu i to, czy użytkownik jest osobą decyzyjną bieżącego etapu.
  */
 export function useDocumentDetailsActions(
@@ -28,6 +34,9 @@ export function useDocumentDetailsActions(
 ) {
   const { user } = useCurrentUser()
   const has = (permission: Permission) => user.value.permissions.includes(permission)
+
+  const isDemo = isDemoMode()
+  const queryClient = useQueryClient()
 
   const approveMutation = useApproveDocumentMutation()
   const rejectMutation = useRejectDocumentMutation()
@@ -39,6 +48,11 @@ export function useDocumentDetailsActions(
   })
 
   const canDownload = computed(() => has('documents:download'))
+  /** Dane demo nie mają plików do pokazania. */
+  const canPreview = computed(() => !isDemo && has('documents:preview'))
+  const canViewHistory = computed(() => has('workflow:history:view'))
+  /** Komentarze nie mają jeszcze backendu. */
+  const canComment = isDemo
   const canApprove = computed(() => has('workflow:approve') && isDecisionOpen.value)
   const canReject = computed(() => has('workflow:reject') && isDecisionOpen.value)
 
@@ -102,18 +116,37 @@ export function useDocumentDetailsActions(
     }
   }
 
-  // TODO(Faza 3): pobieranie przez autoryzowany endpoint (`GET /documents/:id/file`,
-  // `GET /documents/:id/attachments/:attachmentId`) z prywatnego storage.
-  function download(): void {
-    toast.info('Pobieranie dokumentu jest niedostępne w wersji demonstracyjnej.')
+  function previewUrl(attachment: DocumentAttachment): string {
+    return attachmentPreviewUrl(toValue(document)?.id ?? '', attachment.id)
   }
 
-  function downloadAttachment(): void {
-    toast.info('Pobieranie załączników jest niedostępne w wersji demonstracyjnej.')
+  /** Id załączników, które są właśnie pobierane (blokada podwójnego kliknięcia). */
+  const downloading = ref<readonly string[]>([])
+
+  async function downloadAttachment(attachment: DocumentAttachment): Promise<void> {
+    if (isDemo) {
+      toast.info('Pobieranie załączników jest niedostępne w wersji demonstracyjnej.')
+      return
+    }
+    const current = toValue(document)
+    if (!current || downloading.value.includes(attachment.id)) return
+    downloading.value = [...downloading.value, attachment.id]
+    try {
+      downloadBlob(await fetchAttachmentFile(current.id, attachment), attachment.fileName)
+    } catch {
+      toast.error(`Nie udało się pobrać pliku ${attachment.fileName}.`)
+      // Plik mógł zniknąć albo sesja wygasła – odświeżenie szczegółów pokaże aktualny stan.
+      await queryClient.invalidateQueries({ queryKey: documentDetailsQueryKey(current.id) })
+    } finally {
+      downloading.value = downloading.value.filter((id) => id !== attachment.id)
+    }
   }
 
   return {
     canDownload,
+    canPreview,
+    canViewHistory,
+    canComment,
     canApprove,
     canReject,
     isActing,
@@ -122,7 +155,8 @@ export function useDocumentDetailsActions(
     approve,
     reject,
     addComment,
-    download,
+    previewUrl,
+    downloading,
     downloadAttachment,
   }
 }

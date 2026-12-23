@@ -1,24 +1,27 @@
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import DocumentFiltersSheet from '../components/DocumentFiltersSheet.vue'
 import DocumentsListPanel from '../components/DocumentsListPanel.vue'
 import { createEmptyFilterCriteria } from '../constants'
 import type { DocumentFilterCriteria, DocumentListItem } from '../types'
+import { mockDocumentsServer, toUuid } from './documentsServer'
 import { makeDocument, makeDocuments } from './fixtures'
 
 type PanelWrapper = VueWrapper<InstanceType<typeof DocumentsListPanel>>
 
 let wrapper: PanelWrapper | undefined
 
-function mountPanel(documents: DocumentListItem[], attach = false): PanelWrapper {
+async function mountPanel(documents: DocumentListItem[], attach = false): Promise<PanelWrapper> {
+  mockDocumentsServer({ documents })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   wrapper = mount(DocumentsListPanel, {
-    props: { documents },
-    global: { stubs: { RouterLink: RouterLinkStub } },
+    global: { plugins: [[VueQueryPlugin, { queryClient }]], stubs: { RouterLink: RouterLinkStub } },
     // Panel filtrów renderuje się w portalu – testy UI potrzebują prawdziwego dokumentu.
     ...(attach ? { attachTo: document.body } : {}),
   })
+  await flushPromises()
   return wrapper
 }
 
@@ -26,6 +29,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   document.body.innerHTML = ''
+  vi.restoreAllMocks()
 })
 
 const filtersDialog = () => document.body.querySelector<HTMLElement>('[role="dialog"]')
@@ -39,6 +43,10 @@ const dialogSelect = (labelText: string) => {
 }
 const dialogSubmit = () =>
   filtersDialog()!.querySelector<HTMLButtonElement>('button[type="submit"]')!
+
+/** Podgląd liczy serwer po krótkiej przerwie w edycji. */
+const expectPreview = (total: number) =>
+  vi.waitFor(() => expect(dialogSubmit().textContent?.trim()).toBe(`Pokaż wyniki (${total})`))
 
 async function openFilters(w: PanelWrapper) {
   await filtersTrigger(w).trigger('click')
@@ -55,12 +63,12 @@ async function applyFilters(w: PanelWrapper, overrides: Partial<DocumentFilterCr
     ...createEmptyFilterCriteria(),
     ...overrides,
   })
-  await nextTick()
+  await flushPromises()
 }
 
 describe('DocumentsListPanel', () => {
-  it('pokazuje pierwszą stronę, licznik, zakres i paginację', () => {
-    const w = mountPanel(makeDocuments(12))
+  it('pokazuje pierwszą stronę, licznik, zakres i paginację', async () => {
+    const w = await mountPanel(makeDocuments(12))
 
     expect(rows(w)).toHaveLength(5)
     expect(count(w)).toBe('12 dokumentów')
@@ -72,9 +80,10 @@ describe('DocumentsListPanel', () => {
   })
 
   it('przechodzi na kolejną stronę', async () => {
-    const w = mountPanel(makeDocuments(12))
+    const w = await mountPanel(makeDocuments(12))
 
     await w.get('button[aria-label="Strona 3"]').trigger('click')
+    await flushPromises()
     expect(rows(w)).toHaveLength(2)
     expect(w.text()).toContain('Wyświetlanie 11–12 z 12')
     expect(w.get('button[aria-label="Następna strona"]').attributes('disabled')).toBeDefined()
@@ -88,47 +97,49 @@ describe('DocumentsListPanel', () => {
       modifiedAt: '2026-10-28T14:32:00',
       status: 'in-approval',
     })
-    const w = mountPanel([document])
+    const w = await mountPanel([document])
 
     const row = rows(w)[0]!
     expect(row.text()).toContain('Umowa o świadczenie usług – Nexora')
     expect(row.text()).toContain('28 paź 2026')
-    expect(row.get('time').attributes('datetime')).toBe('2026-10-28T14:32:00')
+    expect(row.get('time').attributes('datetime')).toBe('2026-10-28T14:32:00+00:00')
     expect(row.text()).toContain('W akceptacji')
 
     const link = row.getComponent(RouterLinkStub)
     expect(link.attributes('aria-label')).toBe('Szczegóły dokumentu DOC-2026-00184')
     expect(link.props('to')).toEqual({
       name: 'document-details',
-      params: { id: 'doc-00184' },
+      params: { id: toUuid('doc-00184') },
     })
   })
 
   it('przełącza kierunek sortowania z nagłówka kolumny', async () => {
     const documents = makeDocuments(3)
-    const w = mountPanel(documents)
+    const w = await mountPanel(documents)
 
     expect(rows(w)[0]!.text()).toContain(documents[0]!.title)
     await w.get('button[aria-label^="Data modyfikacji"]').trigger('click')
+    await flushPromises()
     expect(rows(w)[0]!.text()).toContain(documents[2]!.title)
   })
 
   it('wyszukiwanie bez wyników pokazuje pusty stan, a „Wyczyść filtry” go zdejmuje', async () => {
-    const w = mountPanel(makeDocuments(3))
+    const w = await mountPanel(makeDocuments(3))
 
     await w.get('input[type="search"]').setValue('nie ma takiego dokumentu')
-    expect(rows(w)).toHaveLength(0)
+    await vi.waitFor(() => expect(rows(w)).toHaveLength(0))
     expect(count(w)).toBe('0 dokumentów')
     const empty = w.get('[data-testid="documents-empty-state"]')
     expect(empty.text()).toContain('Brak dokumentów spełniających kryteria')
 
     await empty.get('button').trigger('click')
+    await flushPromises()
     expect(rows(w)).toHaveLength(3)
     expect((w.get('input[type="search"]').element as HTMLInputElement).value).toBe('')
   })
 
-  it('bez dokumentów i filtrów pokazuje pusty stan bez przycisku', () => {
-    const w = mountPanel([])
+  it('bez dokumentów i filtrów pokazuje pusty stan bez przycisku', async () => {
+    const w = await mountPanel([])
 
     const empty = w.get('[data-testid="documents-empty-state"]')
     expect(empty.text()).toContain('Brak dokumentów')
@@ -141,8 +152,9 @@ describe('DocumentsListPanel', () => {
       ...makeDocuments(11),
       makeDocument({ status: 'rejected', modifiedAt: '2026-01-01T08:00:00' }),
     ]
-    const w = mountPanel(documents)
+    const w = await mountPanel(documents)
     await w.get('button[aria-label="Strona 2"]').trigger('click')
+    await flushPromises()
     expect(w.text()).toContain('Wyświetlanie 6\u201310 z 12')
 
     await applyFilters(w, { statuses: ['rejected'] })
@@ -154,19 +166,20 @@ describe('DocumentsListPanel', () => {
   })
 
   it('przycisk X na chipie usuwa filtr', async () => {
-    const w = mountPanel(makeDocuments(3))
+    const w = await mountPanel(makeDocuments(3))
 
     await applyFilters(w, { type: 'invoice' })
     expect(w.findAll('[data-testid="active-filter-chip"]')).toHaveLength(1)
     expect(rows(w)).toHaveLength(0)
 
     await w.get('button[aria-label="Usuń filtr Rodzaj: Faktura"]').trigger('click')
+    await flushPromises()
     expect(w.findAll('[data-testid="active-filter-chip"]')).toHaveLength(0)
     expect(rows(w)).toHaveLength(3)
   })
 
   it('pokazuje chipy nowych filtrów, a X na „Rodzaj” usuwa też „Podtyp”', async () => {
-    const w = mountPanel([
+    const w = await mountPanel([
       makeDocument({
         type: 'invoice',
         subtype: 'vat',
@@ -183,7 +196,7 @@ describe('DocumentsListPanel', () => {
       subtype: 'vat',
       registeredFrom: '2026-10-01',
       registeredTo: '2026-10-31',
-      recipient: 'Agnieszka Pawlak',
+      recipient: { id: 'Agnieszka Pawlak', name: 'Agnieszka Pawlak' },
       contractorQuery: 'nexora',
       valueMin: 1000,
       valueMax: 5000,
@@ -201,20 +214,22 @@ describe('DocumentsListPanel', () => {
     expect(w.get('[data-testid="filters-active-count"]').text()).toBe('6')
 
     await w.get('button[aria-label="Usuń filtr Rodzaj: Faktura"]').trigger('click')
+    await flushPromises()
     expect(chipLabels(w)).not.toContain('Podtyp: VAT')
     expect(chipLabels(w)).toHaveLength(4)
   })
 
   it('samo wyszukiwanie bez wyników nie pokazuje rzędu chipów, ale daje przycisk w pustym stanie', async () => {
-    const w = mountPanel(makeDocuments(3))
+    const w = await mountPanel(makeDocuments(3))
 
     await w.get('input[type="search"]').setValue('brak wyników')
+    await vi.waitFor(() => expect(rows(w)).toHaveLength(0))
     expect(w.text()).not.toContain('Aktywne filtry:')
     expect(w.get('[data-testid="documents-empty-state"] button').text()).toBe('Wyczyść filtry')
   })
 
-  it('przy ponad 7 stronach pokazuje wielokropek', () => {
-    const w = mountPanel(makeDocuments(40))
+  it('przy ponad 7 stronach pokazuje wielokropek', async () => {
+    const w = await mountPanel(makeDocuments(40))
 
     const nav = w.get('nav[aria-label="Paginacja listy dokumentów"]')
     expect(nav.findAll('span[aria-hidden="true"]').some((el) => el.text() === '…')).toBe(true)
@@ -222,15 +237,15 @@ describe('DocumentsListPanel', () => {
     expect(nav.find('button[aria-label="Strona 4"]').exists()).toBe(false)
   })
 
-  it('zakres w stopce nie jest osobnym regionem aria-live', () => {
-    const w = mountPanel(makeDocuments(3))
+  it('zakres w stopce nie jest osobnym regionem aria-live', async () => {
+    const w = await mountPanel(makeDocuments(3))
 
     expect(w.findAll('[aria-live]')).toHaveLength(1)
     expect(w.get('section').attributes('aria-labelledby')).toBe(w.get('h2').attributes('id'))
   })
 
   it('integracja UI: rodzaj z panelu daje chip, X go zdejmuje, a panel startuje od nowa (T3)', async () => {
-    const w = mountPanel(
+    const w = await mountPanel(
       [
         makeDocument({ type: 'invoice', subtype: 'vat' }),
         makeDocument({ type: 'contract' }),
@@ -240,9 +255,9 @@ describe('DocumentsListPanel', () => {
     )
 
     await openFilters(w)
-    expect(dialogSubmit().textContent?.trim()).toBe('Pokaż wyniki (3)')
+    await expectPreview(3)
     await dialogSelect('Rodzaj dokumentu').setValue('invoice')
-    expect(dialogSubmit().textContent?.trim()).toBe('Pokaż wyniki (1)')
+    await expectPreview(1)
     dialogSubmit().click()
     await flushPromises()
 
@@ -251,16 +266,17 @@ describe('DocumentsListPanel', () => {
     expect(rows(w)).toHaveLength(1)
 
     await w.get('button[aria-label="Usuń filtr Rodzaj: Faktura"]').trigger('click')
+    await flushPromises()
     expect(chipLabels(w)).toEqual([])
     expect(rows(w)).toHaveLength(3)
 
     await openFilters(w)
     expect((dialogSelect('Rodzaj dokumentu').element as HTMLSelectElement).value).toBe('')
-    expect(dialogSubmit().textContent?.trim()).toBe('Pokaż wyniki (3)')
+    await expectPreview(3)
   })
 
   it('waluta EUR i „Od” = 1000 z panelu daje chip „Wartość: od 1 000 EUR” (T6)', async () => {
-    const w = mountPanel(
+    const w = await mountPanel(
       [
         makeDocument({ value: { amount: 1200, currency: 'EUR' } }),
         makeDocument({ value: { amount: 1200, currency: 'PLN' } }),
@@ -275,7 +291,7 @@ describe('DocumentsListPanel', () => {
     await new DOMWrapper(
       filtersDialog()!.querySelector('input[aria-label="Wartość od"]')!,
     ).setValue('1000')
-    expect(dialogSubmit().textContent?.trim()).toBe('Pokaż wyniki (1)')
+    await expectPreview(1)
     dialogSubmit().click()
     await flushPromises()
 
@@ -284,16 +300,18 @@ describe('DocumentsListPanel', () => {
   })
 
   it('licznik na przycisku „Filtry” maleje po X na chipie i znika przy zera (T11)', async () => {
-    const w = mountPanel([makeDocument({ status: 'draft', type: 'contract' })])
+    const w = await mountPanel([makeDocument({ status: 'draft', type: 'contract' })])
     await applyFilters(w, { statuses: ['draft'], type: 'contract' })
 
     const badge = () => w.find('[data-testid="filters-active-count"]')
     expect(badge().text()).toBe('2')
 
     await w.get('button[aria-label="Usuń filtr Status: Wersja robocza"]').trigger('click')
+    await flushPromises()
     expect(badge().text()).toBe('1')
 
     await w.get('button[aria-label="Usuń filtr Rodzaj: Umowa"]').trigger('click')
+    await flushPromises()
     expect(badge().exists()).toBe(false)
     expect(filtersTrigger(w).text()).toBe('Filtry')
   })

@@ -1,14 +1,41 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { EOD_OUTLINE_BUTTON_CLASS } from '@/shared/styles/eod'
+
 import { DOCUMENT_EMPTY_CLASS } from '../styles'
 import type { DocumentHistoryEntry } from '../types'
 import { formatDateTimeShort } from '../utils/format'
 
-/** Wpisy od najnowszego; pierwszy jest wyróżniony kropką w kolorze akcentu. */
-defineProps<{ entries: readonly DocumentHistoryEntry[] }>()
+defineProps<{
+  /**
+   * Wpisy od najnowszego (pierwszy jest wyróżniony kropką w kolorze akcentu); `undefined`,
+   * dopóki się nie wczytają.
+   */
+  entries: readonly DocumentHistoryEntry[] | undefined
+  isError: boolean
+}>()
+
+const emit = defineEmits<{ retry: [] }>()
 </script>
 
 <template>
-  <ol v-if="entries.length > 0" class="flex flex-col gap-3.5" aria-label="Historia dokumentu">
+  <div v-if="!entries && isError" role="alert" class="flex flex-col items-start gap-3">
+    <p :class="DOCUMENT_EMPTY_CLASS">Nie udało się wczytać historii.</p>
+    <Button variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS" @click="emit('retry')">
+      Spróbuj ponownie
+    </Button>
+  </div>
+  <div
+    v-else-if="!entries"
+    role="group"
+    aria-busy="true"
+    aria-label="Wczytywanie historii"
+    class="flex flex-col gap-3.5"
+  >
+    <Skeleton v-for="index in 3" :key="index" class="h-8 w-72 max-w-full bg-eod-neutral" />
+  </div>
+  <ol v-else-if="entries.length > 0" class="flex flex-col gap-3.5" aria-label="Historia dokumentu">
     <li
       v-for="(entry, index) in entries"
       :key="entry.id"

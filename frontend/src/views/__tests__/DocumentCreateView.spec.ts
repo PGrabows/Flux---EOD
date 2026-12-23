@@ -1,6 +1,6 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'vue-sonner'
 
 import { fetchDocumentDetails } from '@/features/documents/api/documentDetails'
@@ -40,6 +40,11 @@ async function mountView() {
   await settle()
   return { w: wrapper, router }
 }
+
+// Widok na danych demo (`build:demo`); ścieżkę z API sprawdza DocumentDetailsApi.spec.ts.
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
 
 afterEach(() => {
   wrapper?.unmount()

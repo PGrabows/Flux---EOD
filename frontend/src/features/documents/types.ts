@@ -61,6 +61,18 @@ export type ActiveFilterChip =
       label: string
     }
 
+/** Odpowiedź listy: jedna strona wyników i liczba wszystkich pasujących dokumentów. */
+export interface DocumentPage {
+  items: DocumentListItem[]
+  total: number
+}
+
+/** Dane panelu filtrów z całego zakresu użytkownika (niezależne od zastosowanych filtrów). */
+export interface DocumentFacets {
+  statuses: Record<DocumentStatus, number>
+  recipients: { id: string; name: string }[]
+}
+
 export interface FilterOption<T extends string = string> {
   value: T
   label: string

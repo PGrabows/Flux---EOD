@@ -1,11 +1,15 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createDocument, fetchDocumentFormDictionaries } from '../api/documentCreate'
 import { fetchDocumentDetails } from '../api/documentDetails'
-import { fetchDocuments } from '../api/documents'
+import { loadMockDocuments } from '../mocks/documentQueries'
 import { DocumentActionError } from '../errors'
 import { nextMockDocumentId, resetDocumentMockStore } from '../mocks/documentStore'
 import { FORM_BUDGETS, validFormValues } from './documentFormFixtures'
+
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
 
 afterEach(() => {
   resetDocumentMockStore()
@@ -41,7 +45,7 @@ describe('createDocument', () => {
 
     expect(created.id).toBe('doc-00185')
     expect(created.status).toBe('in-approval')
-    expect((await fetchDocuments())[0]?.id).toBe('doc-00185')
+    expect(loadMockDocuments()[0]?.id).toBe('doc-00185')
     expect(await fetchDocumentDetails('doc-00185')).toEqual(created)
     expect(nextMockDocumentId()).toBe('doc-00186')
     expect((await fetchDocumentFormDictionaries()).takenNumbers).toContain('DOC-2026-00190')
@@ -59,6 +63,6 @@ describe('createDocument', () => {
       new DocumentActionError('validation', 'Dokument o tym numerze już istnieje'),
     )
     await expect(attempt('zły')).rejects.toBeInstanceOf(DocumentActionError)
-    expect(await fetchDocuments()).toHaveLength(26)
+    expect(loadMockDocuments()).toHaveLength(26)
   })
 })

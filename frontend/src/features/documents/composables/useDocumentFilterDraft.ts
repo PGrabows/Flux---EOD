@@ -12,19 +12,9 @@ import {
   documentTypeSchema,
   isSubtypeOfType,
 } from '../schemas'
-import type {
-  DocumentFilterCriteria,
-  DocumentListItem,
-  DocumentStatus,
-  FilterOption,
-} from '../types'
+import type { DocumentFacets, DocumentFilterCriteria, DocumentStatus, FilterOption } from '../types'
 import { parseAmount } from '../utils/amount'
-import {
-  countByStatus,
-  filterDocuments,
-  getRecipientOptions,
-  getSubtypeOptions,
-} from '../utils/documentList'
+import { getSubtypeOptions } from '../utils/documentList'
 
 export interface DocumentFilterDraftErrors {
   subtype?: string
@@ -53,28 +43,25 @@ function parseDate(raw: string): string | null {
  * Szkic filtrów panelu: kopia zastosowanych kryteriów edytowana do czasu „Pokaż wyniki”.
  * Wartości z pól formularza traktujemy jako niezaufane – waliduje je jeden `safeParse`.
  */
-export function useDocumentFilterDraft(
-  documents: MaybeRefOrGetter<readonly DocumentListItem[]>,
-  query: MaybeRefOrGetter<string>,
-) {
+export function useDocumentFilterDraft(facets: MaybeRefOrGetter<DocumentFacets | undefined>) {
   const draft = ref<DocumentFilterCriteria>(createEmptyFilterCriteria())
   /** Odbiorca z zastosowanych filtrów – pozostaje wybieralny, nawet gdy zniknął z danych. */
-  const appliedRecipient = ref<string | null>(null)
+  const appliedRecipient = ref<DocumentFilterCriteria['recipient']>(null)
 
-  /** Liczniki statusów – statyczne, z całego źródła danych. */
-  const statusCounts = computed(() => countByStatus(toValue(documents)))
-  const recipientOptions = computed<FilterOption[]>(() => {
-    const options = getRecipientOptions(toValue(documents))
+  /** Liczniki statusów ze wszystkich dostępnych dokumentów – niezależne od szkicu. */
+  const statusCounts = computed(() => toValue(facets)?.statuses)
+  const recipients = computed(() => {
+    const available = toValue(facets)?.recipients ?? []
     const extra = appliedRecipient.value
-    if (extra !== null && !options.some((option) => option.value === extra)) {
-      return [...options, { value: extra, label: extra }]
+    if (extra !== null && !available.some((recipient) => recipient.id === extra.id)) {
+      return [...available, extra]
     }
-    return options
+    return available
   })
-  const subtypeOptions = computed(() => getSubtypeOptions(draft.value.type))
-  const previewCount = computed(
-    () => filterDocuments(toValue(documents), { ...draft.value, query: toValue(query) }).length,
+  const recipientOptions = computed<FilterOption[]>(() =>
+    recipients.value.map(({ id, name }) => ({ value: id, label: name })),
   )
+  const subtypeOptions = computed(() => getSubtypeOptions(draft.value.type))
 
   const validation = computed(() => documentFilterCriteriaSchema.safeParse(draft.value))
   const isValid = computed(() => validation.value.success)
@@ -120,9 +107,8 @@ export function useDocumentFilterDraft(
     update({ subtype: valid ? parsed.data : null })
   }
 
-  function setRecipient(raw: string) {
-    const exists = recipientOptions.value.some((option) => option.value === raw)
-    update({ recipient: exists ? raw : null })
+  function setRecipient(id: string) {
+    update({ recipient: recipients.value.find((recipient) => recipient.id === id) ?? null })
   }
 
   function setRegisteredFrom(raw: string) {
@@ -155,7 +141,6 @@ export function useDocumentFilterDraft(
     statusCounts,
     recipientOptions,
     subtypeOptions,
-    previewCount,
     validation,
     errors,
     isValid,

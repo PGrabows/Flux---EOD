@@ -49,7 +49,7 @@ watch(
 const recipientOptions = computed(() =>
   props.recipients.map((entry) => ({
     value: entry.name,
-    label: `${entry.name}, ${entry.department}`,
+    label: [entry.name, entry.department].filter(Boolean).join(', '),
   })),
 )
 </script>

@@ -1,9 +1,11 @@
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import DocumentFiltersSheet from '../components/DocumentFiltersSheet.vue'
 import { createEmptyFilterCriteria } from '../constants'
-import type { DocumentFilterCriteria } from '../types'
+import type { DocumentFilterCriteria, DocumentListItem } from '../types'
+import { mockDocumentsServer } from './documentsServer'
 import { makeDocument } from './fixtures'
 
 type SheetWrapper = VueWrapper<InstanceType<typeof DocumentFiltersSheet>>
@@ -17,12 +19,18 @@ const documents = [
 
 let wrapper: SheetWrapper | undefined
 
+let requests: string[] = []
+
 function mountSheet(
   applied: DocumentFilterCriteria = createEmptyFilterCriteria(),
   activeCount = 0,
+  { source = documents, query = '' }: { source?: DocumentListItem[]; query?: string } = {},
 ) {
+  requests = mockDocumentsServer({ documents: source }).requests
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   wrapper = mount(DocumentFiltersSheet, {
-    props: { documents, query: '', applied, activeCount },
+    props: { query, applied, activeCount },
+    global: { plugins: [[VueQueryPlugin, { queryClient }]] },
     // Panel renderuje się w portalu – potrzebny prawdziwy dokument.
     attachTo: document.body,
   }) as SheetWrapper
@@ -33,6 +41,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   document.body.innerHTML = ''
+  vi.restoreAllMocks()
 })
 
 const dialog = () => document.body.querySelector<HTMLElement>('[role="dialog"]')
@@ -55,6 +64,9 @@ const selectFor = (text: string) => {
   )!
   return document.getElementById(label.getAttribute('for')!) as HTMLSelectElement
 }
+/** Podgląd liczy serwer po krótkiej przerwie w edycji. */
+const expectPreview = (count: number) =>
+  vi.waitFor(() => expect(submitButton().textContent?.trim()).toBe(`Pokaż wyniki (${count})`))
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 async function open(w: SheetWrapper) {
@@ -90,7 +102,7 @@ describe('DocumentFiltersSheet', () => {
       'Odrzucony 0',
       'Zrealizowany 1',
     ])
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (4)')
+    await expectPreview(4)
   })
 
   it('zaznaczenie statusu aktualizuje podgląd liczby wyników', async () => {
@@ -101,7 +113,7 @@ describe('DocumentFiltersSheet', () => {
     await flushPromises()
 
     expect(checkboxFor('W akceptacji').getAttribute('aria-checked')).toBe('true')
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (2)')
+    await expectPreview(2)
   })
 
   it('wybór rodzaju włącza podtyp z opcjami tego rodzaju', async () => {
@@ -127,7 +139,7 @@ describe('DocumentFiltersSheet', () => {
       'Korygująca',
       'Proforma',
     ])
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (2)')
+    await expectPreview(2)
   })
 
   it('„Pokaż wyniki” emituje kryteria i zamyka panel', async () => {
@@ -181,13 +193,13 @@ describe('DocumentFiltersSheet', () => {
     }
     const w = mountSheet(applied, 2)
     await open(w)
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (1)')
+    await expectPreview(1)
 
     buttonByText('Wyczyść filtry').click()
     await flushPromises()
 
     expect(checkboxFor('Wersja robocza').getAttribute('aria-checked')).toBe('false')
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (4)')
+    await expectPreview(4)
     expect(w.emitted('apply')).toBeUndefined()
     expect(dialog()).not.toBeNull()
   })
@@ -296,7 +308,7 @@ describe('DocumentFiltersSheet', () => {
     await new DOMWrapper(selectFor('Rodzaj dokumentu')).setValue('invoice')
     await new DOMWrapper(selectFor('Podtyp')).setValue('vat')
     expect(selectFor('Podtyp').value).toBe('vat')
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (1)')
+    await expectPreview(1)
 
     await new DOMWrapper(selectFor('Rodzaj dokumentu')).setValue('protocol')
     await flushPromises()
@@ -311,29 +323,23 @@ describe('DocumentFiltersSheet', () => {
   })
 
   it('waluta EUR i „Od” = 1000 zawęża podgląd i emituje kryteria (T6)', async () => {
-    wrapper = mount(DocumentFiltersSheet, {
-      props: {
-        documents: [
-          makeDocument({ value: { amount: 1500, currency: 'EUR' } }),
-          makeDocument({ value: { amount: 999, currency: 'EUR' } }),
-          makeDocument({ value: { amount: 5000, currency: 'PLN' } }),
-          makeDocument({ value: null }),
-        ],
-        query: '',
-        applied: createEmptyFilterCriteria(),
-        activeCount: 0,
-      },
-      attachTo: document.body,
-    }) as SheetWrapper
-    await open(wrapper)
+    const w = mountSheet(createEmptyFilterCriteria(), 0, {
+      source: [
+        makeDocument({ value: { amount: 1500, currency: 'EUR' } }),
+        makeDocument({ value: { amount: 999, currency: 'EUR' } }),
+        makeDocument({ value: { amount: 5000, currency: 'PLN' } }),
+        makeDocument({ value: null }),
+      ],
+    })
+    await open(w)
 
     await inDialog('select[aria-label="Waluta"]').setValue('EUR')
     await inDialog('input[aria-label="Wartość od"]').setValue('1000')
-    expect(submitButton().textContent?.trim()).toBe('Pokaż wyniki (1)')
+    await expectPreview(1)
 
     submitButton().click()
     await flushPromises()
-    expect(wrapper.emitted('apply')![0]![0]).toMatchObject({
+    expect(w.emitted('apply')![0]![0]).toMatchObject({
       currency: 'EUR',
       valueMin: 1000,
       valueMax: null,
@@ -356,5 +362,23 @@ describe('DocumentFiltersSheet', () => {
     await new DOMWrapper(to).setValue('2026-10-31')
     expect(from.max).toBe('2026-10-31')
     expect(to.min).toBe('2026-10-01')
+  })
+
+  it('pyta serwer dopiero po otwarciu, a błędnego szkicu nie wysyła', async () => {
+    const w = mountSheet(createEmptyFilterCriteria(), 0, { query: ' umowa ' })
+    await flushPromises()
+    expect(requests).toEqual([])
+
+    await open(w)
+    await vi.waitFor(() =>
+      expect(requests).toEqual(
+        expect.arrayContaining(['/documents/facets', '/documents?q=umowa&limit=0']),
+      ),
+    )
+
+    requests.length = 0
+    await inDialog('input[aria-label="Wartość od"]').setValue('-5')
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    expect(requests).toEqual([])
   })
 })

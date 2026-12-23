@@ -1,32 +1,69 @@
-import { describe, expect, it, vi } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
+
+import { apiError } from '@/test/http'
 
 import { useDocumentList } from '../composables/useDocumentList'
 import { createEmptyFilterCriteria } from '../constants'
 import type { DocumentListItem, DocumentStatus } from '../types'
+import { mockDocumentsServer } from './documentsServer'
 import { makeDocument, makeDocuments } from './fixtures'
 
-describe('useDocumentList', () => {
-  it('domyślnie sortuje od najnowszych i pokazuje pierwszą stronę', () => {
-    const documents = makeDocuments(12)
-    const list = useDocumentList([...documents].reverse())
+let unmount: (() => void) | undefined
 
+async function setup(documents: DocumentListItem[]) {
+  const source = { documents }
+  const server = mockDocumentsServer(source)
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
+  let list!: ReturnType<typeof useDocumentList>
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        list = useDocumentList()
+        return () => null
+      },
+    }),
+    { global: { plugins: [[VueQueryPlugin, { queryClient }]] } },
+  )
+  unmount = () => wrapper.unmount()
+  await flushPromises()
+  return { list, source, queryClient, ...server }
+}
+
+afterEach(() => {
+  unmount?.()
+  vi.restoreAllMocks()
+})
+
+const titles = (items: readonly DocumentListItem[]) => items.map((item) => item.title)
+
+describe('useDocumentList', () => {
+  it('domyślnie prosi o najnowsze i pokazuje pierwszą stronę', async () => {
+    const documents = makeDocuments(12)
+    const { list, requests } = await setup([...documents].reverse())
+
+    expect(requests).toEqual(['/documents?sort=modifiedAt&order=desc&limit=5&offset=0'])
     expect(list.total.value).toBe(12)
     expect(list.pageCount.value).toBe(3)
-    expect(list.pageItems.value).toEqual(documents.slice(0, 5))
+    expect(titles(list.pageItems.value)).toEqual(titles(documents.slice(0, 5)))
     expect(list.rangeStart.value).toBe(1)
     expect(list.rangeEnd.value).toBe(5)
     expect(list.canPrev.value).toBe(false)
     expect(list.canNext.value).toBe(true)
   })
 
-  it('nawigacja po stronach jest ograniczona do zakresu', () => {
-    const list = useDocumentList(makeDocuments(12))
+  it('nawigacja po stronach jest ograniczona do zakresu', async () => {
+    const { list, requests } = await setup(makeDocuments(12))
 
     list.nextPage()
     list.nextPage()
     list.nextPage()
+    await flushPromises()
     expect(list.page.value).toBe(3)
+    expect(requests.at(-1)).toContain('offset=10')
+    expect(list.pageItems.value).toHaveLength(2)
     expect(list.rangeStart.value).toBe(11)
     expect(list.rangeEnd.value).toBe(12)
     expect(list.canNext.value).toBe(false)
@@ -37,36 +74,64 @@ describe('useDocumentList', () => {
     expect(list.page.value).toBe(1)
   })
 
-  it('goToPage obcina ułamki i ignoruje NaN oraz nieskończoność', () => {
-    const list = useDocumentList(makeDocuments(12))
+  it('goToPage obcina ułamki i ignoruje NaN oraz nieskończoność', async () => {
+    const { list } = await setup(makeDocuments(12))
 
     list.goToPage(2.7)
     expect(list.page.value).toBe(2)
-    list.goToPage(Number.NaN)
-    expect(list.page.value).toBe(2)
-    list.goToPage(Number.POSITIVE_INFINITY)
-    expect(list.page.value).toBe(2)
-    list.goToPage(Number.NEGATIVE_INFINITY)
-    expect(list.page.value).toBe(2)
+    for (const target of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      list.goToPage(target)
+      expect(list.page.value).toBe(2)
+    }
   })
 
-  it('zmiana filtrów lub sortowania wraca na pierwszą stronę', async () => {
-    const list = useDocumentList(makeDocuments(12))
+  it('do czasu odpowiedzi zostają poprzednie wiersze', async () => {
+    const documents = makeDocuments(12)
+    const { list } = await setup(documents)
 
+    list.nextPage()
+    await Promise.resolve()
+    expect(list.isPending.value).toBe(false)
+    expect(titles(list.pageItems.value)).toEqual(titles(documents.slice(0, 5)))
+
+    await flushPromises()
+    expect(list.isUpdating.value).toBe(false)
+    expect(titles(list.pageItems.value)).toEqual(titles(documents.slice(5, 10)))
+  })
+
+  it('zmiana sortowania wraca na pierwszą stronę jednym żądaniem', async () => {
+    const { list, requests } = await setup(makeDocuments(12))
     list.goToPage(3)
+    await flushPromises()
+    requests.length = 0
+
     list.toggleSortDirection()
-    await nextTick()
+    await flushPromises()
+
     expect(list.sortDirection.value).toBe('asc')
     expect(list.page.value).toBe(1)
+    expect(requests).toEqual(['/documents?sort=modifiedAt&order=asc&limit=5&offset=0'])
+  })
 
+  it('pisanie wysyła jedno żądanie po przerwie i wraca na pierwszą stronę', async () => {
+    const { list, requests } = await setup(makeDocuments(12))
     list.goToPage(2)
-    list.query.value = 'testowy'
-    await nextTick()
+    await flushPromises()
+    requests.length = 0
+
+    for (const text of ['t', 'te', ' testowy ']) {
+      list.query.value = text
+      await flushPromises()
+    }
+    expect(requests).toEqual([])
+
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0]).toContain('q=testowy&')
     expect(list.page.value).toBe(1)
   })
 
   it('applyFilters stosuje kopię kryteriów i wraca na pierwszą stronę', async () => {
-    const list = useDocumentList([
+    const { list, requests } = await setup([
       ...makeDocuments(11),
       makeDocument({ status: 'rejected', type: 'invoice', subtype: 'vat' }),
     ])
@@ -75,19 +140,19 @@ describe('useDocumentList', () => {
     const statuses: DocumentStatus[] = ['rejected']
     const criteria = { ...createEmptyFilterCriteria(), statuses }
     list.applyFilters(criteria)
-    await nextTick()
+    await flushPromises()
 
     expect(list.page.value).toBe(1)
+    expect(requests.at(-1)).toContain('status=rejected')
     expect(list.total.value).toBe(1)
     expect(list.filters.value).not.toBe(criteria)
-    expect(list.filters.value.statuses).not.toBe(criteria.statuses)
     statuses.push('draft')
     expect(list.filters.value.statuses).toEqual(['rejected'])
   })
 
-  it('applyFilters ignoruje niepoprawne kryteria i ostrzega w DEV', () => {
+  it('applyFilters ignoruje niepoprawne kryteria i ostrzega w DEV', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const list = useDocumentList(makeDocuments(3))
+    const { list } = await setup(makeDocuments(3))
     list.applyFilters({ ...createEmptyFilterCriteria(), statuses: ['draft'] })
 
     list.applyFilters({ ...createEmptyFilterCriteria(), valueMin: 10, valueMax: 1 })
@@ -96,11 +161,10 @@ describe('useDocumentList', () => {
 
     expect(list.filters.value.statuses).toEqual(['draft'])
     expect(warn).toHaveBeenCalledTimes(3)
-    warn.mockRestore()
   })
 
-  it('buduje chipy aktywnych filtrów i pozwala je usuwać', () => {
-    const list = useDocumentList([
+  it('buduje chipy aktywnych filtrów i pozwala je usuwać', async () => {
+    const { list } = await setup([
       makeDocument({ status: 'in-approval', type: 'invoice', subtype: 'vat' }),
       makeDocument({ status: 'approved', type: 'contract' }),
     ])
@@ -111,6 +175,7 @@ describe('useDocumentList', () => {
       type: 'invoice',
       subtype: 'vat',
     })
+    await flushPromises()
     expect(list.activeFilters.value.map((filter) => filter.label)).toEqual([
       'Status: W akceptacji',
       'Rodzaj: Faktura',
@@ -126,43 +191,54 @@ describe('useDocumentList', () => {
 
     // Usunięcie rodzaju zdejmuje też podtyp.
     list.removeFilter(list.activeFilters.value.find((filter) => filter.kind === 'type')!)
+    await flushPromises()
     expect(list.activeFilterCount.value).toBe(0)
     expect(list.hasActiveFilters.value).toBe(false)
     expect(list.total.value).toBe(2)
   })
 
-  it('clearFilters czyści także frazę wyszukiwania', () => {
-    const list = useDocumentList([makeDocument({ title: 'Umowa najmu' })])
+  it('clearFilters od razu czyści filtry i frazę wyszukiwania', async () => {
+    const { list } = await setup([makeDocument({ title: 'Umowa najmu' })])
 
     list.query.value = 'nie ma takiego'
-    list.applyFilters({ ...createEmptyFilterCriteria(), statuses: ['rejected'] })
-    expect(list.isEmpty.value).toBe(true)
+    await vi.waitFor(() => expect(list.isEmpty.value).toBe(true))
+    expect(list.hasActiveFilters.value).toBe(true)
+    expect(list.activeFilters.value).toEqual([])
     expect(list.rangeStart.value).toBe(0)
     expect(list.rangeEnd.value).toBe(0)
 
     list.clearFilters()
+    await flushPromises()
     expect(list.query.value).toBe('')
     expect(list.filters.value).toEqual(createEmptyFilterCriteria())
     expect(list.isEmpty.value).toBe(false)
   })
 
-  it('sama fraza wyszukiwania liczy się jako aktywne kryterium', () => {
-    const list = useDocumentList([makeDocument()])
+  it('przechodzi na ostatnią istniejącą stronę, gdy dokumentów ubyło', async () => {
+    const { list, source, queryClient } = await setup(makeDocuments(12))
+    list.goToPage(3)
+    await flushPromises()
 
-    list.query.value = '   '
-    expect(list.hasActiveFilters.value).toBe(false)
-    list.query.value = 'abc'
-    expect(list.hasActiveFilters.value).toBe(true)
-    expect(list.activeFilters.value).toEqual([])
+    source.documents = makeDocuments(6)
+    await queryClient.invalidateQueries()
+    await flushPromises()
+
+    expect(list.page.value).toBe(2)
+    expect(list.pageItems.value).toHaveLength(1)
   })
 
-  it('przycina numer strony, gdy dane źródłowe się skurczą', async () => {
-    const source = ref<DocumentListItem[]>(makeDocuments(12))
-    const list = useDocumentList(source)
+  it('błąd nowych kryteriów nie zmienia strony ani kryteriów i pozwala ponowić', async () => {
+    const { list, get } = await setup(makeDocuments(12))
+    get.mockRejectedValueOnce(apiError(422, 'validation_error'))
 
     list.goToPage(3)
-    source.value = makeDocuments(6)
-    await nextTick()
-    expect(list.page.value).toBe(2)
+    await flushPromises()
+    expect(list.isError.value).toBe(true)
+    expect(list.total.value).toBeUndefined()
+    expect(list.page.value).toBe(3)
+
+    await list.refetch()
+    expect(list.isError.value).toBe(false)
+    expect(list.pageItems.value).toHaveLength(2)
   })
 })

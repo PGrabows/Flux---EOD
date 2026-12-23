@@ -175,11 +175,19 @@ Each step is one reviewable PR with tests and an updated `backend/openapi.yaml`.
 | 3 | **Register, read, edit (done)**: numbering, parties, contractors, row version, events, soft delete | `document_service.py`, `contractor_service.py`, `schemas/`, routes | Parallel registrations give unique numbers; a stale edit gives 409 |
 | 4 | **Files (done)**: storage service, validation, versions, preview, download, limits | `storage_service.py`, `attachment_service.py`, `nginx.conf`, `compose.yaml` | Spoofed type, path traversal, 16 MB file and failed commit are tested; upload works through nginx |
 | 5 | **Index and list (done)**: search, filters, facets, reindex | `search_service.py`, `utils/text.py` | `zolta lodz` finds `Żółta łódź`; no result or count leaks outside the scope |
-| 6 | **Frontend: list and details** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
+| 6 | **Frontend: list and details (done)** on the API | `features/documents/api/`, `schemas.ts`, `useDocumentList.ts` | Filters run on the server; 403/404 show "Nie znaleziono dokumentu" |
 | 7 | **Frontend: create and edit**, attachments with progress and retry | `documentCreate.ts`, `DocumentCreateForm.vue`, new edit view and route | Full path works in the browser; a 409 keeps the user's input |
 | 8 | **Hardening**: storage check, backup docs, security review, matrix update | `cli.py`, `infrastructure/README.md`, `docs/` | Backup and restore of database and files rehearsed |
 
-**State after step 5.** The backend API in §6 is complete; the frontend still uses mocks (steps 6 and 7).
+**State after step 6.** The backend API in §6 is complete. The document list, filters, details, history and files use it; registering and editing documents in the frontend is step 7.
+
+Step 6 details:
+
+- Outside demo mode the "Dodaj dokument" button is hidden and `/documents/new` shows a notice, because the form still saves only in browser memory. Remove both conditions in step 7 (`DocumentsView.vue`, `DocumentCreateView.vue`).
+- The main "Pobierz" button downloads the only file, or opens the attachments tab when there are several.
+- Budget name and remaining amount are not shown for real documents, because budgets have no backend.
+- Links from budgets and "Moje centrum" still point to mock documents, so outside demo mode they show "Nie znaleziono dokumentu". The sidebar counters are mock values too.
+- The history tab lists the names of changed fields; the old and new values are in the API but not shown.
 
 Measured in step 5 with 50,000 documents on a developer Mac (list with total): 3 ms without filters, up to 130 ms for search, contractor, deep pages and facets. `flask documents reindex` took under 4 s. The number sorts as text, so a year with more than 99,999 documents would sort wrongly.
 
@@ -198,10 +206,10 @@ Details:
 
 **Open:** the catalog has no "PO" (purchase order) document type, because the frontend has none. Add it when the processes per type are defined (D3).
 
-Steps 6 and 7 need these frontend changes:
+Frontend changes (all except the number field done in step 6):
 
-- document ids become UUIDs (today `doc-NNNNN` only);
-- `workflow` may be empty (today at least one step) and departments may be missing;
+- document ids are UUIDs (`doc-NNNNN` only in demo mode);
+- `workflow` may be empty and departments may be missing;
 - the number field disappears from the form (D2);
 - approve, reject and comment stay hidden outside demo mode until their backend exists;
 - `build:demo` keeps using mocks, because the public demo has no backend.

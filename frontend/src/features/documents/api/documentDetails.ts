@@ -1,8 +1,11 @@
+import { isAxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 
+import { http } from '@/api/http'
 import { shouldRetryQuery } from '@/api/retry'
 
+import { apiDocumentDetailsSchema, apiDocumentHistorySchema } from '../apiSchemas'
 import { DocumentActionError } from '../errors'
 import {
   DEMO_ACTOR_NAME,
@@ -18,16 +21,18 @@ import {
   documentListItemBaseSchema,
   rejectReasonSchema,
 } from '../schemas'
-import type { DocumentDetails } from '../types'
+import type { DocumentAttachment, DocumentDetails, DocumentHistoryEntry } from '../types'
+import { toHistoryEntry } from '../utils/history'
 import { applyApproval, applyRejection, appendComment, getCurrentStep } from '../utils/workflow'
 import { documentsQueryKey } from './documents'
 
 /*
- * Szczegóły dokumentu i akcje obiegu – dziś na danych demo w pamięci (`mocks/documentStore`).
+ * Szczegóły, historia i załączniki z API; w buildzie demo – z magazynu w pamięci
+ * (`mocks/documentStore`).
  *
- * TODO(Faza 3): kontrakty REST (serwer egzekwuje uprawnienia, łańcuch akceptacji i zapisuje
+ * Akcje obiegu i komentarze działają tylko w demo (poza nim widok je ukrywa).
+ * TODO(obieg): kontrakty REST (serwer egzekwuje uprawnienia, łańcuch akceptacji i zapisuje
  * audit log – bez treści komentarzy/powodów w logu technicznym):
- * - `GET  /documents/:id`              → 200 szczegóły | 403/404 (UI: „Nie znaleziono dokumentu”);
  * - `POST /documents/:id/approve`      body `{ stepId }` → 200 szczegóły | 403 | 404 | 409;
  * - `POST /documents/:id/reject`       body `{ stepId, reason }` → 200 | 403 | 404 | 409 | 422;
  *   `stepId` = bieżący etap widziany w UI (optimistic concurrency): gdy na serwerze bieżący
@@ -38,6 +43,10 @@ import { documentsQueryKey } from './documents'
 
 export function documentDetailsQueryKey(id: string) {
   return ['documents', 'details', id] as const
+}
+
+export function documentHistoryQueryKey(id: string) {
+  return [...documentDetailsQueryKey(id), 'history'] as const
 }
 
 /** Id z trasy w postaci kanonicznej – `/documents/DOC-00183` działa jak `/documents/doc-00183`. */
@@ -68,12 +77,48 @@ function loadDocumentDetails(id: string): DocumentDetails | null {
 }
 
 /**
- * Szczegóły dokumentu; `null`, gdy id jest niepoprawne albo dokument nie istnieje.
- *
- * TODO(Faza 3): mapować 404 i 403 na `null` – widok nie zdradza, czy dokument istnieje.
+ * Szczegóły dokumentu; `null`, gdy id jest niepoprawne, dokument nie istnieje albo użytkownik
+ * nie ma dostępu (404/403) – widok tego nie rozróżnia, więc nie zdradza istnienia dokumentu.
  */
-export async function fetchDocumentDetails(id: string): Promise<DocumentDetails | null> {
-  return loadDocumentDetails(id)
+export async function fetchDocumentDetails(
+  id: string,
+  signal?: AbortSignal,
+): Promise<DocumentDetails | null> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return loadDocumentDetails(id)
+  const normalized = normalizeDocumentId(id)
+  if (!documentIdSchema.safeParse(normalized).success) return null
+  try {
+    const { data } = await http.get<unknown>(`/documents/${normalized}`, { signal })
+    return apiDocumentDetailsSchema.parse(data)
+  } catch (error) {
+    if (isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0)) return null
+    throw error
+  }
+}
+
+/** Historia dokumentu od najnowszego wpisu (wymaga `workflow:history:view`). */
+export async function fetchDocumentHistory(
+  id: string,
+  signal?: AbortSignal,
+): Promise<DocumentHistoryEntry[]> {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') return loadDocumentDetails(id)?.history ?? []
+  const { data } = await http.get<unknown>(`/documents/${id}/history`, { signal })
+  return apiDocumentHistorySchema.parse(data).items.map(toHistoryEntry)
+}
+
+/** Adres podglądu w przeglądarce (`<img>`, nowa karta); sesję przesyła ciasteczko. */
+export function attachmentPreviewUrl(documentId: string, attachmentId: string): string {
+  return http.getUri({ url: `/documents/${documentId}/attachments/${attachmentId}/preview` })
+}
+
+export async function fetchAttachmentFile(
+  documentId: string,
+  { id }: Pick<DocumentAttachment, 'id'>,
+): Promise<Blob> {
+  const { data } = await http.get<Blob>(`/documents/${documentId}/attachments/${id}/download`, {
+    responseType: 'blob',
+  })
+  return data
 }
 
 /** Zapis wyniku akcji w magazynie demo (rozdzielenie na wiersz listy i pola szczegółów). */
@@ -162,7 +207,19 @@ export async function addDocumentComment({
 export function useDocumentDetailsQuery(id: MaybeRefOrGetter<string>) {
   return useQuery({
     queryKey: computed(() => documentDetailsQueryKey(normalizeDocumentId(toValue(id)))),
-    queryFn: () => fetchDocumentDetails(toValue(id)),
+    queryFn: ({ queryKey, signal }) => fetchDocumentDetails(queryKey[2], signal),
+    retry: shouldRetryQuery,
+  })
+}
+
+export function useDocumentHistoryQuery(
+  id: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  return useQuery({
+    queryKey: computed(() => documentHistoryQueryKey(toValue(id))),
+    queryFn: ({ queryKey, signal }) => fetchDocumentHistory(queryKey[2], signal),
+    enabled: () => toValue(enabled),
     retry: shouldRetryQuery,
   })
 }
@@ -179,7 +236,10 @@ function useDocumentActionMutation<TInput extends { id: string }>(
     mutationFn: action,
     onSuccess: async (details) => {
       queryClient.setQueryData(documentDetailsQueryKey(details.id), details)
-      await queryClient.invalidateQueries({ queryKey: documentsQueryKey })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: documentsQueryKey }),
+        queryClient.invalidateQueries({ queryKey: documentHistoryQueryKey(details.id) }),
+      ])
     },
     onError: async (_error, input) => {
       await queryClient.invalidateQueries({

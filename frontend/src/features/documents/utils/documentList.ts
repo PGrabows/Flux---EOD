@@ -12,6 +12,7 @@ import {
 } from '../constants'
 import type {
   ActiveFilterChip,
+  DocumentFacets,
   DocumentFilterCriteria,
   DocumentFilters,
   DocumentListItem,
@@ -44,7 +45,7 @@ export function matchesContractor(
   if (!contractor) return false
   if (normalizeForSearch(contractor.name).includes(query)) return true
   const digits = normalizeNip(query)
-  return /^\d+$/.test(digits) && contractor.nip.includes(digits)
+  return /^\d+$/.test(digits) && (contractor.nip?.includes(digits) ?? false)
 }
 
 /**
@@ -81,7 +82,8 @@ export function filterDocuments(
     // Daty YYYY-MM-DD – porównanie tekstowe jest chronologiczne.
     if (registeredFrom !== null && document.registeredAt < registeredFrom) return false
     if (registeredTo !== null && document.registeredAt > registeredTo) return false
-    if (recipient !== null && document.recipient.name !== recipient) return false
+    // Dane demo nie mają id osób – identyfikatorem odbiorcy jest jego nazwa.
+    if (recipient !== null && document.recipient?.name !== recipient.id) return false
     if (!matchesContractor(document.contractor, filters.contractorQuery)) return false
     if (!matchesValue(document.value, filters)) return false
     if (!query) return true
@@ -104,12 +106,14 @@ export function countByStatus(
   return counts
 }
 
-/** Unikalni odbiorcy w firmie, posortowani alfabetycznie po polsku. */
-export function getRecipientOptions(documents: readonly DocumentListItem[]): FilterOption[] {
-  const names = [...new Set(documents.map((document) => document.recipient.name))]
-  return names
+/** Unikalni odbiorcy w firmie (id = nazwa), posortowani alfabetycznie po polsku. */
+export function getRecipients(
+  documents: readonly DocumentListItem[],
+): DocumentFacets['recipients'] {
+  const names = new Set(documents.flatMap(({ recipient }) => (recipient ? [recipient.name] : [])))
+  return [...names]
     .sort((a, b) => a.localeCompare(b, SEARCH_LOCALE))
-    .map((name) => ({ value: name, label: name }))
+    .map((name) => ({ id: name, name }))
 }
 
 /** Podtypy dostępne dla rodzaju (pusta lista, gdy rodzaju nie wybrano). */
@@ -151,7 +155,11 @@ export function buildActiveFilterChips(criteria: DocumentFilterCriteria): Active
     chips.push({ id: 'registeredAt', kind: 'registeredAt', label: `Data: ${dateRange}` })
   }
   if (criteria.recipient !== null) {
-    chips.push({ id: 'recipient', kind: 'recipient', label: `Odbiorca: ${criteria.recipient}` })
+    chips.push({
+      id: 'recipient',
+      kind: 'recipient',
+      label: `Odbiorca: ${criteria.recipient.name}`,
+    })
   }
   const contractor = criteria.contractorQuery.trim()
   if (contractor) {

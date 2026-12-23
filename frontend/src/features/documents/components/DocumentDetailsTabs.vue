@@ -2,12 +2,13 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { DOCUMENT_TAB_LABELS } from '../constants'
-import { DOCUMENT_TABS } from '../schemas'
 import type { DocumentTab } from '../types'
 
-defineProps<{
+const props = defineProps<{
+  /** Dostępne zakładki w kolejności na pasku. */
+  tabs: readonly DocumentTab[]
   /** Liczniki przy zakładkach (np. załączniki); brak – zakładka bez licznika. */
-  counts: Partial<Record<DocumentTab, number>>
+  counts: Partial<Record<DocumentTab, number | undefined>>
 }>()
 
 const tab = defineModel<DocumentTab>({ required: true })
@@ -15,7 +16,7 @@ const tab = defineModel<DocumentTab>({ required: true })
 defineSlots<Record<DocumentTab, () => unknown>>()
 
 function onUpdate(value: string | number) {
-  const next = DOCUMENT_TABS.find((item) => item === value)
+  const next = props.tabs.find((item) => item === value)
   if (next) tab.value = next
 }
 
@@ -38,7 +39,7 @@ const PANEL_CLASS =
   <Tabs :model-value="tab" class="isolate gap-0" @update:model-value="onUpdate">
     <TabsList :class="LIST_CLASS" aria-label="Sekcje dokumentu">
       <TabsTrigger
-        v-for="item in DOCUMENT_TABS"
+        v-for="item in tabs"
         :key="item"
         :value="item"
         :class="TRIGGER_CLASS"
@@ -63,7 +64,7 @@ const PANEL_CLASS =
     </TabsList>
 
     <TabsContent
-      v-for="item in DOCUMENT_TABS"
+      v-for="item in tabs"
       :key="item"
       :value="item"
       :class="PANEL_CLASS"

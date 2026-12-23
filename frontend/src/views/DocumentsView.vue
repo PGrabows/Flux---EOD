@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { CircleAlertIcon, PlusIcon } from '@lucide/vue'
+import { PlusIcon } from '@lucide/vue'
 import { computed } from 'vue'
 
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { isDemoMode } from '@/config/demo'
 import { useCurrentUser } from '@/features/auth'
-import { DocumentsListPanel, useDocumentsQuery } from '@/features/documents'
-import { EOD_OUTLINE_BUTTON_CLASS, EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
+import { DocumentsListPanel } from '@/features/documents'
+import { EOD_PRIMARY_BUTTON_CLASS } from '@/shared/styles/eod'
 
-const { data, isPending, isError, refetch } = useDocumentsQuery()
-
-/** Tylko UX – rejestrację autoryzuje serwer. */
+/**
+ * Tylko UX – rejestrację autoryzuje serwer.
+ *
+ * TODO: usunąć warunek demo po podłączeniu formularza do API (krok 7 planu
+ * `docs/DOCUMENTS_BACKEND_PLAN.md`) – dziś formularz zapisuje tylko w pamięci przeglądarki.
+ */
 const { user } = useCurrentUser()
-const canUpload = computed(() => user.value.permissions.includes('documents:upload'))
+const canUpload = computed(
+  () => isDemoMode() && user.value.permissions.includes('documents:upload'),
+)
 </script>
 
 <template>
@@ -32,33 +37,6 @@ const canUpload = computed(() => user.value.permissions.includes('documents:uplo
       </Button>
     </div>
 
-    <section
-      v-if="isPending"
-      aria-busy="true"
-      aria-label="Wczytywanie listy dokumentów"
-      class="flex flex-col gap-2 rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface px-[18px] py-3"
-      data-testid="documents-loading"
-    >
-      <Skeleton
-        v-for="index in 5"
-        :key="index"
-        class="h-[72px] rounded-(--eod-radius-md) bg-eod-neutral"
-      />
-    </section>
-
-    <!-- Błąd odświeżenia przy istniejących danych nie chowa listy. -->
-    <section
-      v-else-if="isError && !data"
-      role="alert"
-      class="flex flex-col items-center gap-3 rounded-(--eod-radius-lg) border border-eod-border bg-eod-surface px-6 py-12 text-center"
-    >
-      <CircleAlertIcon class="size-6 text-eod-status-rejected-foreground" aria-hidden="true" />
-      <p class="text-sm font-semibold text-eod-foreground">Nie udało się wczytać dokumentów.</p>
-      <Button variant="outline" :class="EOD_OUTLINE_BUTTON_CLASS" @click="refetch()">
-        Spróbuj ponownie
-      </Button>
-    </section>
-
-    <DocumentsListPanel v-else :documents="data ?? []" />
+    <DocumentsListPanel />
   </div>
 </template>

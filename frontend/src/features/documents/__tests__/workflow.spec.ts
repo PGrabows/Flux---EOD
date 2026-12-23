@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fetchDocumentDetails } from '../api/documentDetails'
 import { DocumentActionError } from '../errors'
@@ -17,6 +17,9 @@ import {
 const NOW = new Date(2026, 10, 2, 14, 5, 0)
 const NOW_ISO = '2026-11-02T14:05:00'
 
+beforeEach(() => {
+  vi.stubEnv('VITE_DEMO_MODE', 'true')
+})
 afterEach(() => resetDocumentMockStore())
 
 async function load(id: string): Promise<DocumentDetails> {

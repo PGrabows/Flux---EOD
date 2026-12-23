@@ -60,8 +60,14 @@ export const currencySchema = z.enum(['PLN', 'EUR', 'USD'])
 /** NIP: dokładnie 10 cyfr, bez separatorów. */
 export const nipSchema = z.string().regex(/^\d{10}$/)
 
-/** Numer dokumentu w EOD, np. `DOC-2026-00183`. */
-export const documentNumberSchema = z.string().regex(/^DOC-\d{4}-\d{5}$/)
+/** Numer dokumentu w EOD, np. `DOC-2026-00183` (po 99 999 dokumentach w roku – więcej cyfr). */
+export const documentNumberSchema = z.string().regex(/^DOC-\d{4}-\d{5,}$/)
+
+/** Osoba w dokumencie; działu może nie mieć przypisanego. */
+const documentPersonSchema = z.object({
+  name: z.string().min(1),
+  department: z.string().min(1).nullable(),
+})
 
 /** Numer zamówienia PO, np. `PO-2026-0312`. */
 export const purchaseOrderCodeSchema = z.string().regex(/^PO-\d{4}-\d{4}$/)
@@ -75,11 +81,8 @@ export const documentListItemBaseSchema = z.object({
   title: z.string().min(1),
   number: documentNumberSchema,
   type: documentTypeSchema,
-  subtype: documentSubtypeSchema,
-  author: z.object({
-    name: z.string().min(1),
-    department: z.string().min(1),
-  }),
+  subtype: documentSubtypeSchema.nullable(),
+  author: documentPersonSchema.nullable(),
   /**
    * ISO 8601: czas lokalny bez strefy (np. `2026-10-28T14:32:00`) albo ze strefą
    * (`…Z`, `…+02:00`). Niepoprawne daty kalendarzowe (np. 30 lutego) są odrzucane.
@@ -89,15 +92,12 @@ export const documentListItemBaseSchema = z.object({
   registeredAt: z.iso.date(),
   status: documentStatusSchema,
   /** Odbiorca w firmie. */
-  recipient: z.object({
-    name: z.string().min(1),
-    department: z.string().min(1),
-  }),
+  recipient: documentPersonSchema.nullable(),
   /** Kontrahent zewnętrzny – brak np. dla wewnętrznych regulaminów. */
   contractor: z
     .object({
       name: z.string().min(1),
-      nip: nipSchema,
+      nip: nipSchema.nullable(),
     })
     .nullable(),
   value: z
@@ -109,7 +109,7 @@ export const documentListItemBaseSchema = z.object({
 })
 
 export const documentListItemSchema = documentListItemBaseSchema.refine(
-  (document) => isSubtypeOfType(document.subtype, document.type),
+  (document) => document.subtype === null || isSubtypeOfType(document.subtype, document.type),
   { message: 'Podtyp nie pasuje do rodzaju dokumentu', path: ['subtype'] },
 )
 
@@ -120,6 +120,10 @@ const filterDateSchema = z.iso.date({ error: 'Podaj poprawną datę (RRRR-MM-DD)
 const filterAmountSchema = z
   .number({ error: 'Podaj poprawną kwotę' })
   .max(MAX_DOCUMENT_AMOUNT, { error: 'Kwota jest zbyt duża' })
+  // Serwer przechowuje kwoty w groszach i odrzuca dokładniejsze wartości.
+  .refine((amount) => Number(amount.toFixed(2)) === amount, {
+    error: 'Podaj kwotę z najwyżej 2 miejscami po przecinku',
+  })
   .nullable()
 
 /**
@@ -135,8 +139,8 @@ export const documentFilterCriteriaSchema = z
     registeredFrom: filterDateSchema,
     /** `YYYY-MM-DD`, włącznie. */
     registeredTo: filterDateSchema,
-    /** Nazwa odbiorcy w firmie. */
-    recipient: z.string().min(1).nullable(),
+    /** Odbiorca w firmie: filtruje `id`, nazwa służy do chipa. */
+    recipient: z.object({ id: z.string().min(1), name: z.string().min(1) }).nullable(),
     /** Fraza dopasowywana do nazwy kontrahenta lub NIP. */
     contractorQuery: z.string().max(CONTRACTOR_QUERY_MAX_LENGTH),
     /** Waluta, której dotyczy zakres wartości. */
@@ -178,8 +182,11 @@ export const documentFilterCriteriaSchema = z
 
 const isoDateTimeSchema = z.iso.datetime({ local: true, offset: true })
 
-/** Identyfikator dokumentu z trasy, np. `doc-00183` – chroni przed dowolnym tekstem w URL. */
-export const documentIdSchema = z.string().regex(/^doc-\d{5}$/)
+/**
+ * Identyfikator dokumentu z trasy: UUID z serwera albo `doc-00183` w danych demo – chroni przed
+ * dowolnym tekstem w URL.
+ */
+export const documentIdSchema = z.union([z.guid(), z.string().regex(/^doc-\d{5}$/)])
 
 /** Zakładki widoku szczegółów – kolejność = kolejność na pasku zakładek. */
 export const DOCUMENT_TABS = ['info', 'finance', 'attachments', 'comments', 'history'] as const
@@ -217,7 +224,7 @@ export const documentPartyRoleSchema = z.enum([
 
 export const documentPartySchema = z.object({
   name: z.string().min(1).max(200),
-  nip: nipSchema,
+  nip: nipSchema.nullable(),
   role: documentPartyRoleSchema,
 })
 
@@ -234,16 +241,24 @@ export const documentFinanceSchema = z.object({
   purchaseOrder: z
     .object({
       code: purchaseOrderCodeSchema,
-      amount: financeAmountSchema,
-      remaining: financeAmountSchema,
+      amount: financeAmountSchema.nullable(),
+      remaining: financeAmountSchema.nullable(),
     })
     .nullable(),
   budget: z
     .object({
       code: z.string().regex(/^[A-Z]{2,10}-\d{4}-\d{2}$/),
-      name: z.string().min(1).max(200),
+      /** Nazwa i stan są `null`, dopóki budżety nie mają backendu (serwer zna tylko kod). */
+      name: z.string().min(1).max(200).nullable(),
       /** Może być ujemne – zaksięgowanie przekroczy budżet. */
-      remainingAfterPosting: z.number().finite().min(-MAX_DOCUMENT_AMOUNT).max(MAX_DOCUMENT_AMOUNT),
+      remainingAfterPosting: z
+        .number()
+        .finite()
+        .min(-MAX_DOCUMENT_AMOUNT)
+        .max(MAX_DOCUMENT_AMOUNT)
+        .nullable(),
+      /** Uzasadnienie przekroczenia budżetu. */
+      note: z.string().min(1).max(1000).nullish(),
     })
     .nullable(),
 })
@@ -317,6 +332,10 @@ export const documentDetailsExtraSchema = z.object({
   registeredDateTime: isoDateTimeSchema,
   description: z.string().min(1).max(DESCRIPTION_MAX_LENGTH),
   archiveNumber: z.string().min(1).max(ARCHIVE_NUMBER_MAX_LENGTH).nullable(),
+  /** Numer nadany przez wystawcę, np. numer faktury. */
+  externalNumber: z.string().min(1).max(100).nullish(),
+  /** Data wystawienia dokumentu. */
+  documentDate: z.iso.date().nullish(),
   parties: z.array(documentPartySchema).max(10),
   finance: documentFinanceSchema.nullable(),
   workflow: z.array(workflowStepSchema).min(1).max(10),
@@ -396,7 +415,7 @@ export const documentDetailsSchema = documentListItemBaseSchema
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: 'custom', path, message })
 
-    if (!isSubtypeOfType(document.subtype, document.type)) {
+    if (document.subtype !== null && !isSubtypeOfType(document.subtype, document.type)) {
       issue(['subtype'], 'Podtyp nie pasuje do rodzaju dokumentu')
     }
     for (const key of ['workflow', 'attachments', 'comments', 'history'] as const) {

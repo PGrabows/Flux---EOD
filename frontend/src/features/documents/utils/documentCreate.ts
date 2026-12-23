@@ -10,6 +10,7 @@ import type {
   Currency,
   DocumentDetails,
   DocumentListItem,
+  DocumentParty,
   DocumentSubtype,
   DocumentType,
 } from '../types'
@@ -77,7 +78,7 @@ export function getRegistrationReadiness(
 
 export interface RecipientEntry {
   name: string
-  department: string
+  department: string | null
 }
 
 export interface ContractorEntry {
@@ -93,16 +94,18 @@ export function getRecipientDirectory(
 ): RecipientEntry[] {
   const entries = new Map<string, RecipientEntry>()
   for (const { recipient } of documents) {
-    if (!entries.has(recipient.name)) entries.set(recipient.name, { ...recipient })
+    if (recipient && !entries.has(recipient.name)) entries.set(recipient.name, { ...recipient })
   }
   return [...entries.values()].sort(byName)
 }
 
 /** Słownik kontrahentów (unikalne nazwy), alfabetycznie. */
-export function getContractorDirectory(parties: readonly ContractorEntry[]): ContractorEntry[] {
+export function getContractorDirectory(
+  parties: readonly Pick<DocumentParty, 'name' | 'nip'>[],
+): ContractorEntry[] {
   const entries = new Map<string, ContractorEntry>()
   for (const { name, nip } of parties) {
-    if (!entries.has(name)) entries.set(name, { name, nip })
+    if (nip !== null && !entries.has(name)) entries.set(name, { name, nip })
   }
   return [...entries.values()].sort(byName)
 }
@@ -207,7 +210,7 @@ export function buildNewDocument(
         id: 'step-3',
         name: 'Realizacja',
         kind: 'execution',
-        assignee: ctx.recipient.department,
+        assignee: ctx.recipient.department ?? ctx.recipient.name,
         state: 'pending',
         startedAt: null,
         completedAt: null,
